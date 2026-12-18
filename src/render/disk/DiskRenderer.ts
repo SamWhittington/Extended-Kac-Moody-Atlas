@@ -30,7 +30,8 @@ import type { Hover } from '../roots/RootsRenderer';
 import { Navigation } from './navigation';
 import { AxisOverlay } from './axis';
 import { BilliardOverlay } from './billiard';
-import { GraphOverlay, overlayUniforms } from './overlay';
+import { GraphOverlay } from './overlay';
+import { overlayUniforms } from './primitives';
 import { projectPoint } from './projection';
 import { fragmentShader, vertexShader } from './shader';
 

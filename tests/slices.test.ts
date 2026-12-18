@@ -2,7 +2,7 @@ import { describe as group, expect, it } from 'vitest';
 import type { AlgebraSpec, Subgroup } from '../src/engine/api';
 import { createEngine } from '../src/engine';
 import { buildAlgebra, pairing } from '../src/engine/algebra/algebra';
-import { makePool, realisedTypes } from '../src/engine/geometry/subgroups';
+import { makePool, realisedTypes } from '../src/engine/geometry/slices';
 import { positiveRoots } from '../src/engine/roots/enumerate';
 import { parseSpec } from '../src/spec';
 

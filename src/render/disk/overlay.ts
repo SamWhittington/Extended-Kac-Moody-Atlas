@@ -1,31 +1,21 @@
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  DoubleSide,
-  Mesh,
-  Points,
-  ShaderMaterial,
-  type Scene,
-} from 'three';
+import { BufferGeometry, Color, Mesh, Points, ShaderMaterial, type Scene } from 'three';
 import type { ChamberGraph, Geometry } from '../../engine/api';
 import { FACE_COLOURS } from '../../theme';
-import { projectionChunk, projectionUniforms } from './projection';
+import {
+  dots,
+  edgeMaterial,
+  fans,
+  fillMaterial,
+  klein,
+  pointMaterial,
+  ribbons,
+  type Uniforms,
+} from './primitives';
 
-/** Pieces of a long geodesic side, projected exactly at their ends, and a piece's length. */
-const SAMPLES = 6;
-const PIECE = 0.1;
 const EDGE = [0.85, 0.88, 0.93, 0.9];
 const TINT = [0.35, 0.55, 0.95, 0.07];
 /** Vermilion, for a walk picked out in the graph. */
 const PATH = [0.95, 0.42, 0.26];
-
-/** Uniforms shared by the overlays: the projection, and the device pixel ratio. */
-export function overlayUniforms() {
-  return { ...projectionUniforms(), uDpr: { value: 1 } };
-}
-
-export type Uniforms = ReturnType<typeof overlayUniforms>;
 
 /**
  * The exact reflection graph over the disk (Fig. 2a): the chambers of the fundamental domain
@@ -134,212 +124,4 @@ export class GraphOverlay {
       o.material.dispose();
     }
   }
-}
-
-/** x/x0 in the plane models, x/|x| on the sphere; null for a point at infinity of the plane. */
-export function klein(x: number[], sphere: boolean): number[] | null {
-  const s = sphere ? Math.hypot(...x) : x[0];
-  return Math.abs(s) < 1e-12 ? null : x.map((c) => c / s);
-}
-
-function along(a: number[], b: number[], t: number): number[] {
-  return a.map((x, i) => x + t * (b[i] - x));
-}
-
-/** Triangles from a centre to each sampled side of a closed ring, coloured per polygon. */
-export function fans(
-  polygons: { centre: number[]; ring: number[][] }[],
-  colour: (k: number) => number[],
-): BufferGeometry {
-  const model: number[] = [];
-  const colours: number[] = [];
-  polygons.forEach(({ centre, ring }, k) => {
-    const c = colour(k);
-    ring.forEach((a, s) => {
-      const b = ring[(s + 1) % ring.length];
-      const n = Math.min(SAMPLES, Math.ceil(Math.hypot(...a.map((x, i) => x - b[i])) / PIECE));
-      for (let t = 0; t < n; t++) {
-        model.push(...centre, ...along(a, b, t / n), ...along(a, b, (t + 1) / n));
-        colours.push(...c, ...c, ...c);
-      }
-    });
-  });
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(Float32Array.from(model), 3));
-  g.setAttribute('colour', new BufferAttribute(Float32Array.from(colours), 4));
-  return g;
-}
-
-/**
- * Quads along each segment (straight in the Klein model, so a geodesic), cut into pieces that
- * are projected exactly at their ends and widened in screen space by the vertex shader.
- */
-export function ribbons(
-  segments: number[][][],
-  tint: (k: number) => number[],
-  samples = SAMPLES,
-): BufferGeometry {
-  const from: number[] = [];
-  const to: number[] = [];
-  const corner: number[] = [];
-  const tints: number[] = [];
-  const index: number[] = [];
-  segments.forEach(([a, b], k) => {
-    const c = tint(k);
-    for (let t = 0; t < samples; t++) {
-      const [p, q] = [along(a, b, t / samples), along(a, b, (t + 1) / samples)];
-      const base = from.length / 3;
-      for (const [side, end] of [
-        [-1, 0],
-        [1, 0],
-        [-1, 1],
-        [1, 1],
-      ]) {
-        from.push(...p);
-        to.push(...q);
-        corner.push(side, end);
-        tints.push(...c);
-      }
-      index.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
-    }
-  });
-  const g = new BufferGeometry();
-  g.setAttribute('start', new BufferAttribute(Float32Array.from(from), 3));
-  g.setAttribute('end', new BufferAttribute(Float32Array.from(to), 3));
-  g.setAttribute('corner', new BufferAttribute(Float32Array.from(corner), 2));
-  g.setAttribute('tint', new BufferAttribute(Float32Array.from(tints), 4));
-  // Three.js wants a position attribute to know the vertex count.
-  g.setAttribute('position', new BufferAttribute(new Float32Array(from.length), 3));
-  g.setIndex(index);
-  return g;
-}
-
-/** Round points, filled or as rings, with a size in CSS pixels and a colour each. */
-export function dots(points: { at: number[]; size: number; tint: number[]; ring?: boolean }[]) {
-  const g = new BufferGeometry();
-  g.setAttribute(
-    'position',
-    new BufferAttribute(Float32Array.from(points.flatMap((p) => p.at)), 3),
-  );
-  g.setAttribute(
-    'size',
-    new BufferAttribute(
-      Float32Array.from(points, (p) => p.size),
-      1,
-    ),
-  );
-  g.setAttribute('tint', new BufferAttribute(Float32Array.from(points.flatMap((p) => p.tint)), 3));
-  g.setAttribute(
-    'ring',
-    new BufferAttribute(
-      Float32Array.from(points, (p) => (p.ring ? 1 : 0)),
-      1,
-    ),
-  );
-  return g;
-}
-
-export function fillMaterial(uniforms: Uniforms): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms,
-    vertexShader: /* glsl */ `
-      ${projectionChunk}
-      attribute vec4 colour;
-      varying vec4 vColour;
-      void main() {
-        float visible;
-        gl_Position = clip(screen(position, visible));
-        vColour = vec4(colour.rgb, colour.a * visible);
-      }`,
-    fragmentShader: /* glsl */ `
-      varying vec4 vColour;
-      void main() {
-        gl_FragColor = vColour;
-      }`,
-    transparent: true,
-    depthTest: false,
-    side: DoubleSide, // orientation varies with the geometry
-  });
-}
-
-/** Ribbons of the given half-width in CSS pixels, coloured by their tint. */
-export function edgeMaterial(uniforms: Uniforms, halfWidth: number): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms: { ...uniforms, uHalfWidth: { value: halfWidth } },
-    vertexShader: /* glsl */ `
-      ${projectionChunk}
-      uniform float uDpr;
-      uniform float uHalfWidth;
-      attribute vec3 start;
-      attribute vec3 end;
-      attribute vec2 corner;
-      attribute vec4 tint;
-      varying float vVisible;
-      varying vec4 vTint;
-      void main() {
-        float va;
-        float vb;
-        vec2 a = screen(start, va);
-        vec2 b = screen(end, vb);
-        vec2 d = b - a;
-        vec2 n = length(d) > 1e-6 ? normalize(vec2(-d.y, d.x)) : vec2(0.0);
-        gl_Position = clip(mix(a, b, corner.y) + n * corner.x * uHalfWidth * uDpr);
-        vVisible = min(va, vb);
-        vTint = tint;
-      }`,
-    fragmentShader: /* glsl */ `
-      varying float vVisible;
-      varying vec4 vTint;
-      void main() {
-        gl_FragColor = vec4(vTint.rgb, vTint.a * vVisible);
-      }`,
-    transparent: true,
-    depthTest: false,
-    side: DoubleSide, // orientation varies with the geometry
-  });
-}
-
-/** Round points with a dark rim, or rings. */
-export function pointMaterial(uniforms: Uniforms): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms,
-    vertexShader: /* glsl */ `
-      ${projectionChunk}
-      uniform float uDpr;
-      attribute float size;
-      attribute vec3 tint;
-      attribute float ring;
-      varying float vVisible;
-      varying float vSize;
-      varying vec3 vTint;
-      varying float vRing;
-      void main() {
-        float visible;
-        gl_Position = clip(screen(position, visible));
-        vSize = size * uDpr;
-        gl_PointSize = vSize;
-        vVisible = visible;
-        vTint = tint;
-        vRing = ring;
-      }`,
-    fragmentShader: /* glsl */ `
-      varying float vVisible;
-      varying float vSize;
-      varying vec3 vTint;
-      varying float vRing;
-      void main() {
-        float r = length(gl_PointCoord * 2.0 - 1.0);
-        float edge = 2.0 / vSize;
-        float alpha = (1.0 - smoothstep(1.0 - edge, 1.0, r)) * vVisible;
-        // A ring keeps the band between 0.7 and 1.
-        if (vRing > 0.5) alpha *= smoothstep(0.62 - edge, 0.62 + edge, r);
-        if (alpha <= 0.0) discard;
-        // A dark rim keeps the points distinct on the filled cells.
-        vec3 colour = mix(vTint, vec3(0.03, 0.04, 0.06), vRing > 0.5 ? 0.0 : smoothstep(0.62, 0.78, r));
-        gl_FragColor = vec4(colour, alpha);
-      }`,
-    transparent: true,
-    depthTest: false,
-    side: DoubleSide, // orientation varies with the geometry
-  });
 }

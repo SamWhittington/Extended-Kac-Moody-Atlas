@@ -20,7 +20,7 @@ export function rootGram(alg: Algebra, roots: number[][]): RootGram {
  * when their mirrors meet at π/m with m = 2, 3, 4, 6; 4 when they are parallel (meet at
  * infinity); more when they never meet, at distance arccosh(√p / 2).
  */
-export function cartanProduct(gii: number, gjj: number, gij: number): number {
+function cartanProduct(gii: number, gjj: number, gij: number): number {
   return Math.round((4 * gij * gij) / (gii * gjj));
 }
 

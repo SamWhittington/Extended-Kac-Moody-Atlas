@@ -1,6 +1,6 @@
 import { BufferGeometry, Color, Mesh, Points, ShaderMaterial, type Scene } from 'three';
 import type { CoxeterAxis } from '../../engine/api';
-import { dots, edgeMaterial, klein, pointMaterial, ribbons, type Uniforms } from './overlay';
+import { dots, edgeMaterial, klein, pointMaterial, ribbons, type Uniforms } from './primitives';
 
 /** Pieces of a chord across the disk. */
 const CHORD = 96;

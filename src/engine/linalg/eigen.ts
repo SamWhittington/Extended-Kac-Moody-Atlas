@@ -3,7 +3,6 @@ import {
   EigenvalueDecomposition,
   Matrix,
   inverse as mlInverse,
-  solve as mlSolve,
 } from 'ml-matrix';
 
 export interface SymmetricEigen {
@@ -76,10 +75,6 @@ function residual(M: Matrix, x: number[], y: number[], re: number, im: number): 
 /** Lower triangular L with L Lᵀ = m (m positive definite). */
 export function cholesky(m: number[][]): number[][] {
   return new CholeskyDecomposition(new Matrix(m)).lowerTriangularMatrix.to2DArray();
-}
-
-export function solve(m: number[][], b: number[]): number[] {
-  return mlSolve(new Matrix(m), Matrix.columnVector(b)).getColumn(0);
 }
 
 export function inverse(m: number[][]): number[][] {

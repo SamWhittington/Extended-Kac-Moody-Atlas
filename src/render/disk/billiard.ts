@@ -9,7 +9,7 @@ import {
   pointMaterial,
   ribbons,
   type Uniforms,
-} from './overlay';
+} from './primitives';
 
 const CHORD = 96;
 const WHITE = [0.96, 0.97, 1];
