@@ -11,6 +11,7 @@ import { diskScene } from './geometry/disk';
 import { rootGram } from './geometry/gram';
 import { sliceMirrors } from './geometry/slice';
 import { findSubgroups } from './geometry/subgroups';
+import { blockTree } from './roots/blocks';
 import { rootScene } from './roots/scene';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
@@ -27,11 +28,13 @@ export function createEngine(): Engine {
     rootScene: (spec, query, progress) => rootScene(get(spec), query, progress),
     subgroups: (spec, size) => groups(`${specName(spec)}/${size}`, spec, size),
     diskScene: (spec, roots) => diskScene(rootGram(get(spec), roots)),
-    chamberGraph: (spec, roots, query) => chamberGraph(roots, rootGram(get(spec), roots), query),
+    chamberGraph: (spec, roots, query) =>
+      chamberGraph(get(spec), roots, rootGram(get(spec), roots), query),
     sliceMirrors: (spec, roots, query) =>
       sliceMirrors(get(spec), roots, rootGram(get(spec), roots), query),
     ballScene: (spec, roots, query) => ballScene(rootGram(get(spec), roots), query),
     spectrum: (spec, query) => towerSpectrum(spec.family, spec.rank, query),
+    blockTree: (spec, query) => blockTree(get(spec), query),
     billiard: (spec, roots, query) => billiard(get(spec), roots, rootGram(get(spec), roots), query),
     coxeterAxis: (spec, roots, query) =>
       coxeterAxis(get(spec), roots, rootGram(get(spec), roots), query),

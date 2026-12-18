@@ -14,7 +14,12 @@ export interface RootsOptions {
   prune: boolean;
   /** Fill the rank-2 cells of graph layouts. */
   cells: boolean;
+  /** The tree of blocks, for the A1 towers in graph layouts. */
+  blocks: boolean;
 }
+
+/** DiskOptions.base for the free sheet's root, after the three generators. */
+export const SHEET = 3;
 
 export interface DiskOptions {
   group: number;
@@ -69,6 +74,7 @@ const DEFAULT_STATE: AppState = {
     signed: true,
     prune: true,
     cells: true,
+    blocks: true,
   },
   disk: {
     group: 0,

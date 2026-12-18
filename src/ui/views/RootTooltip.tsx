@@ -2,26 +2,25 @@ import type { AlgebraInfo, ChamberGraph, Subgroup } from '../../engine/api';
 import type { Hover } from '../../render/roots/RootsRenderer';
 import { rootString } from '../format';
 import styles from './views.module.css';
-import { generatorNames, rootNames, wordOf } from './words';
+import { generatorNames, wordOf } from './words';
 
 /** A root of the reflection graph and the shortest w with root = w⁻¹β. */
 export function RootTooltip({
   hover,
   graph,
-  base,
+  beta,
   info,
   group,
 }: {
   hover: Hover;
   graph: ChamberGraph;
-  /** The generator whose orbit the graph is. */
-  base: number;
+  /** The name of the root whose orbit the graph is. */
+  beta: string;
   info: AlgebraInfo;
   group: Subgroup;
 }) {
   const v = hover.index;
   const root = rootString(graph.coords.subarray(v * graph.size, (v + 1) * graph.size), info.labels);
-  const beta = rootNames(group, info)[base];
   const word = wordOf(graph, v).map((i) => generatorNames(group, info)[i]);
   const flip = hover.x > hover.width - 620;
   return (
@@ -37,7 +36,7 @@ export function RootTooltip({
       <span>
         {word.length
           ? `= w⁻¹${beta},  w = ${word.join(' ')}  (length ${word.length})`
-          : `the generator ${beta}`}
+          : `the root ${beta}`}
       </span>
     </div>
   );

@@ -96,3 +96,65 @@ group('chambers with a hyperideal vertex', () => {
     }
   });
 });
+
+group('sheets: free orbits of the affine Weyl group (Prop. 4, Fig. cells b)', () => {
+  const g2 = buildAlgebra(spec('G2+1'));
+  const affine = engine.subgroups(spec('G2+1'), 3).find((s) => s.sheet)!;
+
+  it('the lowest free root of G2+1 is the paper’s β = 12α1 + 9α2 + 7α0 + 6α−1, of level 6', () => {
+    expect(affine.roots).toEqual([unit(4, 0), unit(4, 1), unit(4, 2)]);
+    expect(affine.sheet).toEqual([12, 9, 7, 6]);
+    // (β, γ) over the positive roots γ of G2 (α1 short): −1, −1, −2, −3, −4, −5, none in 6Z.
+    const gammas = [
+      [1, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+      [3, 1],
+      [3, 2],
+    ].map(([a, b]) => [a, b, 0, 0]);
+    const values = gammas
+      .map((gm) => pairing(g2.gram, affine.sheet!, gm) / g2.den)
+      .sort((a, b) => a - b);
+    expect(values).toEqual([-5, -4, -3, -2, -1, -1]);
+  });
+
+  it('its orbit is free and forms the tiling 4.6.12: one square, hexagon and dodecagon at each root', () => {
+    const depth = 12;
+    const graph = engine.chamberGraph(spec('G2+1'), affine.roots, {
+      base: 0,
+      root: affine.sheet!,
+      depth,
+    });
+    const degree = new Uint8Array(graph.count);
+    for (const v of graph.edges) degree[v]++;
+    const cellsAt = Array.from({ length: graph.count }, () => [] as number[]);
+    for (let k = 0; k < graph.cells.m.length; k++)
+      for (let p = graph.cells.offsets[k]; p < graph.cells.offsets[k + 1]; p++)
+        cellsAt[graph.cells.vertices[p]].push(graph.cells.m[k]);
+    let interior = 0;
+    for (let v = 0; v < graph.count; v++) {
+      if (graph.depth[v] > depth - 6) continue; // away from the cut, every cell is complete
+      interior++;
+      expect(degree[v]).toBe(3);
+      expect(cellsAt[v].sort()).toEqual([2, 3, 6]);
+    }
+    expect(interior).toBeGreaterThan(20);
+  });
+
+  it('the other rank-2 heads: hexagons for A2 (6.6.6), squares and octagons for B2, C2 (4.8.8)', () => {
+    for (const [name, ms] of [
+      ['A2+1', [3]],
+      ['B2+1', [2, 4]],
+      ['C2+1', [2, 4]],
+    ] as const) {
+      const g = engine.subgroups(spec(name), 3).find((s) => s.sheet)!;
+      const graph = engine.chamberGraph(spec(name), g.roots, {
+        base: 0,
+        root: g.sheet!,
+        depth: 10,
+      });
+      expect([...new Set(graph.cells.m)].sort()).toEqual(ms);
+    }
+  });
+});

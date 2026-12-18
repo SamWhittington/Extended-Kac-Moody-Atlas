@@ -23,6 +23,7 @@ export function describe(alg: Algebra): AlgebraInfo {
     determinant: formatFraction(determinant(gram), BigInt(den) ** BigInt(size)),
     coxeter: coxeterInfo(cartan),
     lattice: latticeInfo(alg),
+    winding: windingCycle(alg),
     finite: kind === 'finite' ? finiteInfo(alg) : null,
   };
 }
@@ -76,4 +77,13 @@ function aliases({ spec }: Algebra): string[] {
   if (spec.ext === 1) out.push(`${base}++`);
   if (spec.ext === 2) out.push(`${base}+++`);
   return out.filter((s): s is string => s !== undefined);
+}
+
+/** The winding cycle of A_r (r ≥ 2) round the cycle α_1 … α_r, α_0 of its affine diagram. */
+function windingCycle({ spec, r, size }: Algebra): number[][] | null {
+  if (spec.family !== 'A' || r < 2 || spec.ext === null) return null;
+  const unit = (i: number) => Array.from({ length: size }, (_, k) => (k === i ? 1 : 0));
+  const sum = (i: number, j: number) => unit(i).map((x, k) => x + unit(j)[k]);
+  // Around the cycle 0, 1, …, r − 1, r (α_1 … α_r are indices 0 … r − 1, α_0 is index r).
+  return Array.from({ length: r + 1 }, (_, i) => [unit(i), sum(i, (i + 1) % (r + 1))]).flat();
 }

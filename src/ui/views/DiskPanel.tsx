@@ -4,7 +4,7 @@ import { Segmented } from '../controls/Segmented';
 import { Slider } from '../controls/Slider';
 import { Toggle } from '../controls/Toggle';
 import { algebraName, rootString } from '../format';
-import type { DiskOptions } from '../state';
+import { SHEET, type DiskOptions } from '../state';
 import { Panel } from './Chrome';
 import { SubgroupList } from './SubgroupList';
 import { orbitRepresentatives, representative, rootNames } from './words';
@@ -81,14 +81,32 @@ export function DiskPanel({
           <Segmented
             label="Orbit of"
             // The graph is the same for conjugate generators; their Coxeter orbits differ.
-            options={(o.mode === 'graph' ? orbitRepresentatives(group.coxeter) : [0, 1, 2]).map(
-              (i) => ({
-                value: i,
-                label: rootNames(group, info)[i],
-                title: rootString(group.roots[i], info.labels),
-              }),
-            )}
-            value={o.mode === 'graph' ? representative(group.coxeter, o.base) : o.base}
+            options={[
+              ...(o.mode === 'graph' ? orbitRepresentatives(group.coxeter) : [0, 1, 2]).map(
+                (i) => ({
+                  value: i,
+                  label: rootNames(group, info)[i],
+                  title: rootString(group.roots[i], info.labels),
+                }),
+              ),
+              // The affine Weyl group also has free orbits, of roots of non-zero level.
+              ...(o.mode === 'graph' && group.sheet
+                ? [
+                    {
+                      value: SHEET,
+                      label: 'Free sheet',
+                      title: rootString(group.sheet, info.labels),
+                    },
+                  ]
+                : []),
+            ]}
+            value={
+              o.base === SHEET && group.sheet && o.mode === 'graph'
+                ? SHEET
+                : o.mode === 'graph'
+                  ? representative(group.coxeter, Math.min(o.base, 2))
+                  : Math.min(o.base, 2)
+            }
             onChange={(base) => onChange({ base })}
           />
         </Field>

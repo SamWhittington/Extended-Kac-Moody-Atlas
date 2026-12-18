@@ -17,6 +17,8 @@ const SAMPLES = 6;
 const PIECE = 0.1;
 const EDGE = [0.85, 0.88, 0.93, 0.9];
 const TINT = [0.35, 0.55, 0.95, 0.07];
+/** Vermilion, for a walk picked out in the graph. */
+const PATH = [0.95, 0.42, 0.26];
 
 /** Uniforms shared by the overlays: the projection, and the device pixel ratio. */
 export function overlayUniforms() {
@@ -37,8 +39,18 @@ export class GraphOverlay {
   private readonly cells: Mesh<BufferGeometry, ShaderMaterial>;
   private readonly edges: Mesh<BufferGeometry, ShaderMaterial>;
   private readonly points: Points<BufferGeometry, ShaderMaterial>;
+  /** A highlighted walk in the graph: its steps and rings at its roots. */
+  private readonly pathSteps: Mesh<BufferGeometry, ShaderMaterial>;
+  private readonly pathRings: Points<BufferGeometry, ShaderMaterial>;
 
   constructor(scene: Scene, uniforms: Uniforms) {
+    this.pathSteps = new Mesh(new BufferGeometry(), edgeMaterial(uniforms, 1.5));
+    this.pathRings = new Points(new BufferGeometry(), pointMaterial(uniforms));
+    [this.pathSteps, this.pathRings].forEach((o, k) => {
+      o.renderOrder = 8 + k;
+      o.frustumCulled = false;
+      scene.add(o);
+    });
     this.tint = new Mesh(new BufferGeometry(), fillMaterial(uniforms));
     this.cells = new Mesh(new BufferGeometry(), fillMaterial(uniforms));
     this.edges = new Mesh(new BufferGeometry(), edgeMaterial(uniforms, 0.75));
@@ -98,7 +110,25 @@ export class GraphOverlay {
     );
   }
 
+  /** A walk to highlight, in model coordinates, or none. */
+  showPath(path: { segments: number[][][]; rings: number[][] } | null): void {
+    this.pathSteps.geometry.dispose();
+    this.pathRings.geometry.dispose();
+    const k = (p: number[]) => klein(p, false)!;
+    this.pathSteps.geometry = ribbons(
+      (path?.segments ?? []).map(([a, b]) => [k(a), k(b)]),
+      () => [...PATH, 1],
+    );
+    this.pathRings.geometry = dots(
+      (path?.rings ?? []).map((at) => ({ at, size: 18, tint: PATH, ring: true })),
+    );
+  }
+
   dispose(): void {
+    for (const o of [this.pathSteps, this.pathRings]) {
+      o.geometry.dispose();
+      o.material.dispose();
+    }
     for (const o of [this.tint, this.cells, this.edges, this.points]) {
       o.geometry.dispose();
       o.material.dispose();

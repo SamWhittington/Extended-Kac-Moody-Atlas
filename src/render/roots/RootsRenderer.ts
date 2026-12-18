@@ -15,6 +15,9 @@ import {
   TOUCH,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import type { RootScene } from '../../engine/api';
 import { BACKGROUND } from '../../theme';
 import { Stage } from '../stage';
@@ -59,6 +62,11 @@ export class RootsRenderer {
   private pointer: { x: number; y: number } | null = null;
   private spin = false;
   private colouring: Colouring = 'orbit';
+  /** A closed walk picked out in the graph (the winding cycle), drawn over it. */
+  private readonly path = new LineSegments2(
+    new LineSegmentsGeometry(),
+    new LineMaterial({ color: 0xf2805a, linewidth: 2.6, transparent: true, depthTest: false }),
+  );
 
   constructor(
     host: HTMLElement,
@@ -73,9 +81,11 @@ export class RootsRenderer {
     this.lines.renderOrder = 0;
     this.points.renderOrder = 1;
     this.marker.renderOrder = 2;
+    this.path.renderOrder = 3;
+    this.path.visible = false;
     this.marker.visible = false;
     this.marker.geometry.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
-    this.scene.add(this.cells, this.lines, this.points, this.marker);
+    this.scene.add(this.cells, this.lines, this.points, this.marker, this.path);
     const canvas = this.stage.canvas;
     canvas.addEventListener('pointermove', this.move);
     canvas.addEventListener('pointerleave', this.leave);
@@ -112,6 +122,21 @@ export class RootsRenderer {
     this.stage.invalidate();
   }
 
+  /** Draw the closed walk through these vertices of the scene, or none. */
+  showPath(vertices: number[] | null): void {
+    const X = this.data?.positions;
+    this.path.visible = !!vertices && !!X;
+    if (vertices && X) {
+      const at = (v: number) => [X[3 * v], X[3 * v + 1], X[3 * v + 2]];
+      this.path.geometry.dispose();
+      this.path.geometry = new LineSegmentsGeometry();
+      this.path.geometry.setPositions(
+        vertices.flatMap((v, k) => [...at(v), ...at(vertices[(k + 1) % vertices.length])]),
+      );
+    }
+    this.stage.invalidate();
+  }
+
   setColouring(colouring: Colouring): void {
     this.colouring = colouring;
     if (!this.data) return;
@@ -139,6 +164,8 @@ export class RootsRenderer {
     this.points.geometry.dispose();
     this.cells.geometry.dispose();
     this.cells.material.dispose();
+    this.path.geometry.dispose();
+    this.path.material.dispose();
     this.points.material.dispose();
     this.lines.material.dispose();
     this.marker.geometry.dispose();
@@ -230,6 +257,7 @@ export class RootsRenderer {
     const ratio = this.stage.pixelRatio;
     this.points.material.uniforms.pixelRatio.value = ratio;
     this.marker.material.uniforms.pixelRatio.value = ratio;
+    this.path.material.resolution.set(w, h);
   }
 
   private draw(): boolean {

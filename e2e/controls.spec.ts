@@ -344,6 +344,46 @@ test('the Spectrum view states what the paper does', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('blocks, sheets and trees (Props. 4–6, Fig. cells)', async ({ page }) => {
+  const errors = watchErrors(page);
+  const controls = panel(page);
+  // (b) The free sheet of G2+1: the paper's β, level 6, the tiling 4.6.12.
+  await page.goto('/#G2+1/disk?mode=graph');
+  await controls
+    .getByRole('option')
+    .filter({ hasText: 'Euclidean' })
+    .filter({ hasText: 'parabolic' })
+    .click();
+  await controls.getByRole('button', { name: 'Free sheet' }).click();
+  await expect(
+    page.getByText(
+      'Free orbit (Prop. 4) of β = 12α₁ + 9α₂ + 7α₀ + 6α₋₁, level 6: the tiling 4.6.12',
+    ),
+  ).toBeVisible();
+  // (c) The tube of A2+1 and its winding cycle.
+  await page.goto('/#A2+1/disk?mode=graph');
+  await controls
+    .getByRole('option')
+    .filter({ hasText: 'Euclidean' })
+    .filter({ hasText: 'parabolic' })
+    .click();
+  await expect(
+    page.getByText('Vermilion: the winding cycle (Prop. 5), once round the tube'),
+  ).toBeVisible();
+  await page.goto('/#A3+1/roots?layout=force2d&depth=8&signed=false&edges=reflections');
+  await expect(
+    page.getByText('Vermilion: the winding cycle (Prop. 5), which no polygons fill'),
+  ).toBeVisible();
+  // (a) The tree of blocks of A1+2.
+  await page.goto('/#A1+2/roots?layout=force2d&depth=11&signed=false&edges=reflections');
+  await expect(
+    page.getByText(/^Tree of blocks: \d+ orbits of W\(A₁ × A₂\) and W\(A₃\), a tree \(Prop\. 6\)$/),
+  ).toBeVisible();
+  await controls.getByText('Tree of blocks').click();
+  await expect(page.getByText(/^Tree of blocks: /)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('on a phone the sidebar is a drawer and the panel folds', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = watchErrors(page);

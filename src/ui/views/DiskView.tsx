@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Billiard, ChamberGraph, CoxeterAxis } from '../../engine/api';
+import type { AlgebraInfo, Billiard, ChamberGraph, CoxeterAxis, Subgroup } from '../../engine/api';
 import { DiskRenderer } from '../../render/disk/DiskRenderer';
 import type { Hover } from '../../render/roots/RootsRenderer';
 import { specName } from '../../spec';
 import { orbitColour } from '../../theme';
 import { useEngine } from '../engine';
-import { algebraName, count, int } from '../format';
-import type { DiskOptions } from '../state';
+import { algebraName, count, int, rootString } from '../format';
+import { SHEET, type DiskOptions } from '../state';
 import { Hints, Notice, Progress, Status } from './Chrome';
 import { coxeterSymbol } from './coxeterSymbol';
 import { DiskPanel, sliceUnavailable } from './DiskPanel';
@@ -47,15 +47,32 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
   const further = all && same(slice.args, scene.args) ? slice.data : null;
 
   // The reflection graph of one orbit (Fig. 2a).
-  const base = group ? representative(group.coxeter, options.base) : 0;
+  // The orbit of a generator, or of the free sheet's root under the affine Weyl group.
+  const sheet = options.base === SHEET && group?.sheet ? group.sheet : null;
+  const base = group && !sheet ? representative(group.coxeter, options.base) : 0;
   const wantGraph = options.mode === 'graph' && group;
   const graph = useEngine(
     'scene',
     'chamberGraph',
-    wantGraph ? [spec, group.roots, { base, depth: options.depth }] : null,
+    wantGraph
+      ? [spec, group.roots, { base, ...(sheet ? { root: sheet } : {}), depth: options.depth }]
+      : null,
   );
   const drawn = wantGraph && same(graph.args, scene.args) ? graph.data : null;
-  const orbit = group && graph.args ? orbitColour(group.orbits[graph.args[2].base]) : '#ffffff';
+  const orbit = sheet
+    ? VERMILION
+    : group && graph.args
+      ? orbitColour(group.orbits[graph.args[2].base])
+      : '#fff';
+  const beta = sheet ? 'β' : group && info ? rootNames(group, info)[base] : '';
+  // The winding cycle of A2 (Prop. 5), in the orbit of α1 under W(Â2).
+  const winding = useMemo(
+    () =>
+      drawn && info?.winding && !sheet && isAffineA2(group, info)
+        ? path(info.winding, drawn)
+        : null,
+    [drawn, info, sheet, group],
+  );
 
   // The axis of the Coxeter element and the Coxeter orbit of a generator (Sect. 6.5).
   const wantAxis = options.axis && group?.geometry === 'hyperbolic';
@@ -100,6 +117,7 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
   }, [renderer, scene.data]);
   useEffect(() => renderer?.setFurtherMirrors(further), [renderer, further]);
   useEffect(() => renderer?.showGraph(drawn, orbit), [renderer, drawn, orbit]);
+  useEffect(() => renderer?.showPath(winding), [renderer, winding]);
   useEffect(
     () =>
       renderer?.showAxis(
@@ -139,10 +157,17 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
           )}
           {drawn && (
             <span>
-              {count(drawn.count)} roots within distance {drawn.depthReached} of the generator ·{' '}
+              {count(drawn.count)} roots within distance {drawn.depthReached} of {beta} ·{' '}
               {count(drawn.cells.m.length)} cells
             </span>
           )}
+          {drawn && sheet && info && (
+            <span>
+              Free orbit (Prop. 4) of β = {rootString(sheet, info.labels)}, level{' '}
+              {sheet[info.labels.indexOf('-1')]}: the tiling {tiling(group.coxeter)}
+            </span>
+          )}
+          {winding && <span>Vermilion: the winding cycle (Prop. 5), once round the tube</span>}
           {shownAxis && info && (
             <span>
               w = {shownAxis.order.map((i) => generatorNames(group, info)[i]).join('')} glides along
@@ -161,13 +186,7 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
       )}
       <Hints>Drag to move · Shift-drag to rotate · Scroll to zoom · Double-click to reset</Hints>
       {hover && drawn && info && group && (
-        <RootTooltip
-          hover={hover}
-          graph={drawn}
-          base={graph.args![2].base}
-          info={info}
-          group={group}
-        />
+        <RootTooltip hover={hover} graph={drawn} beta={beta} info={info} group={group} />
       )}
       {list && list.length === 0 && (
         <Notice>
@@ -180,6 +199,47 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
 }
 
 const MAX_BOUNCES = 200;
+const VERMILION = '#f2805a';
+
+/** The vertex configuration of the omnitruncated tiling: 2m for each pair, e.g. 4.6.12. */
+function tiling(coxeter: number[][]): string {
+  return [coxeter[0][1], coxeter[0][2], coxeter[1][2]]
+    .map((m) => 2 * m)
+    .sort((a, b) => a - b)
+    .join('.');
+}
+
+/** The standard subgroup W(Â2) = ⟨s1, s2, s0⟩ of an A2 tower. */
+function isAffineA2(group: Subgroup | null, info: AlgebraInfo): boolean {
+  return !!group?.standard && group.geometry === 'euclidean' && info.winding?.length === 6;
+}
+
+/** The positions of a walk's roots in the graph, and its steps between adjacent chambers. */
+function path(
+  walk: number[][],
+  graph: ChamberGraph,
+): { segments: number[][][]; rings: number[][] } | null {
+  const n = graph.size;
+  const where = new Map(
+    Array.from({ length: graph.count }, (_, v) => [
+      graph.coords.subarray(v * n, (v + 1) * n).join(),
+      v,
+    ]),
+  );
+  const at = walk.map((x) => where.get(x.join()));
+  if (at.some((v) => v === undefined)) return null;
+  const edge = new Set<string>();
+  for (let e = 0; e < graph.edges.length; e += 2)
+    edge
+      .add(`${graph.edges[e]},${graph.edges[e + 1]}`)
+      .add(`${graph.edges[e + 1]},${graph.edges[e]}`);
+  const pos = (v: number) => Array.from(graph.positions.subarray(3 * v, 3 * v + 3));
+  const segments = at.flatMap((v, k) => {
+    const u = at[(k + 1) % at.length]!;
+    return edge.has(`${v},${u}`) ? [[pos(v!), pos(u)]] : [];
+  });
+  return { segments, rings: at.map((v) => pos(v!)) };
+}
 
 /** Positions in the graph of the roots w_k⁻¹ β of the billiard's walk, while it stays there. */
 function walkInGraph(b: Billiard, graph: ChamberGraph): number[][] {

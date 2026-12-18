@@ -120,7 +120,7 @@ test('the disk can show every mirror of the Weyl group through its plane', async
 test('the root graph of Fig. 2a names the Weyl word of a root on hover', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#A1+1/disk?mode=graph&depth=22');
-  await expect(page.getByText('1,894 roots within distance 22 of the generator')).toBeVisible();
+  await expect(page.getByText('1,894 roots within distance 22 of α₁')).toBeVisible();
   const box = (await canvas(page).boundingBox())!;
   let text = '';
   for (let x = box.x + 200; x < box.x + 420 && !text; x += 4) {

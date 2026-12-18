@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RootQuery } from '../../engine/api';
 import { RootsRenderer, type Hover } from '../../render/roots/RootsRenderer';
 import { specName } from '../../spec';
@@ -7,6 +7,7 @@ import { count, normLabel, rootString } from '../format';
 import { validRoots, type RootsOptions } from '../state';
 import { Hints, Notice, Progress, Status } from './Chrome';
 import { DepthLegend, OrbitLegend } from './Legend';
+import { BlockTreeCard } from './BlockTreeCard';
 import { RootsPanel } from './RootsPanel';
 import type { ViewProps } from './types';
 import { useRenderer } from './useRenderer';
@@ -27,6 +28,29 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
     cells: o.cells && (o.layout === 'force' || o.layout === 'force2d'),
   };
   const scene = useEngine('scene', 'rootScene', info ? [spec, query] : null);
+  const graphLayout = o.layout === 'force' || o.layout === 'force2d';
+  // The A1 towers: the tree of blocks of the graph (Prop. 6).
+  const towerOfA1 = spec.family === 'A' && spec.rank === 1 && !!spec.ext;
+  const blocks = useEngine(
+    'info',
+    'blockTree',
+    towerOfA1 && graphLayout && o.blocks ? [spec, { depth: o.depth, prune: o.prune }] : null,
+  );
+  // The A_r towers (r ≥ 2): the winding cycle, which no polygons fill (Prop. 5).
+  const current = scene.current ? scene.data : null;
+  const winding = useMemo(() => {
+    const cycle = info?.winding;
+    const data = current;
+    if (!cycle || !data || !graphLayout) return null;
+    const where = new Map(
+      Array.from({ length: data.count }, (_, v) => [
+        data.coords.subarray(v * data.size, (v + 1) * data.size).join(),
+        v,
+      ]),
+    );
+    const at = cycle.map((x) => where.get(x.join()));
+    return at.every((v) => v !== undefined) ? (at as number[]) : null;
+  }, [info, current, graphLayout]);
 
   // Refit the camera when the picture changes nature, not when it only grows or is restyled.
   const shown = useRef('');
@@ -38,6 +62,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
     shown.current = frame;
   }, [renderer, scene.data, frame]);
   useEffect(() => renderer?.setColouring(o.colour), [renderer, o.colour]);
+  useEffect(() => renderer?.showPath(winding), [renderer, winding]);
   useEffect(() => renderer?.setSpin(spin), [renderer, spin]);
 
   const data = scene.data;
@@ -67,7 +92,11 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
             {count(data.count)} roots · {count(data.edges.length / 2)} edges
             {scene.elapsed !== null && ` · ${Math.round(scene.elapsed)} ms`}
           </span>
+          {winding && <span>Vermilion: the winding cycle (Prop. 5), which no polygons fill</span>}
         </Status>
+      )}
+      {blocks.current && blocks.data && spec.ext && (
+        <BlockTreeCard tree={blocks.data} n={spec.ext} />
       )}
       <Hints>
         {planar

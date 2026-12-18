@@ -154,6 +154,12 @@ export class DiskRenderer {
     this.stage.invalidate();
   }
 
+  /** A walk picked out in the reflection graph, or none. */
+  showPath(path: { segments: number[][][]; rings: number[][] } | null): void {
+    this.overlay.showPath(path);
+    this.stage.invalidate();
+  }
+
   /** The axis of the Coxeter element and its orbit (Sect. 6.5), with rings at graph roots, or none. */
   showAxis(axis: CoxeterAxis | null, rings: number[][]): void {
     this.axis.show(axis, rings);

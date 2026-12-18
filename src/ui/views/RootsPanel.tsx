@@ -124,6 +124,14 @@ export function RootsPanel({
           onChange={(prune) => onChange({ prune })}
         />
       )}
+      {isGraph(o.layout) && info.name.startsWith('A1+') && (
+        <Toggle
+          label="Tree of blocks"
+          checked={o.blocks}
+          title="Orbits of W(A₁ × Aₙ) and W(Aₙ₊₁), joined where they share an orbit of W(Aₙ): a tree (Prop. 6)"
+          onChange={(blocks) => onChange({ blocks })}
+        />
+      )}
       {isGraph(o.layout) && (
         <Toggle
           label="Fill cells"
