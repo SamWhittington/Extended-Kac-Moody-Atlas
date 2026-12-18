@@ -82,7 +82,7 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
         <Status>
           <OrbitLegend info={info} orbits={group.orbits} />
           <span>
-            W{coxeterSymbol(group.coxeter)} acting on {SPACE[group.geometry]}
+            W{coxeterSymbol(group.cartan)} acting on {SPACE[group.geometry]}
           </span>
           {further && (
             <span>{furtherText(further.total, further.count, algebraName(spec), depth)}</span>

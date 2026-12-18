@@ -1,5 +1,5 @@
 import type { ChamberGraph, ChamberQuery } from '../api';
-import { apply, identity, mul, type Mat } from '../../math/forms';
+import { apply, identity, mul, type Mat, type Vec } from '../../math/forms';
 import { rank2Cells } from '../roots/cells';
 import { positiveRoots } from '../roots/enumerate';
 import { realiseTriangle, type Triangle } from './disk';
@@ -16,6 +16,7 @@ const MAX_ROOTS = 60_000;
  */
 export function chamberGraph(roots: number[][], g: RootGram, q: ChamberQuery): ChamberGraph {
   const t = realiseTriangle(g);
+  const corners = outline(t);
   const R = [0, 1, 2].map((i) => reflection(t, i));
   const cartan = g.gram.map((row, i) => row.map((x) => (2 * x) / g.gram[i][i]));
   const set = positiveRoots(cartan, g.orbits, { depth: q.depth, maxRoots: MAX_ROOTS });
@@ -72,7 +73,8 @@ export function chamberGraph(roots: number[][], g: RootGram, q: ChamberQuery): C
     coords,
     depth: Uint16Array.from(dist),
     positions: Float32Array.from(M.flatMap((w) => apply(w, [1, 0, 0]))),
-    chambers: Float32Array.from(M.flatMap((w) => t.vertices.flatMap((v) => apply(w, v)))),
+    chambers: Float32Array.from(M.flatMap((w) => corners.flatMap((v) => apply(w, v)))),
+    corners: corners.length,
     parent: Int32Array.from(parent),
     parentGen: Uint8Array.from(parentGen),
     edges,
@@ -80,6 +82,37 @@ export function chamberGraph(roots: number[][], g: RootGram, q: ChamberQuery): C
     cells: rank2Cells(order.length, edges, edgeGen, 3, (i, j) => coxeterM(g, i, j)),
     depthReached: dist.reduce((m, d) => Math.max(m, d), 0),
   };
+}
+
+/** Points on the circle at infinity sampling the arc of a chamber with a hyperideal vertex. */
+const ARC = 96;
+
+/**
+ * The chamber's outline: its vertices, unless one is hyperideal. Then the chamber reaches the
+ * circle at infinity, and its outline is the disk (a polygon inscribed in the circle, in the
+ * Klein model x0 = 1) cut by the three walls.
+ */
+function outline(t: Triangle): Vec[] {
+  const hyperideal = t.vertices.some(
+    (v) =>
+      -v[0] * v[0] + v[1] * v[1] + v[2] * v[2] > 1e-9 * (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]),
+  );
+  if (t.geometry !== 'hyperbolic' || !hyperideal) return t.vertices;
+  let ring: Vec[] = Array.from({ length: ARC }, (_, k) => {
+    const a = (2 * Math.PI * k) / ARC;
+    return [1, Math.cos(a), Math.sin(a)];
+  });
+  for (const c of t.covectors) {
+    const f = (p: Vec) => c[0] * p[0] + c[1] * p[1] + c[2] * p[2];
+    ring = ring.flatMap((p, k) => {
+      const q = ring[(k + 1) % ring.length];
+      const [fp, fq] = [f(p), f(q)];
+      const out: Vec[] = fp >= 0 ? [p] : [];
+      if (fp * fq < 0) out.push(p.map((x, i) => x + ((q[i] - x) * fp) / (fp - fq)));
+      return out;
+    });
+  }
+  return ring;
 }
 
 /** The reflection in wall i: x ↦ x − 2 (cov_i · x) vec_i. */

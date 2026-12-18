@@ -74,8 +74,7 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
         <Status>
           <OrbitLegend info={info} orbits={group.orbits} />
           <span>
-            W{coxeterSymbol(group.coxeter) ?? ''} on hyperbolic 3-space · {count(scene.data.count)}{' '}
-            mirrors
+            W{coxeterSymbol(group.cartan)} on hyperbolic 3-space · {count(scene.data.count)} mirrors
           </span>
         </Status>
       )}

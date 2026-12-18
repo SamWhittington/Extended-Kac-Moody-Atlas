@@ -111,7 +111,8 @@ export class DiskRenderer {
       u.uVec.value[i].fromArray(data.vectors, 3 * i);
       u.uWall.value[i].set(orbitColour(data.orbits[i]));
     }
-    const s = data.covectors[0];
+    // Distance from the chamber's centre to its nearest wall.
+    const s = Math.min(data.covectors[0], data.covectors[3], data.covectors[6]);
     u.uInradius.value =
       data.geometry === 'hyperbolic'
         ? Math.asinh(s)

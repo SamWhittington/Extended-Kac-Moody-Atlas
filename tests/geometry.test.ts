@@ -36,17 +36,20 @@ group('transvections', () => {
 });
 
 /** Walls of a disk scene: ⟨cov_i, vec_j⟩ = −cos(π/m_ij), and the origin lies inside. */
-function checkWalls(s: DiskScene) {
+/** Walls with cosines −√(a_ij a_ji)/2 (−cos π/m, −1 if parallel, −cosh d if apart), from the Cartan matrix or m. */
+function checkWalls(s: DiskScene, cartan?: number[][]) {
   const cov = (i: number) => Array.from(s.covectors.subarray(3 * i, 3 * i + 3));
   const vec = (i: number) => Array.from(s.vectors.subarray(3 * i, 3 * i + 3));
-  const mOf = (i: number, j: number) => s.m[3 - i - j];
+  const cosine = (i: number, j: number) => {
+    if (cartan) return -Math.sqrt(cartan[i][j] * cartan[j][i]) / 2;
+    const m = s.m[3 - i - j];
+    return m === 0 ? -1 : -Math.cos(Math.PI / m);
+  };
   for (let i = 0; i < 3; i++) {
     expect(form([1, 1, 1], cov(i), vec(i))).toBeCloseTo(1, 9);
     expect(cov(i)[0]).toBeGreaterThan(0); // the origin (1, 0, 0) is inside
-    for (let j = 0; j < i; j++) {
-      const m = mOf(i, j);
-      expect(form([1, 1, 1], cov(i), vec(j))).toBeCloseTo(m === 0 ? -1 : -Math.cos(Math.PI / m), 9);
-    }
+    for (let j = 0; j < i; j++)
+      expect(form([1, 1, 1], cov(i), vec(j))).toBeCloseTo(cosine(i, j), 9);
   }
 }
 
@@ -122,7 +125,7 @@ group('subgroups', () => {
   it('every generator set is a valid triangle: disk scenes build for all of them', () => {
     for (const name of ['G2+1', 'B3+1', 'A2+1', 'E6', 'C2+0']) {
       for (const g of engine.subgroups(spec(name), 3))
-        checkWalls(engine.diskScene(spec(name), g.roots));
+        checkWalls(engine.diskScene(spec(name), g.roots), g.cartan);
     }
   });
 

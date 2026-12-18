@@ -38,8 +38,14 @@ export function rootString(coords: ArrayLike<number>, labels: string[]): string 
 const grouping = new Intl.NumberFormat('en-GB');
 export const count = (n: number): string => grouping.format(n);
 
-/** m of a Coxeter matrix entry, with ∞ for 0. */
-export const mLabel = (m: number): string => (m === 0 ? '∞' : String(m));
+/**
+ * A pair of mirrors from the Cartan product p = a_ij a_ji: m of their angle π/m; ∞ when they are
+ * parallel; ‖d when they never meet, d = arccosh(√p / 2) being their distance.
+ */
+export function bondLabel(p: number): string {
+  if (p < 4) return String([2, 3, 4, 6][p]);
+  return p === 4 ? '∞' : `‖${Math.acosh(Math.sqrt(p) / 2).toFixed(2)}`;
+}
 
 /** Squared length of a root: 2, 1, 2/3 … */
 export function normLabel(n: number): string {

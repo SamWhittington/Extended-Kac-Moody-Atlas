@@ -15,30 +15,39 @@ export function rootGram(alg: Algebra, roots: number[][]): RootGram {
   };
 }
 
-const M_OF_PRODUCT = [2, 3, 4, 6, 0];
-
 /**
- * m with angle π/m between the mirrors of roots with Gram entries gii, gjj, gij, if they bound
- * a chamber: (β_i, β_j) ≤ 0 and a_ij a_ji = 4 g_ij² / (g_ii g_jj) ∈ {0, 1, 2, 3, 4} (4: m = ∞).
+ * The Cartan product a_ij a_ji = 4 g_ij² / (g_ii g_jj) of two real roots, an integer: 0, 1, 2, 3
+ * when their mirrors meet at π/m with m = 2, 3, 4, 6; 4 when they are parallel (meet at
+ * infinity); more when they never meet, at distance arccosh(√p / 2).
  */
-export function bondM(gii: number, gjj: number, gij: number): number | null {
-  if (gij > 0) return null;
-  const k = M_OF_PRODUCT.findIndex((_, p) => 4 * gij * gij === p * gii * gjj);
-  return k < 0 ? null : M_OF_PRODUCT[k];
+export function cartanProduct(gii: number, gjj: number, gij: number): number {
+  return Math.round((4 * gij * gij) / (gii * gjj));
 }
 
+/** m of the angle π/m between mirrors with Cartan product p; 0 (m = ∞) when they do not meet. */
+export function mOfProduct(p: number): number {
+  return [2, 3, 4, 6][p] ?? 0;
+}
+
+/** m for roots i and j of a chamber, whose inner products are non-positive. */
 export function coxeterM({ gram }: RootGram, i: number, j: number): number {
-  const m = bondM(gram[i][i], gram[j][j], gram[i][j]);
-  if (m === null) throw new RangeError('the roots do not bound a Coxeter chamber');
-  return m;
+  if (gram[i][j] > 0) throw new RangeError('the roots do not bound a chamber');
+  return mOfProduct(cartanProduct(gram[i][i], gram[j][j], gram[i][j]));
 }
 
 export function cosineMatrix({ gram }: RootGram): number[][] {
   return gram.map((row, i) => row.map((g, j) => g / Math.sqrt(gram[i][i] * gram[j][j])));
 }
 
-/** Spherical, Euclidean or hyperbolic as 1/p + 1/q + 1/r is >, = or < 1 (exact, in twelfths). */
-export function triangleGeometry(m: number[]): Geometry {
-  const s = m.reduce((t, x) => t + (x === 0 ? 0 : 12 / x), 0);
-  return s > 12 ? 'spherical' : s === 12 ? 'euclidean' : 'hyperbolic';
+/**
+ * Spherical, Euclidean or hyperbolic as the Gram determinant of three roots is positive, zero or
+ * negative: inside a Lorentzian space a 3-space has at most one negative direction. Exact for
+ * the integer Gram matrices (times den) used here.
+ */
+export function gramGeometry([a, b, c]: number[][]): Geometry {
+  const det =
+    a[0] * (b[1] * c[2] - b[2] * c[1]) -
+    a[1] * (b[0] * c[2] - b[2] * c[0]) +
+    a[2] * (b[0] * c[1] - b[1] * c[0]);
+  return det > 0 ? 'spherical' : det === 0 ? 'euclidean' : 'hyperbolic';
 }

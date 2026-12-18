@@ -1,30 +1,37 @@
-import { mLabel } from '../format';
+import { bondLabel } from '../format';
 
 /**
- * A short name for a Coxeter simplex group: (p, q, r) for triangles; for tetrahedra the bracket
- * [p, q, r] of a linear diagram or [(p, q, r, s)] of a cycle, otherwise null.
+ * A short name for a reflection group from its Cartan matrix: (p, q, r) for triangles; for
+ * tetrahedra the bracket [p, q, r] of a linear diagram, [(p, q, r, s)] of a cycle, or else the
+ * six dihedral labels {…} as in the paper. Labels: m, ∞ for parallel mirrors, ‖d for mirrors at
+ * distance d.
  */
-export function coxeterSymbol(m: number[][]): string | null {
-  const n = m.length;
-  const order = (x: number) => (x === 0 ? Infinity : x);
+export function coxeterSymbol(cartan: number[][]): string {
+  const n = cartan.length;
+  const p = (i: number, j: number) => cartan[i][j] * cartan[j][i];
   if (n === 3) {
-    const angles = [m[1][2], m[0][2], m[0][1]].sort((a, b) => order(a) - order(b));
-    return `(${angles.map(mLabel).join(', ')})`;
+    // The Cartan product orders bonds by m, then ∞, then by the distance between the mirrors.
+    const products = [p(1, 2), p(0, 2), p(0, 1)].sort((a, b) => a - b);
+    return `(${products.map(bondLabel).join(', ')})`;
   }
-  const nbrs = m.map((row, i) => row.flatMap((x, j) => (i !== j && x !== 2 ? [j] : [])));
+  const nbrs = cartan.map((_, i) => cartan.flatMap((_, j) => (i !== j && p(i, j) ? [j] : [])));
   const edges = nbrs.reduce((s, l) => s + l.length, 0) / 2;
   const ends = nbrs.flatMap((l, i) => (l.length === 1 ? [i] : []));
   if (edges === n - 1 && ends.length === 2) {
     const path = [ends[0]];
     while (path.length < n) path.push(nbrs[path.at(-1)!].find((j) => !path.includes(j))!);
-    const labels = path.slice(1).map((v, k) => mLabel(m[path[k]][v]));
+    const labels = path.slice(1).map((v, k) => bondLabel(p(path[k], v)));
     const [a, b] = [labels.join(', '), [...labels].reverse().join(', ')];
     return `[${a < b ? a : b}]`;
   }
   if (edges === n && nbrs.every((l) => l.length === 2)) {
     const cycle = [0];
     while (cycle.length < n) cycle.push(nbrs[cycle.at(-1)!].find((j) => !cycle.includes(j))!);
-    return `[(${cycle.map((v, k) => mLabel(m[v][cycle[(k + 1) % n]])).join(', ')})]`;
+    return `[(${cycle.map((v, k) => bondLabel(p(v, cycle[(k + 1) % n]))).join(', ')})]`;
   }
-  return null;
+  const all = cartan.flatMap((_, i) => cartan.flatMap((_, j) => (i < j ? [p(i, j)] : [])));
+  return `{${all
+    .sort((a, b) => a - b)
+    .map(bondLabel)
+    .join(', ')}}`;
 }

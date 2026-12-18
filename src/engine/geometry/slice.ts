@@ -32,10 +32,7 @@ export function sliceMirrors(
   for (let v = 0; v < set.count; v++) {
     const cov = trace(set.coords.subarray(v * alg.size, (v + 1) * alg.size));
     if (!cov) continue;
-    const sides = triangle.vertices.map(
-      (p) => cov.reduce((s, c, k) => s + c * p[k], 0) / Math.hypot(...p),
-    );
-    if (Math.min(...sides) > -1e-9 || Math.max(...sides) < 1e-9) continue; // misses the triangle
+    if (!crosses(cov, triangle)) continue;
     const sign = Math.sign(cov.find((x) => Math.abs(x) > 1e-9)!);
     const key = cov.map((x) => (sign * x).toFixed(7)).join();
     if (!found.has(key)) found.set(key, { cov, orbit: set.orbit[v], centre: Math.abs(cov[0]) });
@@ -49,6 +46,39 @@ export function sliceMirrors(
     orbit: Uint8Array.from(kept.map((x) => x.orbit)),
     depthReached: set.depthReached,
   };
+}
+
+const EPS = 1e-9;
+const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/**
+ * Whether the line cov · x = 0 crosses the chamber. The chamber is the cone over its vertices,
+ * and in the hyperbolic plane only its timelike part: where two walls never meet, their vertex
+ * is hyperideal, beyond the circle at infinity, and a line may cross the cone only out there.
+ */
+export function crosses(cov: number[], t: Triangle): boolean {
+  const v = t.vertices.map((p) => p.map((x) => x / Math.hypot(...p)));
+  const f = v.map((p) => dot(cov, p));
+  if (Math.min(...f) > -EPS || Math.max(...f) < EPS) return false;
+  if (t.geometry !== 'hyperbolic') return true;
+  // The line meets the cone in a segment between two points of its boundary.
+  const ends: number[][] = [];
+  for (let a = 0; a < 3; a++) {
+    const b = (a + 1) % 3;
+    if (Math.abs(f[a]) <= EPS) ends.push(v[a]);
+    else if (f[a] * f[b] < 0 && Math.abs(f[b]) > EPS) {
+      const w = f[a] / (f[a] - f[b]);
+      ends.push(v[a].map((x, k) => (1 - w) * x + w * v[b][k]));
+    }
+  }
+  const [p, q] = ends;
+  const d = p.map((x, k) => q[k] - x);
+  const Q = (x: number[], y: number[]) => -x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
+  // Least value of the form on the segment p + s d, 0 ≤ s ≤ 1: is any point of it timelike?
+  const at = (s: number) => Q(p, p) + 2 * s * Q(p, d) + s * s * Q(d, d);
+  const critical = Q(d, d) > 0 ? -Q(p, d) / Q(d, d) : -1;
+  const least = Math.min(at(0), at(1), critical > 0 && critical < 1 ? at(critical) : Infinity);
+  return least < -EPS;
 }
 
 /**

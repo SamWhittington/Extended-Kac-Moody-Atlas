@@ -334,7 +334,7 @@ group('hyperbolic Coxeter tetrahedra (Lannér 1950)', () => {
     const found = new Set<string>();
     for (const name of ['B3+1', 'C3+1', 'C4+2', 'B4+1', 'A3+1', 'F4+1', 'C12+10', 'G2+3']) {
       for (const g of engine.subgroups(spec(name), 4)) {
-        if (g.volume === 'compact') found.add(normaliseCycle(coxeterSymbol(g.coxeter)!));
+        if (g.volume === 'compact') found.add(normaliseCycle(coxeterSymbol(g.cartan)));
       }
     }
     expect(found.size).toBeGreaterThan(0);

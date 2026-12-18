@@ -62,3 +62,37 @@ group('the exact reflection graph in the disk (Fig. 2a)', () => {
     expect(at(0)).toEqual(sub.roots[1]);
   });
 });
+
+group('chambers with a hyperideal vertex', () => {
+  it('outline the part of the chamber inside the disk, closed by an arc at infinity', () => {
+    const name = 'C3+1';
+    const far = engine.subgroups(spec(name), 3).find((g) => g.volume === 'infinite')!;
+    const scene = engine.diskScene(spec(name), far.roots);
+    const g = engine.chamberGraph(spec(name), far.roots, { base: 0, depth: 6 });
+    expect(g.corners).toBeGreaterThan(3);
+    const walls = [0, 1, 2].map((i) => Array.from(scene.covectors.subarray(3 * i, 3 * i + 3)));
+    const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
+    // The chamber of β itself (depth 0, identity): inside the walls and the closed disk.
+    const ring = Array.from({ length: g.corners }, (_, k) =>
+      Array.from(g.chambers.subarray(3 * k, 3 * k + 3)),
+    );
+    let onCircle = 0;
+    for (const p of ring) {
+      const q = form([-1, 1, 1], p, p) / (p[0] * p[0]);
+      // Float32 coordinates: points on the circle are within rounding of it.
+      expect(q).toBeLessThan(1e-6);
+      if (Math.abs(q) < 1e-6) onCircle++;
+      for (const c of walls) expect(dot(c, p) / p[0]).toBeGreaterThan(-1e-6);
+    }
+    expect(onCircle).toBeGreaterThan(3);
+    // Every chamber's outline is the image of this one: same count, all inside the disk.
+    for (let v = 0; v < g.count; v++) {
+      for (let k = 0; k < g.corners; k++) {
+        const p = Array.from(
+          g.chambers.subarray(3 * (g.corners * v + k), 3 * (g.corners * v + k) + 3),
+        );
+        expect(form([-1, 1, 1], p, p) / (p[0] * p[0])).toBeLessThan(1e-6);
+      }
+    }
+  });
+});

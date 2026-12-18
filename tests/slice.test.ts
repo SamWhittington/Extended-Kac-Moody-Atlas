@@ -4,7 +4,7 @@ import { createEngine } from '../src/engine';
 import { buildAlgebra, pairing } from '../src/engine/algebra/algebra';
 import { realiseTriangle } from '../src/engine/geometry/disk';
 import { rootGram } from '../src/engine/geometry/gram';
-import { tracer } from '../src/engine/geometry/slice';
+import { crosses, tracer } from '../src/engine/geometry/slice';
 import { positiveRoots } from '../src/engine/roots/enumerate';
 import { form } from '../src/math/forms';
 import { parseSpec } from '../src/spec';
@@ -28,11 +28,14 @@ group('triangle vertices', () => {
             if (i === k) expect(dot(c, v) / scale).toBeGreaterThan(1e-9);
             else expect(Math.abs(dot(c, v)) / scale).toBeLessThan(1e-9);
           });
-          // A finite-area triangle has finite or ideal vertices, ideal exactly where m = ∞.
+          // Vertex k is finite, ideal or hyperideal as the Cartan product of the other two
+          // walls is below, equal to or above 4: they meet, are parallel, or never meet.
           if (t.geometry === 'hyperbolic') {
             const q = form([-1, 1, 1], v, v) / (scale * scale);
-            if (t.m[k] === 0) expect(Math.abs(q)).toBeLessThan(1e-9);
-            else expect(q).toBeLessThan(-1e-9);
+            const [i, j] = [0, 1, 2].filter((x) => x !== k);
+            const p = g.cartan[i][j] * g.cartan[j][i];
+            if (p === 4) expect(Math.abs(q)).toBeLessThan(1e-9);
+            else expect(Math.sign(q)).toBe(p < 4 ? -1 : 1);
           }
           if (t.geometry === 'euclidean') expect(Math.abs(v[0]) < 1e-12).toBe(t.m[k] === 0);
         });
@@ -147,5 +150,47 @@ group('mirrors of W through the plane of a subgroup', () => {
   it('is refused where the plane is not a slice of the space W acts on', () => {
     const affine = engine.subgroups(spec('G2+0'), 3)[0];
     expect(() => engine.sliceMirrors(spec('G2+0'), affine.roots, { depth: 5 })).toThrow(/slice/);
+  });
+});
+
+group('mirrors crossing a chamber with a hyperideal vertex', () => {
+  /** Brute force: sample the chord of the line in the Klein disk, test each point against the walls. */
+  const sampled = (cov: number[], walls: number[][]) => {
+    // The line cov·(1, u, v) = 0: a point on it nearest the origin and its direction.
+    const n2 = cov[1] ** 2 + cov[2] ** 2;
+    const [u0, v0] = [(-cov[0] * cov[1]) / n2, (-cov[0] * cov[2]) / n2];
+    const half = Math.sqrt(Math.max(0, 1 - u0 * u0 - v0 * v0));
+    const [du, dv] = [-cov[2] / Math.sqrt(n2), cov[1] / Math.sqrt(n2)];
+    for (let k = 1; k < 4000; k++) {
+      const s = -half + (2 * half * k) / 4000;
+      const x = [1, u0 + s * du, v0 + s * dv];
+      if (walls.every((c) => dot(c, x) > 1e-7)) return true;
+    }
+    return false;
+  };
+
+  it('the exact test agrees with sampling, also where the cone reaches beyond infinity', () => {
+    // Mirrors that cross the cone over the vertices only beyond the circle at infinity.
+    let beyond = 0;
+    for (const name of ['E8+1', 'G2+1', 'C3+1', 'A2+2']) {
+      const alg = buildAlgebra(spec(name));
+      const groups = engine.subgroups(spec(name), 3).filter((g) => g.volume === 'infinite');
+      expect(groups.length).toBeGreaterThan(0);
+      for (const g of groups.slice(0, 6)) {
+        const t = realiseTriangle(rootGram(alg, g.roots));
+        expect(t.vertices.some((v) => form([-1, 1, 1], v, v) > 1e-9)).toBe(true); // hyperideal
+        const trace = tracer(alg, g.roots, rootGram(alg, g.roots), t);
+        const set = positiveRoots(alg.cartan, alg.orbits, { depth: 10, maxRoots: 4000 });
+        for (let v = 0; v < set.count; v++) {
+          const cov = trace(set.coords.subarray(v * alg.size, (v + 1) * alg.size));
+          if (!cov) continue;
+          const exact = crosses(cov, t);
+          expect(exact).toBe(sampled(cov, t.covectors));
+          const f = t.vertices.map((p) => dot(cov, p) / Math.hypot(...p));
+          if (!exact && Math.min(...f) < -1e-9 && Math.max(...f) > 1e-9) beyond++;
+        }
+      }
+    }
+    expect(beyond).toBeGreaterThan(0);
   });
 });

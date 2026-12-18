@@ -12,8 +12,9 @@ import type { ChamberGraph, Geometry } from '../../engine/api';
 import { FACE_COLOURS } from '../../theme';
 import { projectionChunk, projectionUniforms } from './projection';
 
-/** Pieces of each geodesic side; projected exactly at their ends. */
+/** Pieces of a long geodesic side, projected exactly at their ends, and a piece's length. */
 const SAMPLES = 6;
+const PIECE = 0.1;
 const EDGE = new Color('#d9e0ec');
 const TINT = [0.35, 0.55, 0.95, 0.07];
 
@@ -59,7 +60,9 @@ export class GraphOverlay {
     this.uniforms.uOrbit.value.set(orbit);
     this.tint.geometry = fans(
       pos.flatMap((centre, v) => {
-        const corners = [0, 1, 2].map((k) => at(graph.chambers, 3 * v + k));
+        const corners = Array.from({ length: graph.corners }, (_, k) =>
+          at(graph.chambers, graph.corners * v + k),
+        );
         // A Euclidean chamber with a vertex at infinity has no finite polygon to fill.
         return corners.some((c) => c === null) ? [] : [{ centre, ring: corners as number[][] }];
       }),
@@ -124,8 +127,9 @@ function fans(
     const c = colour(k);
     ring.forEach((a, s) => {
       const b = ring[(s + 1) % ring.length];
-      for (let t = 0; t < SAMPLES; t++) {
-        model.push(...centre, ...along(a, b, t / SAMPLES), ...along(a, b, (t + 1) / SAMPLES));
+      const n = Math.min(SAMPLES, Math.ceil(Math.hypot(...a.map((x, i) => x - b[i])) / PIECE));
+      for (let t = 0; t < n; t++) {
+        model.push(...centre, ...along(a, b, t / n), ...along(a, b, (t + 1) / n));
         colours.push(...c, ...c, ...c);
       }
     });

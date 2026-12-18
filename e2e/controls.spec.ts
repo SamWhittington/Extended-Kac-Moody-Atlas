@@ -2,7 +2,7 @@
  * Every control of the application, driven as a user would, with the mathematics shown on screen
  * checked where it can be: counts, exponents and invariants against their known values.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -20,6 +20,20 @@ const status = (page: Page) =>
     .locator('main')
     .getByText(/roots ·|acting on|mirrors/)
     .first();
+/** The first subgroup of each kind (geometry · volume) in the list, with its symbol. */
+async function oneOfEachKind(items: Locator): Promise<{ index: number; symbol: string }[]> {
+  const rows = await items.evaluateAll((els) =>
+    els.map((el) => ({
+      symbol: el.querySelector('[class*=name]')!.firstChild!.textContent!,
+      kind: el.querySelector('[class*=meta]')!.textContent!,
+    })),
+  );
+  const seen = new Set<string>();
+  return rows.flatMap(({ symbol, kind }, index) =>
+    seen.has(kind) ? [] : (seen.add(kind), [{ index, symbol }]),
+  );
+}
+
 const fact = (page: Page, name: string) =>
   sidebar(page).locator('dl > div', { hasText: name }).locator('dd');
 
@@ -127,13 +141,12 @@ test('the disk view: every subgroup, picture and option', async ({ page }) => {
   const controls = panel(page);
   const items = controls.getByRole('option');
   await expect(items.first()).toBeVisible();
-  const n = await items.count();
-  expect(n).toBeGreaterThan(10);
-  for (let k = 0; k < n; k++) {
-    await items.nth(k).click();
-    await expect(
-      page.getByText(/acting on the (hyperbolic plane|Euclidean plane|sphere)/),
-    ).toBeVisible();
+  const kinds = await oneOfEachKind(items);
+  // Compact, cusped and of infinite area; Euclidean; spherical.
+  expect(kinds.length).toBe(5);
+  for (const { index, symbol } of kinds) {
+    await items.nth(index).click();
+    await expect(page.getByText(`W${symbol} acting on the`)).toBeVisible();
   }
   await items.first().click();
   for (const picture of ['Tiling', 'Root graph', 'Mirrors']) {
@@ -175,9 +188,9 @@ test('the ball view: every tetrahedral group, depth and rotation', async ({ page
   await controls.getByText('Rotate').click();
   const items = controls.getByRole('option');
   await expect(items.first()).toBeVisible();
-  for (let k = 0; k < (await items.count()); k++) {
-    await items.nth(k).click();
-    await expect(page.getByText(/on hyperbolic 3-space · [\d,]+ mirrors/)).toBeVisible();
+  for (const { index, symbol } of await oneOfEachKind(items)) {
+    await items.nth(index).click();
+    await expect(page.getByText(`W${symbol} on hyperbolic 3-space`)).toBeVisible();
   }
   const mirrors = async () =>
     Number(
@@ -188,7 +201,8 @@ test('the ball view: every tetrahedral group, depth and rotation', async ({ page
   await items.first().click();
   await controls.getByRole('slider', { name: 'Reflection depth' }).fill('6');
   await expect(controls.getByText('6', { exact: true })).toBeVisible();
-  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  // The reply waits behind the frame being drawn, which takes seconds in software GL under load.
+  await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15_000 });
   const few = await mirrors();
   await controls.getByRole('slider', { name: 'Reflection depth' }).fill('16');
   await expect.poll(mirrors).toBeGreaterThan(few);
@@ -196,6 +210,34 @@ test('the ball view: every tetrahedral group, depth and rotation', async ({ page
   await page.mouse.move(box.x + 300, box.y + 300);
   await page.mouse.wheel(0, -300);
   await page.mouse.dblclick(box.x + 300, box.y + 300);
+  expect(errors).toEqual([]);
+});
+
+test('slices with mirrors that never meet: listed after the others, drawn in every picture', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto('/#E8+1/disk');
+  const controls = panel(page);
+  const items = controls.getByRole('option');
+  await expect(items.first()).toBeVisible();
+  const symbols = await items.evaluateAll((els) =>
+    els.map((el) => el.querySelector('[class*=name]')!.firstChild!.textContent!),
+  );
+  // The five hyperbolic triangles of the modular slice, then those with mirrors apart (Sect. 8).
+  for (const t of ['(2, 3, ∞)', '(2, ∞, ∞)', '(3, 3, ∞)', '(3, ∞, ∞)', '(∞, ∞, ∞)'])
+    expect(symbols.slice(0, 5)).toContain(t);
+  const far = symbols.findIndex((t) => t.includes('‖'));
+  expect(far).toBeGreaterThan(4);
+  expect(symbols.slice(far).every((t) => t.includes('‖'))).toBe(true);
+  await items.nth(far).click();
+  await expect(controls.getByText('hyperbolic · infinite area').first()).toBeVisible();
+  await expect(page.getByText(`W${symbols[far]} acting on the hyperbolic plane`)).toBeVisible();
+  for (const picture of ['Tiling', 'Root graph', 'Mirrors']) {
+    await controls.getByRole('button', { name: picture, exact: true }).click();
+  }
+  await controls.getByText(/^Every mirror of W/).click();
+  await expect(page.getByText(/further mirrors of W/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 

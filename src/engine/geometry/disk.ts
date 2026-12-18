@@ -2,7 +2,7 @@ import type { DiskScene, Geometry } from '../api';
 import { symmetricEigen } from '../linalg/eigen';
 import { apply, rotation, type Vec } from '../../math/forms';
 import { realiseChamber } from './chamber';
-import { cosineMatrix, coxeterM, triangleGeometry, type RootGram } from './gram';
+import { cosineMatrix, coxeterM, gramGeometry, type RootGram } from './gram';
 
 /** Inradius of Euclidean chambers in model units (their size is otherwise arbitrary). */
 const EUCLIDEAN_INRADIUS = 0.07;
@@ -29,7 +29,7 @@ export function realiseTriangle(g: RootGram): Triangle {
       [0, 1],
     ] as const
   ).map(([i, j]) => coxeterM(g, i, j)) as Triangle['m'];
-  const geometry = triangleGeometry(m);
+  const geometry = gramGeometry(g.gram);
   const K = cosineMatrix(g);
   const walls = geometry === 'euclidean' ? euclidean(K) : curved(K);
   // Turn the vertex with the smallest angle (largest m, ∞ first) to point up.

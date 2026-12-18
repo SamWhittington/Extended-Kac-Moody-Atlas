@@ -1,10 +1,16 @@
 import type { AlgebraInfo, Subgroup } from '../../engine/api';
 import { orbitColour } from '../../theme';
-import { mLabel, rootString } from '../format';
+import { bondLabel, rootString } from '../format';
 import { coxeterSymbol } from './coxeterSymbol';
 import styles from './SubgroupList.module.css';
 
 const GEOMETRY = { hyperbolic: 'hyperbolic', euclidean: 'Euclidean', spherical: 'spherical' };
+
+/** Compact, cusped or infinite, of area for triangles and of volume for tetrahedra. */
+const volumeLabel = (g: Subgroup) =>
+  g.volume === 'infinite' ? `infinite ${g.roots.length === 3 ? 'area' : 'volume'}` : g.volume;
+
+const FAR_TITLE = '‖d: two mirrors that never meet, at hyperbolic distance d';
 
 export function SubgroupList({
   groups,
@@ -34,8 +40,15 @@ export function SubgroupList({
         >
           <MiniDiagram group={g} />
           <span className={styles.text}>
-            <span className={styles.name}>
-              {coxeterSymbol(g.coxeter) ?? 'Coxeter simplex'}
+            <span
+              className={styles.name}
+              title={
+                g.cartan.some((row, i) => row.some((a, j) => a * g.cartan[j][i] > 4))
+                  ? FAR_TITLE
+                  : undefined
+              }
+            >
+              {coxeterSymbol(g.cartan)}
               {g.standard && <span className={styles.tag}>parabolic</span>}
               {newest >= 0 && g.roots.some((r) => r[newest] !== 0) && (
                 <span
@@ -48,7 +61,7 @@ export function SubgroupList({
             </span>
             <span className={styles.meta}>
               {GEOMETRY[g.geometry]}
-              {g.volume && ` · ${g.volume}`}
+              {g.volume && ` · ${volumeLabel(g)}`}
             </span>
             <span
               className={styles.roots}
@@ -63,7 +76,10 @@ export function SubgroupList({
   );
 }
 
-/** The Coxeter diagram: nodes coloured by Weyl orbit, an edge for m ≥ 3, labelled when m ≥ 4. */
+/**
+ * The Coxeter diagram: nodes coloured by Weyl orbit, an edge for m ≥ 3, labelled when m ≥ 4;
+ * dashed for parallel mirrors and dotted for mirrors that never meet.
+ */
 function MiniDiagram({ group }: { group: Subgroup }) {
   const n = group.roots.length;
   const pts =
@@ -82,8 +98,8 @@ function MiniDiagram({ group }: { group: Subgroup }) {
   const edges = [];
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      const m = group.coxeter[i][j];
-      if (m === 2) continue;
+      const p = group.cartan[i][j] * group.cartan[j][i];
+      if (p === 0) continue;
       const [a, b] = [pts[i], pts[j]];
       edges.push(
         <g key={`${i}${j}`}>
@@ -92,11 +108,11 @@ function MiniDiagram({ group }: { group: Subgroup }) {
             y1={a[1]}
             x2={b[0]}
             y2={b[1]}
-            strokeDasharray={m === 0 ? '2 2' : undefined}
+            strokeDasharray={p === 4 ? '2 2' : p > 4 ? '0.8 2.2' : undefined}
           />
-          {m !== 3 && (
+          {p !== 1 && (
             <text x={(a[0] + b[0]) / 2} y={(a[1] + b[1]) / 2 + 3}>
-              {mLabel(m)}
+              {p > 4 ? '‖' : bondLabel(p)}
             </text>
           )}
         </g>,
