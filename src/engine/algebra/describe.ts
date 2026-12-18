@@ -1,0 +1,61 @@
+import type { AlgebraInfo, CoxeterInfo } from '../api';
+import { complexEigen, symmetricEigen } from '../linalg/eigen';
+import { charpoly, determinant, formatFraction } from '../linalg/exact';
+import { factorCyclotomic } from '../linalg/polynomial';
+import { positiveRoots } from '../roots/enumerate';
+import type { Algebra } from './algebra';
+import { coxeterMatrix, coxeterOrder, rotationPlanes } from './coxeter';
+import { kindOf, nodeLabel, specName } from './spec';
+
+export function describe(alg: Algebra): AlgebraInfo {
+  const { spec, cartan, gram, den, size } = alg;
+  const kind = kindOf(spec);
+  return {
+    name: specName(spec),
+    aliases: aliases(alg),
+    kind,
+    labels: cartan.map((_, i) => nodeLabel(i, alg.r)),
+    cartan,
+    norms: gram.map((row, i) => row[i] / den),
+    orbits: alg.orbits,
+    signature: signature(gram.map((row) => row.map((g) => g / den))),
+    determinant: formatFraction(determinant(gram), BigInt(den) ** BigInt(size)),
+    coxeter: coxeterInfo(cartan),
+    finite: kind === 'finite' ? finiteInfo(alg) : null,
+  };
+}
+
+function signature(gram: number[][]): [number, number, number] {
+  const tol = 1e-9;
+  const { values } = symmetricEigen(gram);
+  return [values.filter((v) => v > tol).length, values.filter((v) => v < -tol).length, values.filter((v) => Math.abs(v) <= tol).length];
+}
+
+function coxeterInfo(cartan: number[][]): CoxeterInfo {
+  const { order, bipartite } = coxeterOrder(cartan);
+  const w = coxeterMatrix(cartan, order);
+  const poly = charpoly(w);
+  const { values } = complexEigen(w);
+  return {
+    order,
+    bipartite,
+    polynomial: poly.map(Number),
+    factorisation: factorCyclotomic(poly),
+    spectralRadius: Math.max(...values.map(([re, im]) => Math.hypot(re, im))),
+    planeAngles: rotationPlanes(w).map((p) => p.angle),
+  };
+}
+
+function finiteInfo(alg: Algebra) {
+  const positive = positiveRoots(alg.cartan, alg.orbits, { depth: Infinity, maxRoots: Infinity }).count;
+  return { coxeterNumber: (2 * positive) / alg.r, positiveRoots: positive, dimension: alg.r + 2 * positive };
+}
+
+function aliases({ spec }: Algebra): string[] {
+  const base = `${spec.family}${spec.rank}`;
+  const names: Record<string, string> = { 'E8+1': 'E10', 'E8+2': 'E11', 'A1+1': 'AE3' };
+  const out = [names[specName(spec)]];
+  if (spec.ext === 1) out.push(`${base}++`);
+  if (spec.ext === 2) out.push(`${base}+++`);
+  return out.filter((s): s is string => s !== undefined);
+}
