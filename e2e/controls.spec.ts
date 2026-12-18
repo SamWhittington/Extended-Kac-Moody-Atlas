@@ -521,9 +521,13 @@ test('on a phone the sidebar is a drawer and the panel folds', async ({ browser 
 });
 
 test('history: the back button restores the previous algebra and view', async ({ page }) => {
+  // A light second view: in software WebGL a heavy one can hold the page for seconds.
+  const slow = { timeout: 15_000 };
   await page.goto('/#E8/roots');
-  await page.goto('/#G2+1/ball');
+  await page.goto('/#G2+1/spectrum');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('G₂⁺¹', slow);
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('E₈');
-  await expect(page.getByText('240 roots')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('E₈', slow);
+  await expect(page).toHaveURL(/#E8\/roots$/);
+  await expect(page.getByText('240 roots')).toBeVisible(slow);
 });
