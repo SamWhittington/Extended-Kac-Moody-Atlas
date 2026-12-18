@@ -47,28 +47,34 @@
   overflow-y: auto;
 }
 
-.status {
+.status,
+.hints {
   position: absolute;
-  left: 16px;
-  bottom: 14px;
+  bottom: 12px;
   z-index: 1;
-  display: grid;
-  gap: 8px;
-  max-width: calc(100% - 32px);
-  color: var(--muted);
-  font: 12px var(--mono);
+  padding: 6px 10px;
+  border-radius: 8px;
+  /* Readable over any picture, including the full-screen Euclidean tilings. */
+  background: rgba(7, 9, 13, 0.62);
+  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 
+.status {
+  left: 12px;
+  display: grid;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+
 .hints {
-  position: absolute;
-  right: 16px;
-  bottom: 14px;
-  z-index: 1;
+  right: 12px;
+  max-width: 46%;
   color: var(--faint);
   font-size: 11.5px;
   text-align: right;
-  pointer-events: none;
 }
 
 .progress {

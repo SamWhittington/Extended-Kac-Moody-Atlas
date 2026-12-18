@@ -20,9 +20,10 @@ import { edgeMaterial, pointMaterial, ringMaterial } from './materials';
 
 export interface Hover {
   index: number;
-  /** Position in CSS pixels relative to the canvas. */
+  /** Position in CSS pixels relative to the canvas, and the canvas width. */
   x: number;
   y: number;
+  width: number;
 }
 
 const VIEW_RADIUS = 1.18;
@@ -61,6 +62,7 @@ export class RootsRenderer {
     canvas.addEventListener('pointermove', this.move);
     canvas.addEventListener('pointerleave', this.leave);
     canvas.addEventListener('pointerdown', this.leave);
+    canvas.addEventListener('dblclick', this.refit);
   }
 
   /** Show a scene; `refit` resets the camera (new algebra or layout). */
@@ -140,6 +142,7 @@ export class RootsRenderer {
     canvas.removeEventListener('pointermove', this.move);
     canvas.removeEventListener('pointerleave', this.leave);
     canvas.removeEventListener('pointerdown', this.leave);
+    canvas.removeEventListener('dblclick', this.refit);
     this.controls?.dispose();
     this.lines.geometry.dispose();
     this.points.geometry.dispose();
@@ -149,6 +152,12 @@ export class RootsRenderer {
     this.marker.material.dispose();
     this.stage.dispose();
   }
+
+  private refit = (): void => {
+    const spin = this.controls?.autoRotate ?? false;
+    this.fit();
+    if (this.controls) this.controls.autoRotate = spin;
+  };
 
   private get camera(): OrthographicCamera | PerspectiveCamera {
     return this.data?.dims === 3 ? this.persp : this.ortho;
@@ -245,7 +254,12 @@ export class RootsRenderer {
     position.set(data.positions.subarray(3 * index, 3 * index + 3));
     position.needsUpdate = true;
     this.marker.visible = true;
-    this.onHover({ index, x: this.pointer?.x ?? 0, y: this.pointer?.y ?? 0 });
+    this.onHover({
+      index,
+      x: this.pointer?.x ?? 0,
+      y: this.pointer?.y ?? 0,
+      width: this.stage.width,
+    });
     this.stage.invalidate();
   }
 }

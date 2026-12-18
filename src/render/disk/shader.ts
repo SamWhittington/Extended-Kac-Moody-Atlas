@@ -103,7 +103,10 @@ export const fragmentShader = /* glsl */ `
     ty = uView * ty;
     float flips = uParity;
     bool inside = false;
-    for (int k = 0; k < MAX_FOLDS; k++) {
+    // Where chambers are below a pixel the pattern is invisible: skip the folding.
+    float detail = uInradius / footprint(z, y.x);
+    int folds = detail < 1.2 ? 0 : MAX_FOLDS;
+    for (int k = 0; k < folds; k++) {
       float d0 = dot(uCov[0], x);
       float d1 = dot(uCov[1], x);
       float d2 = dot(uCov[2], x);
@@ -132,9 +135,8 @@ export const fragmentShader = /* glsl */ `
     float rho = max(length(d), 1e-9);
     float vertexPx = pixels(rho, dot(d, tx.yz) / rho, dot(d, ty.yz) / rho);
 
-    // Detail: how many pixels the chamber's inradius spans here. Below a few pixels the
+    // Detail is how many pixels the chamber's inradius spans here. Below a few pixels the
     // pattern is finer than the screen, and it fades into its average tone.
-    float detail = uInradius / footprint(z, y.x);
     float clarity = inside ? smoothstep(1.2, 5.0, detail) : 0.0;
     float weight = mix(0.45, 1.0, smoothstep(6.0, 60.0, detail)) * uDpr;
 

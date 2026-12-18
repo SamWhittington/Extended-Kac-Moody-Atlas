@@ -41,6 +41,7 @@ export class BallRenderer {
       autoRotateSpeed: 0.5,
     });
     this.controls.addEventListener('change', this.stage.invalidate);
+    this.stage.canvas.addEventListener('dblclick', this.reset);
     this.reset();
   }
 
@@ -88,6 +89,7 @@ export class BallRenderer {
   };
 
   dispose(): void {
+    this.stage.canvas.removeEventListener('dblclick', this.reset);
     this.clear();
     this.controls.dispose();
     this.sphere.geometry.dispose();

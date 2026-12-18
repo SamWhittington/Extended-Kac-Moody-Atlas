@@ -79,7 +79,8 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
       )}
       {!empty && (
         <Hints>
-          Drag to rotate · Scroll to zoom · Mirrors drawn where they meet the sphere at infinity
+          Drag to rotate · Scroll to zoom · Double-click to reset · Mirrors drawn where they meet
+          the sphere at infinity
         </Hints>
       )}
       {info && empty && <Notice>{emptyReason(info.kind, info.cartan.length)}</Notice>}

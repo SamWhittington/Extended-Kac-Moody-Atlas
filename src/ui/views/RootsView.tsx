@@ -75,10 +75,19 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
       <Hints>
         {planar
           ? 'Drag to pan · Scroll to zoom'
-          : 'Drag to rotate · Scroll to zoom · Right-drag to pan'}
+          : 'Drag to rotate · Scroll to zoom · Right-drag to pan'}{' '}
+        · Double-click to reset
       </Hints>
       {hover && data && info && (
-        <div className={styles.tooltip} style={{ left: hover.x + 14, top: hover.y + 14 }}>
+        <div
+          className={styles.tooltip}
+          // Left of the pointer when the right of the canvas is near (or under the panel).
+          style={
+            hover.x > hover.width - 620
+              ? { right: hover.width - hover.x + 14, top: hover.y + 14 }
+              : { left: hover.x + 14, top: hover.y + 14 }
+          }
+        >
           <b>
             {rootString(
               data.coords.subarray(hover.index * data.size, (hover.index + 1) * data.size),

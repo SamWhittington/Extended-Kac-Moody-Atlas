@@ -1,7 +1,7 @@
 /**
- * Grid positions for a Dynkin diagram. Trees: the longest path on one row (α_1 towards the
- * left), the other nodes hanging below the node they attach to (a second branch at the same node
- * goes above). The only cycle, of A_r^(1), r ≥ 2, is drawn with α_0 above the middle of α_1..α_r
+ * Grid positions for a Dynkin diagram. Trees: the longest path on one row, its nodes of g in
+ * Bourbaki order from left to right, the other nodes hanging below the node they attach to (a
+ * second branch at the same node goes above). The only cycle, of A_r^(1), r ≥ 2, is drawn with α_0 above the middle of α_1..α_r
  * and the tail continuing to its right.
  */
 export interface DynkinLayout {
@@ -21,8 +21,9 @@ export function dynkinLayout(cartan: number[][], rank: number): DynkinLayout {
   };
   const a = far(0);
   let path = pathBetween(nbrs, a, far(a));
-  if (path.indexOf(0) > path.length / 2 || (path.indexOf(0) < 0 && path[0] > rank))
-    path = path.reverse();
+  const finite = path.filter((v) => v < rank);
+  const backwards = finite.length > 1 ? finite[0] > finite.at(-1)! : path[0] > rank;
+  if (backwards) path = path.reverse();
 
   const x = Array<number>(n).fill(0);
   const y = Array<number>(n).fill(0);
