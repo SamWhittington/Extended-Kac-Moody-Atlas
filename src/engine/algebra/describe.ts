@@ -28,7 +28,11 @@ export function describe(alg: Algebra): AlgebraInfo {
 function signature(gram: number[][]): [number, number, number] {
   const tol = 1e-9;
   const { values } = symmetricEigen(gram);
-  return [values.filter((v) => v > tol).length, values.filter((v) => v < -tol).length, values.filter((v) => Math.abs(v) <= tol).length];
+  return [
+    values.filter((v) => v > tol).length,
+    values.filter((v) => v < -tol).length,
+    values.filter((v) => Math.abs(v) <= tol).length,
+  ];
 }
 
 function coxeterInfo(cartan: number[][]): CoxeterInfo {
@@ -47,8 +51,15 @@ function coxeterInfo(cartan: number[][]): CoxeterInfo {
 }
 
 function finiteInfo(alg: Algebra) {
-  const positive = positiveRoots(alg.cartan, alg.orbits, { depth: Infinity, maxRoots: Infinity }).count;
-  return { coxeterNumber: (2 * positive) / alg.r, positiveRoots: positive, dimension: alg.r + 2 * positive };
+  const positive = positiveRoots(alg.cartan, alg.orbits, {
+    depth: Infinity,
+    maxRoots: Infinity,
+  }).count;
+  return {
+    coxeterNumber: (2 * positive) / alg.r,
+    positiveRoots: positive,
+    dimension: alg.r + 2 * positive,
+  };
 }
 
 function aliases({ spec }: Algebra): string[] {

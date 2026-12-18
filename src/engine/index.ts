@@ -1,0 +1,43 @@
+import type { AlgebraSpec, Engine } from './api';
+import { buildAlgebra, type Algebra } from './algebra/algebra';
+import { describe } from './algebra/describe';
+import { specName } from './algebra/spec';
+import { ballScene } from './geometry/ball';
+import { diskScene } from './geometry/disk';
+import { rootGram } from './geometry/gram';
+import { findSubgroups } from './geometry/subgroups';
+import { rootScene } from './roots/scene';
+
+/** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
+export function createEngine(): Engine {
+  const algebra = memo((_: string, spec: AlgebraSpec) => buildAlgebra(spec), 16);
+  const get = (spec: AlgebraSpec): Algebra => algebra(specName(spec), spec);
+  const info = memo((_: string, spec: AlgebraSpec) => describe(get(spec)), 16);
+  const groups = memo(
+    (_: string, spec: AlgebraSpec, size: 3 | 4) => findSubgroups(get(spec), size),
+    16,
+  );
+  return {
+    describe: (spec) => info(specName(spec), spec),
+    rootScene: (spec, query, progress) => rootScene(get(spec), query, progress),
+    subgroups: (spec, size) => groups(`${specName(spec)}/${size}`, spec, size),
+    diskScene: (spec, roots) => diskScene(rootGram(get(spec), roots)),
+    ballScene: (spec, roots, query) => ballScene(rootGram(get(spec), roots), query),
+  };
+}
+
+function memo<A extends unknown[], R>(f: (key: string, ...args: A) => R, size: number) {
+  const cache = new Map<string, R>();
+  return (key: string, ...args: A): R => {
+    if (cache.has(key)) {
+      const hit = cache.get(key)!;
+      cache.delete(key);
+      cache.set(key, hit);
+      return hit;
+    }
+    const value = f(key, ...args);
+    cache.set(key, value);
+    if (cache.size > size) cache.delete(cache.keys().next().value!);
+    return value;
+  };
+}

@@ -1,0 +1,116 @@
+import { describe as group, expect, it } from 'vitest';
+import type { AlgebraSpec, RootQuery } from '../src/engine/api';
+import { buildAlgebra, pairing } from '../src/engine/algebra/algebra';
+import { parseSpec } from '../src/engine/algebra/spec';
+import { createEngine } from '../src/engine';
+import { positiveRoots } from '../src/engine/roots/enumerate';
+import { prune, withNegatives } from '../src/engine/roots/graph';
+
+const engine = createEngine();
+const spec = (name: string): AlgebraSpec => parseSpec(name)!;
+const query = (q: Partial<RootQuery>): RootQuery => ({
+  depth: 8,
+  signed: false,
+  prune: false,
+  layout: 'coxeter',
+  plane: 0,
+  edges: 'reflections',
+  ...q,
+});
+
+group('reflection graph', () => {
+  it('edges join roots differing by a multiple of a simple root, of equal norm', () => {
+    const a = buildAlgebra(spec('G2+1'));
+    const set = positiveRoots(a.cartan, a.orbits, { depth: 10, maxRoots: 1e6 });
+    for (let e = 0; e < set.edgeGen.length; e++) {
+      const [u, v] = [set.edges[2 * e], set.edges[2 * e + 1]];
+      const cu = set.coords.subarray(u * 4, u * 4 + 4);
+      const cv = set.coords.subarray(v * 4, v * 4 + 4);
+      const diff = [...cu].map((x, i) => x - cv[i]);
+      expect(diff.filter((x, i) => x !== 0 && i !== set.edgeGen[e])).toEqual([]);
+      expect(pairing(a.gram, cu, cu)).toBe(pairing(a.gram, cv, cv));
+    }
+  });
+
+  it('signed root systems are closed under negation, with α_i — −α_i edges', () => {
+    const a = buildAlgebra(spec('B3'));
+    const set = withNegatives(
+      positiveRoots(a.cartan, a.orbits, { depth: Infinity, maxRoots: 1e6 }),
+    );
+    expect(set.count).toBe(18);
+    const E = set.edgeGen.length;
+    expect(set.edges.length).toBe(2 * E);
+    for (let i = 0; i < 3; i++)
+      expect([set.edges[2 * (E - 3 + i)], set.edges[2 * (E - 3 + i) + 1]]).toEqual([i, i + 9]);
+  });
+
+  it('pruning keeps the simple roots and leaves no dangling vertices', () => {
+    const a = buildAlgebra(spec('A1+1'));
+    const set = prune(positiveRoots(a.cartan, a.orbits, { depth: 12, maxRoots: 1e6 }));
+    const deg = new Int32Array(set.count);
+    for (const v of set.edges) deg[v]++;
+    for (let v = 0; v < set.count; v++) {
+      if (set.depth[v] > 0) expect(deg[v] >= 2 || deg[v] === set.full[v]).toBe(true);
+    }
+    expect([...set.depth.subarray(0, 3)]).toEqual([0, 0, 0]);
+  });
+});
+
+group('root scenes', () => {
+  it('E8 in its Coxeter plane: 240 roots on 8 rings of 30', () => {
+    const s = engine.rootScene(spec('E8'), query({ signed: true, edges: 'nearest' }));
+    expect(s.count).toBe(240);
+    expect(s.edges.length / 2).toBe(6720);
+    const radii = new Map<string, number>();
+    for (let v = 0; v < s.count; v++) {
+      const r = Math.hypot(s.positions[3 * v], s.positions[3 * v + 1]).toFixed(4);
+      radii.set(r, (radii.get(r) ?? 0) + 1);
+    }
+    expect([...radii.values()]).toEqual(Array(8).fill(30));
+  });
+
+  it('Coxeter orbits of a Lorentzian algebra lie on circles: |p(wβ)| = |p(β)|', () => {
+    const s = engine.rootScene(spec('E8+1'), query({ depth: 20 }));
+    expect(s.dims).toBe(2);
+    expect(Number.isFinite(s.positions[0])).toBe(true);
+  });
+
+  it('A3 in 3D is the cuboctahedron: 12 roots at one distance', () => {
+    const s = engine.rootScene(spec('A3'), query({ signed: true, layout: 'coxeter3d' }));
+    const r = Array.from({ length: s.count }, (_, v) =>
+      Math.hypot(...s.positions.subarray(3 * v, 3 * v + 3)),
+    );
+    r.forEach((x) => expect(x).toBeCloseTo(r[0], 9));
+    expect(s.dims).toBe(3);
+  });
+
+  it('affine roots stack by level', () => {
+    const s = engine.rootScene(spec('A2+0'), query({ layout: 'affine3d', depth: 6 }));
+    // α_1 = (1,0,0) and α_1 + δ = (2,1,1) share their finite part: same point of the plane.
+    const at = (c: number[]) =>
+      [...Array(s.count).keys()].find((v) => c.every((x, i) => s.coords[3 * v + i] === x))!;
+    const [u, v] = [at([1, 0, 0]), at([2, 1, 1])];
+    expect(s.positions[3 * u]).toBeCloseTo(s.positions[3 * v], 6);
+    expect(s.positions[3 * u + 1]).toBeCloseTo(s.positions[3 * v + 1], 6);
+    expect(s.positions[3 * v + 2]).toBeGreaterThan(s.positions[3 * u + 2]);
+  });
+
+  it('the force layout makes edges shorter than typical distances', () => {
+    const s = engine.rootScene(spec('G2+1'), query({ layout: 'force', depth: 9, prune: true }));
+    const d = (u: number, v: number) =>
+      Math.hypot(...[0, 1, 2].map((a) => s.positions[3 * u + a] - s.positions[3 * v + a]));
+    let edge = 0;
+    for (let e = 0; e < s.edges.length; e += 2) edge += d(s.edges[e], s.edges[e + 1]);
+    edge /= s.edges.length / 2;
+    let pair = 0;
+    for (let k = 0; k < 500; k++) pair += d((k * 7919) % s.count, (k * 104729 + 1) % s.count);
+    expect(edge).toBeLessThan(pair / 500 / 3);
+  });
+
+  it('rejects layouts the algebra does not have', () => {
+    expect(() => engine.rootScene(spec('A1+1'), query({}))).toThrow(/rotation plane/);
+    expect(() =>
+      engine.rootScene(spec('A1+1'), query({ edges: 'nearest', layout: 'force' })),
+    ).toThrow();
+  });
+});

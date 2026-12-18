@@ -76,7 +76,7 @@ export function withNegatives(set: RootSet): RootSet {
   coords.set(set.coords);
   for (let k = 0; k < count * N; k++) coords[count * N + k] = -set.coords[k];
   const E = set.edgeGen.length;
-  const edges = new Uint32Array(2 * (E + N));
+  const edges = new Uint32Array(4 * E + 2 * N);
   const edgeGen = new Uint8Array(E + E + N);
   edges.set(set.edges);
   for (let k = 0; k < 2 * E; k++) edges[2 * E + k] = set.edges[k] + count;

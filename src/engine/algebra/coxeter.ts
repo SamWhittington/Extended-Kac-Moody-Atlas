@@ -41,12 +41,15 @@ export function coxeterOrder(cartan: number[][]): { order: number[]; bipartite: 
   }
   const basis = [...Array(n).keys()];
   if (!bipartite) return { order: basis, bipartite };
-  return { order: [...basis.filter((i) => colour[i] === 0), ...basis.filter((i) => colour[i] === 1)], bipartite };
+  return {
+    order: [...basis.filter((i) => colour[i] === 0), ...basis.filter((i) => colour[i] === 1)],
+    bipartite,
+  };
 }
 
 /** Integer matrix of w = s_{order[0]} ⋯ s_{order[N−1]} on coefficient vectors. */
 export function coxeterMatrix(cartan: number[][], order: number[]): number[][] {
-  let w = cartan.map((_, i) => cartan.map((_, j) => (i === j ? 1 : 0)));
+  let w: number[][] = cartan.map((_, i) => cartan.map((_, j) => (i === j ? 1 : 0)));
   for (const i of order) {
     // w ← w s_i, where s_i = 1 − e_i (row i of A).
     w = w.map((row) => row.map((x, j) => x - row[i] * cartan[i][j]));

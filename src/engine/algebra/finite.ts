@@ -41,7 +41,15 @@ export function finiteData(family: Family, r: number): FiniteData {
       A[2][1] = -2;
       return { cartan: A, sym: [2, 2, 1, 1], den: 2, marks: [2, 3, 4, 2] };
     case 'G': // α_1 short
-      return { cartan: [[2, -3], [-1, 2]], sym: [1, 3], den: 3, marks: [3, 2] };
+      return {
+        cartan: [
+          [2, -3],
+          [-1, 2],
+        ],
+        sym: [1, 3],
+        den: 3,
+        marks: [3, 2],
+      };
   }
 }
 
@@ -53,7 +61,9 @@ const E_MARKS: Record<number, number[]> = {
 
 /** Chain α_1 – α_3 – α_4 – … – α_r with α_2 attached to α_4. */
 function eCartan(r: number): number[][] {
-  const A = Array.from({ length: r }, (_, i) => Array.from({ length: r }, (_, j) => (i === j ? 2 : 0)));
+  const A: number[][] = Array.from({ length: r }, (_, i) =>
+    Array.from({ length: r }, (_, j) => (i === j ? 2 : 0)),
+  );
   const chain = [1, 3, 4, 5, 6, 7, 8].slice(0, r - 1);
   const bond = (a: number, b: number) => (A[a - 1][b - 1] = A[b - 1][a - 1] = -1);
   chain.slice(1).forEach((b, k) => bond(chain[k], b));

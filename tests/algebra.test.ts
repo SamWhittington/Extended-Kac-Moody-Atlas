@@ -38,12 +38,17 @@ group('finite algebras', () => {
     const { cartan, sym, den, marks } = finiteData(family, rank);
     const gram = cartan.map((row, i) => row.map((a) => sym[i] * a));
     expect(pairing(gram, marks, marks) / den).toBe(2);
-    gram.forEach((row) => expect(row.reduce((s, g, j) => s + g * marks[j], 0)).toBeGreaterThanOrEqual(0));
+    gram.forEach((row) =>
+      expect(row.reduce((s, g, j) => s + g * marks[j], 0)).toBeGreaterThanOrEqual(0),
+    );
   });
 
   it('uses Bourbaki numbering for G2 (α1 short)', () => {
     const g = info('G2');
-    expect(g.cartan).toEqual([[2, -3], [-1, 2]]);
+    expect(g.cartan).toEqual([
+      [2, -3],
+      [-1, 2],
+    ]);
     expect(g.norms[0]).toBeCloseTo(2 / 3);
     expect(g.norms[1]).toBe(2);
   });
@@ -54,8 +59,19 @@ group('finite algebras', () => {
 });
 
 const ALL: [Family, number][] = [
-  ['A', 1], ['A', 2], ['A', 4], ['B', 3], ['C', 2], ['C', 4], ['D', 4], ['D', 6],
-  ['E', 6], ['E', 7], ['E', 8], ['F', 4], ['G', 2],
+  ['A', 1],
+  ['A', 2],
+  ['A', 4],
+  ['B', 3],
+  ['C', 2],
+  ['C', 4],
+  ['D', 4],
+  ['D', 6],
+  ['E', 6],
+  ['E', 7],
+  ['E', 8],
+  ['F', 4],
+  ['G', 2],
 ];
 
 group('towers', () => {
@@ -76,10 +92,22 @@ group('towers', () => {
 
   // Positive real roots within reflection depth d, from the README of handover/fig2_variants.
   it.each([
-    ['A1+1', 15, 610], ['A1+1', 20, 2507], ['A1+2', 15, 2148], ['A1+3', 15, 3787],
-    ['A2+1', 15, 1308], ['A3+1', 15, 1353], ['B3+1', 15, 500], ['C2+1', 15, 1012],
-    ['C3+1', 15, 917], ['D4+1', 15, 526], ['G2+1', 15, 340], ['G2+1', 20, 1181],
-    ['F4+1', 15, 203], ['E6+1', 15, 225], ['E8+1', 15, 167], ['E8+1', 35, 705],
+    ['A1+1', 15, 610],
+    ['A1+1', 20, 2507],
+    ['A1+2', 15, 2148],
+    ['A1+3', 15, 3787],
+    ['A2+1', 15, 1308],
+    ['A3+1', 15, 1353],
+    ['B3+1', 15, 500],
+    ['C2+1', 15, 1012],
+    ['C3+1', 15, 917],
+    ['D4+1', 15, 526],
+    ['G2+1', 15, 340],
+    ['G2+1', 20, 1181],
+    ['F4+1', 15, 203],
+    ['E6+1', 15, 225],
+    ['E8+1', 15, 167],
+    ['E8+1', 35, 705],
   ] as const)('%s has %i… roots within depth %i', (name, depth, count) => {
     const a = buildAlgebra(spec(name));
     expect(positiveRoots(a.cartan, a.orbits, { depth, maxRoots: 1e7 }).count).toBe(count);

@@ -1,0 +1,122 @@
+import type { Progress, RootLayout, RootQuery, RootScene } from '../api';
+import type { Algebra } from '../algebra/algebra';
+import { stressLayout } from '../layout/stress';
+import { positiveRoots, type RootSet } from './enumerate';
+import { prune, withNegatives } from './graph';
+import { nearestEdges } from './nearest';
+import {
+  affineProjection3d,
+  coxeterProjection,
+  finiteProjection3d,
+  type Projection,
+} from './projection';
+
+/** Positive roots kept per layout; the depth is reduced to stay within it. */
+export const ROOT_BUDGET: Record<RootLayout, number> = {
+  coxeter: 100_000,
+  coxeter3d: 100_000,
+  affine3d: 50_000,
+  force: 4_000,
+};
+
+export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): RootScene {
+  const finite = alg.spec.ext === null;
+  let set = positiveRoots(alg.cartan, alg.orbits, {
+    depth: finite ? Infinity : q.depth,
+    maxRoots: ROOT_BUDGET[q.layout],
+  });
+  if (q.prune && !finite) set = prune(set);
+  if (q.signed) set = withNegatives(set);
+
+  let positions: Float32Array;
+  if (q.layout === 'force') {
+    positions = stressLayout(set.count, set.edges, progress);
+    fit(positions, 1, true);
+  } else {
+    positions = project(set, projection(alg, q));
+    fit(positions, finite ? 1 : 0.95, false);
+    if (q.layout === 'affine3d') stretchHeight(positions, 1.2);
+  }
+
+  if (q.edges === 'nearest' && !finite)
+    throw new RangeError('nearest-neighbour edges need a finite type');
+  const edges =
+    q.edges === 'reflections'
+      ? set.edges
+      : q.edges === 'nearest'
+        ? nearestEdges(set.coords, set.count, alg.gram)
+        : new Uint32Array();
+  const edgeGen =
+    q.edges === 'reflections' ? set.edgeGen : new Uint8Array(edges.length / 2).fill(255);
+
+  return {
+    size: set.size,
+    count: set.count,
+    dims: q.layout === 'coxeter' || (q.layout === 'coxeter3d' && alg.size <= 2) ? 2 : 3,
+    positions,
+    coords: set.coords,
+    depth: set.depth,
+    orbit: set.orbit,
+    edges,
+    edgeGen,
+    depthReached: set.depthReached,
+    truncated: set.truncated,
+  };
+}
+
+function projection(alg: Algebra, q: RootQuery): Projection {
+  switch (q.layout) {
+    case 'coxeter':
+      return [...coxeterProjection(alg, q.plane), Array<number>(alg.size).fill(0)];
+    case 'coxeter3d':
+      return finiteProjection3d(alg);
+    case 'affine3d':
+      return affineProjection3d(alg, 1);
+    case 'force':
+      throw new Error('not a projection');
+  }
+}
+
+function project(set: RootSet, P: Projection): Float32Array {
+  const N = set.size;
+  const out = new Float32Array(set.count * 3);
+  for (let v = 0; v < set.count; v++) {
+    for (let a = 0; a < 3; a++) {
+      let s = 0;
+      for (let i = 0; i < N; i++) s += P[a][i] * set.coords[v * N + i];
+      out[3 * v + a] = s;
+    }
+  }
+  return out;
+}
+
+/**
+ * Scale so that the given quantile of the distances from the origin is 1 (Lorentzian
+ * projections have a few far outliers); optionally centre first.
+ */
+function fit(X: Float32Array, quantile: number, centre: boolean): void {
+  const n = X.length / 3;
+  if (centre) {
+    for (let a = 0; a < 3; a++) {
+      let s = 0;
+      for (let i = 0; i < n; i++) s += X[3 * i + a];
+      for (let i = 0; i < n; i++) X[3 * i + a] -= s / n;
+    }
+  }
+  const r = Float64Array.from({ length: n }, (_, i) =>
+    Math.hypot(X[3 * i], X[3 * i + 1], X[3 * i + 2]),
+  ).sort();
+  const s = r[Math.min(n - 1, Math.floor(quantile * (n - 1)))] || 1;
+  for (let k = 0; k < X.length; k++) X[k] /= s;
+}
+
+/** Affine towers: make the height of the stack `ratio` times its radius. */
+function stretchHeight(X: Float32Array, ratio: number): void {
+  let [rxy, rz] = [0, 0];
+  for (let i = 0; i < X.length; i += 3) {
+    rxy = Math.max(rxy, Math.hypot(X[i], X[i + 1]));
+    rz = Math.max(rz, Math.abs(X[i + 2]));
+  }
+  const s = rz ? (ratio * rxy) / rz : 1;
+  for (let i = 2; i < X.length; i += 3) X[i] *= s;
+}

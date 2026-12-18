@@ -75,7 +75,13 @@ export function positiveRoots(cartan: number[][], orbits: number[], budget: Budg
 }
 
 /** s_i of root k into `out`; false if s_i fixes it or takes it to a negative root (k = α_i). */
-function reflect(cartan: number[][], table: VectorTable, k: number, i: number, out: Int32Array): boolean {
+function reflect(
+  cartan: number[][],
+  table: VectorTable,
+  k: number,
+  i: number,
+  out: Int32Array,
+): boolean {
   const N = table.dim;
   const data = table.data;
   const base = k * N;

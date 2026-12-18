@@ -32,7 +32,10 @@ export interface ComplexEigenvector {
 }
 
 /** Eigenvalues of a real matrix, and the eigenvectors of those with im > 0. */
-export function complexEigen(m: number[][]): { values: [number, number][]; upper: ComplexEigenvector[] } {
+export function complexEigen(m: number[][]): {
+  values: [number, number][];
+  upper: ComplexEigenvector[];
+} {
   const M = new Matrix(m);
   const evd = new EigenvalueDecomposition(M);
   const re = evd.realEigenvalues;
@@ -44,7 +47,17 @@ export function complexEigen(m: number[][]): { values: [number, number][]; upper
     const a = V.getColumn(k);
     const b = V.getColumn(k + 1);
     // The storage convention of the pair is checked rather than assumed: M(a + ib) = λ(a + ib)?
-    const y = residual(M, a, b, re[k], im[k]) <= residual(M, a, b.map((t) => -t), re[k], im[k]) ? b : b.map((t) => -t);
+    const y =
+      residual(M, a, b, re[k], im[k]) <=
+      residual(
+        M,
+        a,
+        b.map((t) => -t),
+        re[k],
+        im[k],
+      )
+        ? b
+        : b.map((t) => -t);
     upper.push({ re: re[k], im: im[k], x: a, y });
   }
   return { values: re.map((r, k) => [r, im[k]]), upper };

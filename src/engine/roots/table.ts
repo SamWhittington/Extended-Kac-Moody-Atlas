@@ -4,7 +4,10 @@ export class VectorTable {
   data: Int32Array;
   private slots: Int32Array;
 
-  constructor(readonly dim: number, capacity = 1024) {
+  constructor(
+    readonly dim: number,
+    capacity = 1024,
+  ) {
     this.data = new Int32Array(capacity * dim);
     this.slots = new Int32Array(tableSize(capacity)).fill(-1);
   }

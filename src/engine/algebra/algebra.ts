@@ -80,3 +80,20 @@ export function pairing(gram: number[][], u: ArrayLike<number>, v: ArrayLike<num
   }
   return s;
 }
+
+/**
+ * The simple root W-conjugate to the real root β, found by lowering its height with reflections
+ * s_i where ⟨β, α_i^∨⟩ > 0. Throws if β is not a real root.
+ */
+export function simpleConjugate(cartan: number[][], beta: number[]): number {
+  const b = beta.every((c) => c <= 0) ? beta.map((c) => -c) : [...beta];
+  const coroot = (i: number) => cartan[i].reduce((s, a, j) => s + a * b[j], 0);
+  for (;;) {
+    if (b.some((c) => c < 0)) throw new RangeError('not a root');
+    const height = b.reduce((s, c) => s + c, 0);
+    if (height === 1) return b.indexOf(1);
+    const i = b.findIndex((_, k) => coroot(k) > 0);
+    if (i < 0) throw new RangeError('not a real root');
+    b[i] -= coroot(i);
+  }
+}
