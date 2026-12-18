@@ -1,0 +1,222 @@
+/**
+ * Every control of the application, driven as a user would, with the mathematics shown on screen
+ * checked where it can be: counts, exponents and invariants against their known values.
+ */
+import { expect, test, type Page } from '@playwright/test';
+
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  return errors;
+}
+
+const sidebar = (page: Page) => page.locator('aside');
+const panel = (page: Page) => page.locator('main [data-open]');
+const status = (page: Page) =>
+  page
+    .locator('main')
+    .getByText(/roots ·|acting on|mirrors/)
+    .first();
+const fact = (page: Page, name: string) =>
+  sidebar(page).locator('dl > div', { hasText: name }).locator('dd');
+
+test('the algebra picker reaches every family, rank, kind and extension', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#A1');
+  const heading = page.getByRole('heading', { level: 1 });
+  for (const [family, name] of [
+    ['B', 'B₂'],
+    ['C', 'C₂'],
+    ['D', 'D₄'],
+    ['E', 'E₆'],
+    ['F', 'F₄'],
+    ['G', 'G₂'],
+    ['A', 'A₂'],
+  ]) {
+    await sidebar(page).getByRole('button', { name: family, exact: true }).click();
+    await expect(heading).toHaveText(name);
+  }
+  await sidebar(page).getByRole('button', { name: 'increase rank' }).click();
+  await expect(heading).toHaveText('A₃');
+  await sidebar(page).getByRole('button', { name: 'decrease rank' }).click();
+  await sidebar(page).getByRole('button', { name: 'Affine' }).click();
+  await expect(heading).toHaveText('A₂⁽¹⁾');
+  await sidebar(page).getByRole('button', { name: 'Extended' }).click();
+  await expect(heading).toHaveText('A₂⁺¹');
+  await sidebar(page).getByRole('button', { name: 'increase extension' }).click();
+  await expect(heading).toHaveText('A₂⁺²');
+  // The Dynkin diagram has one node per simple root, and the Gram matrix is Lorentzian.
+  await expect(sidebar(page).locator('svg[role=img] circle[r="7"]')).toHaveCount(5);
+  await expect(fact(page, 'Signature')).toHaveText('(4, 1)');
+  for (const [preset, name] of [
+    ['E₁₀', 'E₈⁺¹'],
+    ['AE₃', 'A₁⁺¹'],
+    ['Gosset', 'E₈'],
+  ]) {
+    await sidebar(page)
+      .getByRole('button', { name: new RegExp(preset) })
+      .click();
+    await expect(heading).toHaveText(name);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the invariants agree with the literature', async ({ page }) => {
+  await page.goto('/#E8');
+  await expect(fact(page, 'Positive roots')).toHaveText('120');
+  await expect(fact(page, 'Dimension')).toHaveText('248');
+  await expect(fact(page, 'Coxeter number')).toHaveText('30');
+  await expect(sidebar(page).getByText('Φ₃₀')).toBeVisible();
+  await page.goto('/#E8+1');
+  await expect(fact(page, 'Spectral radius ρ(w)')).toHaveText('1.176280818'); // Lehmer's number
+  await expect(fact(page, 'det B')).toHaveText('−1');
+  await page.goto('/#G2+1');
+  await expect(fact(page, 'Spectral radius ρ(w)')).toHaveText('1.722083806'); // paper, Table 4
+  await page.goto('/#A1+1');
+  await expect(fact(page, 'Spectral radius ρ(w)')).toHaveText('2.618033989'); // φ²
+  await expect(fact(page, 'Signature')).toHaveText('(2, 1)');
+});
+
+test('the root system view: every layout, plane, edge mode and toggle', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#E8/roots');
+  const controls = panel(page);
+  await expect(page.getByText('240 roots · 6,720 edges')).toBeVisible();
+  // The rotation planes of the Coxeter element of E8 carry the exponents 1, 7, 11, 13.
+  const slider = controls.getByRole('slider', { name: 'Rotation plane' });
+  for (const [plane, exponent] of [
+    [1, 7],
+    [2, 11],
+    [3, 13],
+    [0, 1],
+  ]) {
+    await slider.fill(String(plane));
+    await expect(controls.getByText(`exponent ${exponent}`)).toBeVisible();
+  }
+  await controls.getByRole('button', { name: 'Coxeter', exact: true }).click();
+  await expect(page.getByText('240 roots · 240 edges')).toBeVisible(); // β — wβ: w permutes Φ
+  await controls.getByRole('button', { name: 'None' }).click();
+  await expect(page.getByText('240 roots · 0 edges')).toBeVisible();
+  await controls.getByRole('button', { name: 'Depth' }).click();
+  await expect(page.getByText('depth 0')).toBeVisible();
+  await controls.getByText('Negative roots').click();
+  await expect(page.getByText(/^120 roots/)).toBeVisible();
+  for (const layout of ['3D', 'Graph', 'Graph 3D', 'Coxeter plane']) {
+    await controls.getByRole('button', { name: layout, exact: true }).click();
+    await expect(status(page)).toBeVisible();
+  }
+  // E10 within reflection depth 35: 705 positive roots (also found by the Python code).
+  await page.goto('/#E8+1/roots?depth=35&signed=false&prune=false');
+  await expect(page.getByText(/^705 roots/)).toBeVisible();
+  await page.goto('/#E8+1/roots?layout=force2d&depth=10');
+  await controls.getByText('Fill cells').click();
+  await controls.getByText('Prune loose ends').click();
+  await expect(status(page)).toBeVisible();
+  await page.goto('/#E6+0/roots?layout=affine3d');
+  await controls.getByText('Rotate').click();
+  await expect(status(page)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the disk view: every subgroup, picture and option', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#G2+1/disk');
+  const controls = panel(page);
+  const items = controls.getByRole('option');
+  await expect(items.first()).toBeVisible();
+  const n = await items.count();
+  expect(n).toBeGreaterThan(10);
+  for (let k = 0; k < n; k++) {
+    await items.nth(k).click();
+    await expect(
+      page.getByText(/acting on the (hyperbolic plane|Euclidean plane|sphere)/),
+    ).toBeVisible();
+  }
+  await items.first().click();
+  for (const picture of ['Tiling', 'Root graph', 'Mirrors']) {
+    await controls.getByRole('button', { name: picture, exact: true }).click();
+  }
+  await controls.getByRole('button', { name: 'Root graph', exact: true }).click();
+  for (const name of ['α₂', 'α₋₁', 'β₃']) {
+    await controls.getByRole('button', { name, exact: true }).click();
+    await expect(page.getByText(/roots within distance/)).toBeVisible();
+  }
+  await controls.getByText(/^Every mirror of W/).click();
+  await expect(page.getByText(/further mirrors of W/)).toBeVisible();
+  await controls.getByRole('slider', { name: 'Reflection depth' }).fill('16');
+  await expect(page.getByText(/within depth 16/).first()).toBeVisible();
+  // Navigation: drag, rotate, zoom, reset.
+  const canvas = page.locator('main canvas');
+  const box = (await canvas.boundingBox())!;
+  const c = { x: box.x + box.width * 0.35, y: box.y + box.height / 2 };
+  await page.mouse.move(c.x, c.y);
+  await page.mouse.down();
+  await page.mouse.move(c.x + 80, c.y + 30, { steps: 5 });
+  await page.mouse.up();
+  await page.keyboard.down('Shift');
+  await page.mouse.move(c.x + 50, c.y);
+  await page.mouse.down();
+  await page.mouse.move(c.x, c.y + 50, { steps: 5 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  await page.mouse.wheel(0, -400);
+  await page.mouse.dblclick(c.x, c.y);
+  expect(errors).toEqual([]);
+});
+
+test('the ball view: every tetrahedral group, depth and rotation', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#A1+2/ball');
+  const controls = panel(page);
+  const items = controls.getByRole('option');
+  await expect(items.first()).toBeVisible();
+  for (let k = 0; k < (await items.count()); k++) {
+    await items.nth(k).click();
+    await expect(page.getByText(/on hyperbolic 3-space · [\d,]+ mirrors/)).toBeVisible();
+  }
+  const mirrors = async () =>
+    Number(
+      (await page.getByText(/[\d,]+ mirrors/).innerText())
+        .match(/([\d,]+) mirrors/)![1]
+        .replace(/,/g, ''),
+    );
+  await items.first().click();
+  await controls.getByRole('slider', { name: 'Reflection depth' }).fill('6');
+  await expect(controls.getByText('6', { exact: true })).toBeVisible();
+  const few = await mirrors();
+  await controls.getByRole('slider', { name: 'Reflection depth' }).fill('16');
+  await expect.poll(mirrors).toBeGreaterThan(few);
+  await controls.getByText('Rotate').click();
+  const box = (await page.locator('main canvas').boundingBox())!;
+  await page.mouse.move(box.x + 300, box.y + 300);
+  await page.mouse.wheel(0, -300);
+  await page.mouse.dblclick(box.x + 300, box.y + 300);
+  expect(errors).toEqual([]);
+});
+
+test('on a phone the sidebar is a drawer and the panel folds', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = watchErrors(page);
+  await page.goto('/#G2+1/disk');
+  const drawer = page.locator('aside');
+  await expect(drawer).not.toBeInViewport();
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await expect(drawer).toBeInViewport();
+  await drawer.getByRole('button', { name: 'Close menu' }).click();
+  await expect(drawer).not.toBeInViewport();
+  const head = page.getByRole('button', { name: 'Triangle groups' });
+  await head.click();
+  await expect(page.getByRole('listbox')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('history: the back button restores the previous algebra and view', async ({ page }) => {
+  await page.goto('/#E8/roots');
+  await page.goto('/#G2+1/ball');
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('E₈');
+  await expect(page.getByText('240 roots')).toBeVisible();
+});
