@@ -3,13 +3,13 @@
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--line-strong);
   background: var(--panel-solid);
 }
 
 .sidebar section {
   padding: 14px 18px 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .sidebar h2 {
@@ -26,7 +26,7 @@
   align-items: center;
   gap: 10px;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -178,7 +178,24 @@
 .cartan th {
   padding: 2px 5px;
   color: var(--faint);
-  font-weight: 500;
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+/* Rules set the indices apart from the entries. */
+.cartan thead th {
+  border-bottom: 1px solid var(--line-strong);
+  text-align: right;
+}
+
+.cartan tbody th {
+  border-right: 1px solid var(--line-strong);
+  text-align: right;
+}
+
+.cartan thead th:first-child {
+  border-right: 1px solid var(--line-strong);
 }
 
 .cartan td {
