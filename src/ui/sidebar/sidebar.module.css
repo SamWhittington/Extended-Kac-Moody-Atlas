@@ -176,11 +176,13 @@
 }
 
 .cartan th {
-  padding: 2px 5px;
-  color: var(--faint);
-  font-size: 0.85em;
+  padding: 2px 4px;
+  color: var(--muted);
+  /* The monospace α is hard to tell from an a. */
+  font-family: var(--font);
+  font-size: 0.95em;
   font-weight: 400;
-  opacity: 0.75;
+  white-space: nowrap;
 }
 
 /* Rules set the indices apart from the entries. */
@@ -199,7 +201,7 @@
 }
 
 .cartan td {
-  padding: 2px 5px;
+  padding: 2px 4px;
   text-align: right;
   color: var(--faint);
 }

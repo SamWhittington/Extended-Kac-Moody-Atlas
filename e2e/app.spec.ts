@@ -78,7 +78,7 @@ test('hovering a root names it', async ({ page }) => {
     for (let y = box.y + 40; y < box.y + box.height - 40; y += 12) {
       await page.mouse.move(x, y);
       if (await page.getByText('depth 0').isVisible()) {
-        await expect(page.getByText(/^−?α[₁₂]$/)).toBeVisible();
+        await expect(page.locator('main').getByText(/^−?α[₁₂]$/)).toBeVisible();
         return;
       }
     }
