@@ -1,0 +1,46 @@
+/// <reference lib="webworker" />
+import { createEngine } from '../engine';
+import type { Calls, Method, Request, Response } from './protocol';
+
+const engine = createEngine();
+const post = (msg: Response, transfer: Transferable[] = []) => self.postMessage(msg, transfer);
+
+function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) => void): unknown {
+  switch (method) {
+    case 'describe':
+      return engine.describe(...(args as Calls['describe']));
+    case 'rootScene':
+      return engine.rootScene(...(args as Calls['rootScene']), progress);
+    case 'subgroups':
+      return engine.subgroups(...(args as Calls['subgroups']));
+    case 'diskScene':
+      return engine.diskScene(...(args as Calls['diskScene']));
+    case 'ballScene':
+      return engine.ballScene(...(args as Calls['ballScene']));
+  }
+  throw new Error(`unknown method ${String(method)}`);
+}
+
+/** Buffers of the typed arrays in a result, moved rather than copied. */
+function buffers(result: unknown): Transferable[] {
+  if (!result || typeof result !== 'object') return [];
+  const views = Object.values(result).filter((v): v is ArrayBufferView => ArrayBuffer.isView(v));
+  return [...new Set(views.map((v) => v.buffer as ArrayBuffer))];
+}
+
+self.onmessage = ({ data }: MessageEvent<Request>) => {
+  const { id, method, args } = data;
+  let last = 0;
+  const progress = (fraction: number) => {
+    const now = performance.now();
+    if (now - last < 50 && fraction < 1) return;
+    last = now;
+    post({ id, kind: 'progress', fraction });
+  };
+  try {
+    const result = run(method, args, progress);
+    post({ id, kind: 'result', result }, buffers(result));
+  } catch (e) {
+    post({ id, kind: 'error', message: e instanceof Error ? e.message : String(e) });
+  }
+};
