@@ -137,6 +137,10 @@
   text-align: right;
 }
 
+.facts dd[data-text] {
+  font-family: var(--font);
+}
+
 .poly {
   margin-top: 12px;
   padding: 10px;

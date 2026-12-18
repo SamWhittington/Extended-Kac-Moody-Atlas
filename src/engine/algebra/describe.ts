@@ -24,6 +24,7 @@ export function describe(alg: Algebra): AlgebraInfo {
     coxeter: coxeterInfo(cartan),
     lattice: latticeInfo(alg),
     winding: windingCycle(alg),
+    parity: parityRoot(alg),
     finite: kind === 'finite' ? finiteInfo(alg) : null,
   };
 }
@@ -86,4 +87,15 @@ function windingCycle({ spec, r, size }: Algebra): number[][] | null {
   const sum = (i: number, j: number) => unit(i).map((x, k) => x + unit(j)[k]);
   // Around the cycle 0, 1, …, r − 1, r (α_1 … α_r are indices 0 … r − 1, α_0 is index r).
   return Array.from({ length: r + 1 }, (_, i) => [unit(i), sum(i, (i + 1) % (r + 1))]).flat();
+}
+
+/**
+ * α_L for A_1, B_2 and C_r beyond the finite: the long roots form two W-orbits, told apart by
+ * the parity of the α_L^∨-coefficient of β^∨ (Sect. 4.1). α_1 for A_1 and B_2, α_r for C_r.
+ */
+function parityRoot({ spec }: Algebra): number | null {
+  if (spec.ext === null) return null;
+  if ((spec.family === 'A' && spec.rank === 1) || (spec.family === 'B' && spec.rank === 2))
+    return 0;
+  return spec.family === 'C' ? spec.rank - 1 : null;
 }

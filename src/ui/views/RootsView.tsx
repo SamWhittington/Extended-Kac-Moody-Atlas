@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { RootQuery } from '../../engine/api';
+import type { AlgebraInfo, RootQuery, RootScene } from '../../engine/api';
 import { RootsRenderer, type Hover } from '../../render/roots/RootsRenderer';
 import { specName } from '../../spec';
 import { useEngine } from '../engine';
-import { count, normLabel, rootString } from '../format';
+import { alpha, count, normLabel, rootString } from '../format';
 import { validRoots, type RootsOptions } from '../state';
 import { Hints, Notice, Progress, Status } from './Chrome';
 import { DepthLegend, OrbitLegend } from './Legend';
@@ -124,9 +124,26 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
             depth {data.depth[hover.index]} · (β, β) ={' '}
             {normLabel(info.norms[info.orbits.indexOf(data.orbit[hover.index])])}
           </span>
+          {info.parity !== null && <span>{parityText(info, data, hover.index)}</span>}
         </div>
       )}
       {scene.error && <Notice tone="error">{scene.error}</Notice>}
     </>
   );
+}
+
+/**
+ * For the towers over A_1, B_2 and C_r: the parity of the α_L^∨-coefficient of β^∨, which is
+ * odd on the orbit of α_L and even on the other orbit of long roots (Sect. 4.1).
+ */
+function parityText(info: AlgebraInfo, data: RootScene, v: number): string {
+  const L = info.parity!;
+  const norm = info.norms[info.orbits.indexOf(data.orbit[v])];
+  const long = Math.max(...info.norms);
+  if (norm !== long) return 'a short root';
+  const coefficient = (data.coords[v * data.size + L] * info.norms[L]) / norm;
+  const name = alpha(info.labels[L]);
+  return Math.abs(coefficient) % 2 === 1
+    ? `${name}ᵛ-coefficient of βᵛ odd: the orbit of ${name}`
+    : `${name}ᵛ-coefficient of βᵛ even: the other orbit of long roots`;
 }

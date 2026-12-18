@@ -13,6 +13,13 @@ export function Facts({ info }: { info: AlgebraInfo }) {
     ['Simple roots', String(info.cartan.length)],
     ['Signature', z ? `(${p}, ${q}, ${z})` : `(${p}, ${q})`],
     ['det B', info.determinant.replace('-', '−')],
+    ['Weyl orbits', orbitsText(info)],
+    ...(info.parity !== null
+      ? ([['Long orbits', `split by ${alpha(info.labels[info.parity])}ᵛ parity`]] as [
+          string,
+          string,
+        ][])
+      : []),
     // The spec of the data shown (the selection may already have moved on).
     ...latticeRows(info, parseSpec(info.name)!),
   ];
@@ -32,7 +39,8 @@ export function Facts({ info }: { info: AlgebraInfo }) {
         {rows.map(([k, v]) => (
           <div key={k}>
             <dt>{k}</dt>
-            <dd>{v}</dd>
+            {/* The monospace α reads as an a: values naming roots use the text face. */}
+            <dd data-text={v.includes('α') || undefined}>{v}</dd>
           </div>
         ))}
       </dl>
@@ -76,4 +84,18 @@ function latticeRows(info: AlgebraInfo, spec: AlgebraSpec): [string, string][] {
         : 'trivial (unimodular)',
     ]);
   return rows;
+}
+
+/**
+ * The orbits of W on the real roots, one per component of the single-bond skeleton and so the
+ * same at every level (Sect. 4.1), by root length: '3 · long ×2, short'.
+ */
+function orbitsText(info: AlgebraInfo): string {
+  const lengths = [...new Set(info.orbits)].map((o) => info.norms[info.orbits.indexOf(o)]);
+  const long = Math.max(...lengths);
+  const parts = [long, ...new Set(lengths.filter((n) => n !== long))].map((n) => {
+    const k = lengths.filter((x) => x === n).length;
+    return `${n === long ? 'long' : 'short'}${k > 1 ? ` ×${k}` : ''}`;
+  });
+  return lengths.length === 1 ? '1' : `${lengths.length} · ${parts.join(', ')}`;
 }

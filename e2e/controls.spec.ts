@@ -384,6 +384,43 @@ test('blocks, sheets and trees (Props. 4–6, Fig. cells)', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test('Weyl orbits: Table 3, and the parity that splits the long roots (Sect. 4.1)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  for (const [name, orbits] of [
+    ['C3+1', '3 · long ×2, short'],
+    ['C3+4', '3 · long ×2, short'],
+    ['A1+1', '2 · long ×2'],
+    ['B3+1', '2 · long, short'],
+    ['G2+2', '2 · long, short'],
+    ['E8+1', '1'],
+  ] as const) {
+    await page.goto(`/#${name}`);
+    await expect(fact(page, 'Weyl orbits')).toHaveText(orbits);
+  }
+  await page.goto('/#C3+1');
+  await expect(fact(page, 'Long orbits')).toHaveText('split by α₃ᵛ parity');
+  await page.goto('/#E8+1');
+  await expect(fact(page, 'Long orbits')).toHaveCount(0);
+  // Hovering a long root names its orbit by the parity.
+  await page.goto('/#A1+1/roots?layout=force2d&depth=8&signed=false&edges=reflections');
+  await expect(page.getByText(/^\d+ roots · \d+ edges/)).toBeVisible();
+  const box = (await page.locator('main canvas').boundingBox())!;
+  let text = '';
+  for (let x = box.x + 120; x < box.x + box.width - 360 && !text; x += 9) {
+    for (let y = box.y + 120; y < box.y + box.height - 120 && !text; y += 9) {
+      await page.mouse.move(x, y);
+      const tip = page.locator('[class*=tooltip]');
+      if (await tip.count()) text = await tip.innerText();
+    }
+  }
+  expect(text).toMatch(
+    /α₁ᵛ-coefficient of βᵛ (odd: the orbit of α₁|even: the other orbit of long roots)/,
+  );
+  expect(errors).toEqual([]);
+});
+
 test('on a phone the sidebar is a drawer and the panel folds', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = watchErrors(page);

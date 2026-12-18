@@ -62,6 +62,12 @@ export interface AlgebraInfo {
    * α_0 + α_1 of the reflection graph, the one cycle no polygons fill (Prop. 5); else null.
    */
   winding: number[][] | null;
+  /**
+   * The towers over A_1, B_2 and C_r (affine and beyond): the long simple root α_L of g whose
+   * coefficient in β^∨ has a W-invariant parity, odd on its orbit and even on the other orbit of
+   * long roots (Sect. 4.1); else null.
+   */
+  parity: number | null;
   finite: { coxeterNumber: number; positiveRoots: number; dimension: number } | null;
 }
 

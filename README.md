@@ -20,7 +20,7 @@ npm run dev          # http://localhost:5173
 
 The sidebar gives the Dynkin diagram, Cartan matrix, the signature and determinant of the
 Gram matrix, and the Coxeter polynomial with its cyclotomic factors split off (for E₁₀ it is
-Lehmer's polynomial), and the root lattice (Sect. 3): the splitting Lₙ ≅ Q(g) ⊕ Π¹·¹ ⊕ Aₙ₋₁,
+Lehmer's polynomial), the Weyl orbits on the real roots, one per component of the single-bond skeleton and so the same at every level (Table 3), with, for the towers over A₁, B₂ and Cᵣ, the parity of the α_Lᵛ-coefficient of βᵛ that splits the long roots into two orbits (Sect. 4.1; hovering a root in the root system names its orbit by it), and the root lattice (Sect. 3): the splitting Lₙ ≅ Q(g) ⊕ Π¹·¹ ⊕ Aₙ₋₁,
 verified in the paper's basis δ = α₀ + θ, k̄ = −α₋₁ − δ, γ = α₋₂ − δ; det A(g⁺ⁿ) = −n det A(g);
 and the discriminant group L*/L from the Smith normal form, D(Q(g)) ⊕ ℤ/n for the integral
 types A, B, D and E. Every view's state is in the URL, so a picture can be shared by its link.
