@@ -5,6 +5,8 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  // On CI each failure also becomes an annotation on the run, readable without its logs.
+  reporter: process.env.CI ? [['github'], ['line']] : 'list',
   use: {
     baseURL: 'http://localhost:4173',
     viewport: { width: 1440, height: 900 },
