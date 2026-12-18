@@ -238,6 +238,26 @@
   line-height: 1.4;
 }
 
+.cardClose {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cardClose:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
 /* On a phone the card would cover the graph. */
 @media (max-width: 640px) {
   .card {

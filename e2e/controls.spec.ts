@@ -450,15 +450,20 @@ test('blocks, sheets and trees (Props. 4.2–4.4, Fig. 3)', async ({ page }) => 
   await expect(
     page.getByText('Vermilion: the winding cycle (Prop. 4.3), which no polygons fill'),
   ).toBeVisible();
-  // (a) The tree of blocks of A1+2.
+  // (a) The tree of blocks of A1+2: off until asked for, dismissed by its own button.
   await page.goto('/#A1+2/roots?layout=force2d&depth=11&signed=false&edges=reflections');
+  const caption = page.getByText(/^Tree of blocks: /);
+  await expect(controls.getByRole('checkbox', { name: 'Tree of blocks' })).not.toBeChecked();
+  await expect(caption).toHaveCount(0);
+  await controls.getByText('Tree of blocks').click();
   await expect(
     page.getByText(
       /^Tree of blocks: \d+ orbits of W\(A₁ × A₂\) and W\(A₃\), a tree \(Prop\. 4\.4\)$/,
     ),
   ).toBeVisible();
-  await controls.getByText('Tree of blocks').click();
-  await expect(page.getByText(/^Tree of blocks: /)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hide the tree of blocks' }).click();
+  await expect(caption).toHaveCount(0);
+  await expect(controls.getByRole('checkbox', { name: 'Tree of blocks' })).not.toBeChecked();
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 

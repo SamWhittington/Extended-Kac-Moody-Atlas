@@ -10,7 +10,15 @@ const BLUE = '#5aa2ff';
  * and a blue square for each orbit of W(A_{n+1}), of area growing with its roots, joined where
  * they share an orbit of W(A_n); radially from the block of α_1, which is circled.
  */
-export function BlockTreeCard({ tree, n }: { tree: BlockTree; n: number }) {
+export function BlockTreeCard({
+  tree,
+  n,
+  onClose,
+}: {
+  tree: BlockTree;
+  n: number;
+  onClose: () => void;
+}) {
   const count = tree.kind.length;
   const nbrs: number[][] = Array.from({ length: count }, () => []);
   for (let e = 0; e < tree.edges.length; e += 2) {
@@ -52,6 +60,15 @@ export function BlockTreeCard({ tree, n }: { tree: BlockTree; n: number }) {
   const radius = (v: number) => 1.6 + 1.1 * Math.sqrt(tree.size[v]);
   return (
     <figure className={styles.card}>
+      <button
+        type="button"
+        className={styles.cardClose}
+        aria-label="Hide the tree of blocks"
+        title="Hide the tree of blocks"
+        onClick={onClose}
+      >
+        ×
+      </button>
       <svg width={SIZE} height={SIZE} role="img" aria-label="Tree of blocks">
         <g stroke="var(--line-strong)" strokeWidth={1}>
           {Array.from({ length: tree.edges.length / 2 }, (_, e) => {

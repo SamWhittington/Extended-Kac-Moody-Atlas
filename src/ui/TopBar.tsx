@@ -17,16 +17,16 @@ const VIEWS: { view: View; label: string; title: string; icon: string }[] = [
     icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3.5 9.5c5 1 12 1 17 0M6 18c2-4 10-4 12 0',
   },
   {
-    view: 'billiard',
-    label: 'Billiard',
-    title: 'The cosmological billiard: a ball bouncing in a Weyl chamber (Sect. 10)',
-    icon: 'M4 19L12 4l8 15zM7 13l6 3l-4-8M7 13h.01',
-  },
-  {
     view: 'ball',
     label: 'Poincaré ball',
     title: 'Reflection groups of four roots acting on hyperbolic 3-space (Sect. 8.2)',
     icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12c0 2.5 4 4.5 9 4.5s9-2 9-4.5M12 3c-2.5 2-3.5 5.5-3.5 9s1 7 3.5 9',
+  },
+  {
+    view: 'billiard',
+    label: 'Billiard',
+    title: 'The cosmological billiard: a ball bouncing in a Weyl chamber (Sect. 10)',
+    icon: 'M4 19L12 4l8 15zM7 13l6 3l-4-8M7 13h.01',
   },
   {
     view: 'spectrum',

@@ -89,14 +89,21 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
             <DepthLegend max={data.depthReached} />
           )}
           <span>
-            {count(data.count)} roots · {count(data.edges.length / 2)} edges
+            {count(data.count)} roots ·{' '}
+            {data.rings.length
+              ? `${count(data.rings.length)} orbit circles of w`
+              : `${count(data.edges.length / 2)} edges`}
             {scene.elapsed !== null && ` · ${Math.round(scene.elapsed)} ms`}
           </span>
           {winding && <span>Vermilion: the winding cycle (Prop. 4.3), which no polygons fill</span>}
         </Status>
       )}
       {blocks.current && blocks.data && spec.ext && (
-        <BlockTreeCard tree={blocks.data} n={spec.ext} />
+        <BlockTreeCard
+          tree={blocks.data}
+          n={spec.ext}
+          onClose={() => dispatch({ type: 'roots', patch: { blocks: false } })}
+        />
       )}
       <Hints>
         {planar

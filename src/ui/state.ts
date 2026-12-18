@@ -89,7 +89,7 @@ const DEFAULT_STATE: AppState = {
     signed: true,
     prune: true,
     cells: true,
-    blocks: true,
+    blocks: false,
   },
   disk: DEFAULT_DISK,
   billiard: { ...DEFAULT_DISK, billiard: true },
