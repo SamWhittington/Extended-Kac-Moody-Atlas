@@ -1,10 +1,16 @@
 import type { Calls, Method, Request, Response, Result } from './protocol';
 
+/** A result and the time the engine took to compute it (ms). */
+export interface Timed<T> {
+  result: T;
+  elapsed: number;
+}
+
 interface Job {
   channel: string;
   request: Request;
   started: number;
-  resolve(value: unknown): void;
+  resolve(value: Timed<unknown>): void;
   reject(error: Error): void;
   progress?: (fraction: number) => void;
 }
@@ -34,13 +40,17 @@ export class EngineLane {
   private queue = new Map<string, Job>();
   private nextId = 1;
 
-  call<M extends Method>(method: M, args: Calls[M], options: CallOptions = {}): Promise<Result<M>> {
+  call<M extends Method>(
+    method: M,
+    args: Calls[M],
+    options: CallOptions = {},
+  ): Promise<Timed<Result<M>>> {
     return new Promise((resolve, reject) => {
       const job: Job = {
         channel: options.channel ?? method,
         request: { id: this.nextId++, method, args },
         started: 0,
-        resolve: resolve as (v: unknown) => void,
+        resolve: resolve as (v: Timed<unknown>) => void,
         reject,
         progress: options.progress,
       };
@@ -73,7 +83,7 @@ export class EngineLane {
     if (!job || msg.id !== job.request.id) return;
     if (msg.kind === 'progress') return job.progress?.(msg.fraction);
     this.running = null;
-    if (msg.kind === 'result') job.resolve(msg.result);
+    if (msg.kind === 'result') job.resolve({ result: msg.result, elapsed: msg.elapsed });
     else job.reject(new Error(msg.message));
     this.pump();
   }

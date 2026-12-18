@@ -38,8 +38,9 @@ self.onmessage = ({ data }: MessageEvent<Request>) => {
     post({ id, kind: 'progress', fraction });
   };
   try {
+    const started = performance.now();
     const result = run(method, args, progress);
-    post({ id, kind: 'result', result }, buffers(result));
+    post({ id, kind: 'result', result, elapsed: performance.now() - started }, buffers(result));
   } catch (e) {
     post({ id, kind: 'error', message: e instanceof Error ? e.message : String(e) });
   }

@@ -13,7 +13,7 @@ export interface Query<M extends Method> {
   error: string | null;
   loading: boolean;
   progress: number | null;
-  /** Milliseconds the latest result took. */
+  /** Milliseconds the engine took to compute the latest result. */
   elapsed: number | null;
 }
 
@@ -38,7 +38,6 @@ export function useEngine<M extends Method>(
   useEffect(() => {
     if (!key) return;
     const controller = new AbortController();
-    const started = performance.now();
     const request = JSON.parse(key) as Calls[M];
     lanes[lane]
       .call(method, request, {
@@ -47,7 +46,7 @@ export function useEngine<M extends Method>(
         channel: `${lane}:${method}`,
       })
       .then(
-        (data) => setSuccess({ key, data, args: request, elapsed: performance.now() - started }),
+        ({ result, elapsed }) => setSuccess({ key, data: result, args: request, elapsed }),
         (e: Error) => {
           if (!(e instanceof AbortError)) setFailure({ key, message: e.message });
         },

@@ -20,5 +20,5 @@ export interface Request<M extends Method = Method> {
 
 export type Response =
   | { id: number; kind: 'progress'; fraction: number }
-  | { id: number; kind: 'result'; result: unknown }
+  | { id: number; kind: 'result'; result: unknown; elapsed: number }
   | { id: number; kind: 'error'; message: string };
