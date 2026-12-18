@@ -87,6 +87,8 @@ test('hovering a root names it', async ({ page }) => {
 });
 
 test('rapid switching between algebras and views never breaks', async ({ page }) => {
+  // Dozens of full renders; under software GL on a busy CPU these take most of a minute.
+  test.slow();
   const errors = watchErrors(page);
   await page.goto('/#E8+1/roots');
   const sidebar = page.locator('aside');

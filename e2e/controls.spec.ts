@@ -171,6 +171,8 @@ test('the ball view: every tetrahedral group, depth and rotation', async ({ page
   const errors = watchErrors(page);
   await page.goto('/#A1+2/ball');
   const controls = panel(page);
+  // Without rotation the page draws only on change, so software GL keeps up.
+  await controls.getByText('Rotate').click();
   const items = controls.getByRole('option');
   await expect(items.first()).toBeVisible();
   for (let k = 0; k < (await items.count()); k++) {
@@ -186,10 +188,10 @@ test('the ball view: every tetrahedral group, depth and rotation', async ({ page
   await items.first().click();
   await controls.getByRole('slider', { name: 'Reflection depth' }).fill('6');
   await expect(controls.getByText('6', { exact: true })).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
   const few = await mirrors();
   await controls.getByRole('slider', { name: 'Reflection depth' }).fill('16');
   await expect.poll(mirrors).toBeGreaterThan(few);
-  await controls.getByText('Rotate').click();
   const box = (await page.locator('main canvas').boundingBox())!;
   await page.mouse.move(box.x + 300, box.y + 300);
   await page.mouse.wheel(0, -300);

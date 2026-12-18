@@ -40,7 +40,15 @@ export function Hints({ children }: { children: ReactNode }) {
 /** Thin bar along the top while a computation runs; indeterminate without a fraction. */
 export function Progress({ active, fraction }: { active: boolean; fraction: number | null }) {
   return (
-    <div className={styles.progress} data-active={active} data-indeterminate={fraction === null}>
+    <div
+      className={styles.progress}
+      role="progressbar"
+      aria-label="Computing"
+      aria-hidden={!active}
+      aria-valuenow={fraction === null ? undefined : Math.round(100 * fraction)}
+      data-active={active}
+      data-indeterminate={fraction === null}
+    >
       <div style={fraction === null ? undefined : { transform: `scaleX(${fraction})` }} />
     </div>
   );

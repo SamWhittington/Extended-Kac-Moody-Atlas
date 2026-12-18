@@ -10,6 +10,8 @@ export interface Query<M extends Method> {
   data: Result<M> | null;
   /** The arguments that produced `data`. */
   args: Calls[M] | null;
+  /** True when `data` answers the current arguments. */
+  current: boolean;
   error: string | null;
   loading: boolean;
   progress: number | null;
@@ -58,6 +60,7 @@ export function useEngine<M extends Method>(
   return {
     data: success?.data ?? null,
     args: success?.args ?? null,
+    current: success !== null && success.key === key,
     error: failure?.key === key ? failure.message : null,
     loading: key !== null && !settled,
     progress: progress?.key === key && !settled ? progress.fraction : null,

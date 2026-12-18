@@ -32,6 +32,8 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
     'ballScene',
     group ? [spec, group.roots, { depth, minAngle: MIN_ANGLE }] : null,
   );
+  // The mirror budget cut the search short.
+  const limit = scene.current && scene.data!.depthReached < depth ? scene.data!.depthReached : null;
 
   useEffect(() => {
     if (renderer && scene.data) renderer.show(scene.data);
@@ -56,7 +58,7 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
             selected={index}
             onSelect={(g) => set({ group: g })}
           />
-          <Field label="Reflection depth" value={scene.data ? `${scene.data.depthReached}` : depth}>
+          <Field label="Reflection depth" value={limit === null ? depth : `${limit} (limit)`}>
             <Slider
               label="Reflection depth"
               value={depth}

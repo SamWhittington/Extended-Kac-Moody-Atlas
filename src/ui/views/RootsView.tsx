@@ -50,7 +50,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
         <RootsPanel
           info={info}
           options={o}
-          scene={data}
+          scene={scene.current ? data : null}
           spin={spin}
           onSpin={setSpin}
           onChange={(patch) => dispatch({ type: 'roots', patch })}
