@@ -1,0 +1,53 @@
+import type { AlgebraInfo, AlgebraSpec } from '../../engine/api';
+import { AlgebraPicker } from './AlgebraPicker';
+import { CartanMatrix } from './CartanMatrix';
+import { DynkinDiagram } from './DynkinDiagram';
+import { Facts } from './Facts';
+import styles from './sidebar.module.css';
+
+export function Sidebar({
+  spec,
+  info,
+  onSpec,
+  onClose,
+}: {
+  spec: AlgebraSpec;
+  info: AlgebraInfo | null;
+  onSpec: (spec: AlgebraSpec) => void;
+  onClose: () => void;
+}) {
+  return (
+    <aside className={styles.sidebar}>
+      <header className={styles.brand}>
+        <img src="./favicon.svg" alt="" width={22} height={22} />
+        <span>Kac–Moody Atlas</span>
+        <button type="button" className={styles.close} aria-label="Close menu" onClick={onClose}>
+          ×
+        </button>
+      </header>
+      <section>
+        <h2>Algebra</h2>
+        <AlgebraPicker spec={spec} onSpec={onSpec} />
+      </section>
+      {info && (
+        <>
+          <section>
+            <h2>Dynkin diagram</h2>
+            <DynkinDiagram info={info} />
+          </section>
+          <section>
+            <h2>Invariants</h2>
+            <Facts info={info} />
+          </section>
+          <section>
+            <h2>Cartan matrix</h2>
+            <CartanMatrix info={info} />
+          </section>
+        </>
+      )}
+      <footer className={styles.footer}>
+        Bourbaki numbering · basis α₁…α<sub>r</sub>, α₀, α₋₁…α₋<sub>n</sub> · long roots of norm 2
+      </footer>
+    </aside>
+  );
+}

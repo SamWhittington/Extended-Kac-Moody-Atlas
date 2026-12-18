@@ -1,0 +1,142 @@
+import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
+import { parseSpec, specName } from '../spec';
+
+export type View = 'roots' | 'disk' | 'ball';
+export type Colouring = 'orbit' | 'depth';
+
+export interface RootsOptions {
+  layout: RootLayout;
+  plane: number;
+  depth: number;
+  edges: EdgeMode;
+  colour: Colouring;
+  signed: boolean;
+  prune: boolean;
+}
+
+export interface DiskOptions {
+  group: number;
+  mode: 'mirrors' | 'tiling';
+}
+
+export interface BallOptions {
+  group: number;
+  depth: number;
+}
+
+export interface AppState {
+  spec: AlgebraSpec;
+  view: View;
+  roots: RootsOptions;
+  disk: DiskOptions;
+  ball: BallOptions;
+}
+
+export const DEFAULT_STATE: AppState = {
+  spec: { family: 'E', rank: 8, ext: null },
+  view: 'roots',
+  roots: {
+    layout: 'coxeter',
+    plane: 0,
+    depth: 14,
+    edges: 'nearest',
+    colour: 'orbit',
+    signed: true,
+    prune: true,
+  },
+  disk: { group: 0, mode: 'mirrors' },
+  ball: { group: 0, depth: 14 },
+};
+
+export type Action =
+  | { type: 'load'; state: AppState }
+  | { type: 'spec'; spec: AlgebraSpec }
+  | { type: 'view'; view: View }
+  | { type: 'roots'; patch: Partial<RootsOptions> }
+  | { type: 'disk'; patch: Partial<DiskOptions> }
+  | { type: 'ball'; patch: Partial<BallOptions> };
+
+export function reducer(state: AppState, action: Action): AppState {
+  switch (action.type) {
+    case 'load':
+      return action.state;
+    case 'spec':
+      return {
+        ...state,
+        spec: action.spec,
+        disk: { ...state.disk, group: 0 },
+        ball: { ...state.ball, group: 0 },
+      };
+    case 'view':
+      return { ...state, view: action.view };
+    case 'roots':
+      return { ...state, roots: { ...state.roots, ...action.patch } };
+    case 'disk':
+      return { ...state, disk: { ...state.disk, ...action.patch } };
+    case 'ball':
+      return { ...state, ball: { ...state.ball, ...action.patch } };
+  }
+}
+
+/** Root layouts the algebra supports, in display order. */
+export function rootLayouts(info: AlgebraInfo): RootLayout[] {
+  const out: RootLayout[] = [];
+  if (info.kind === 'finite' || info.coxeter.planeAngles.length) out.push('coxeter');
+  if (info.kind === 'finite' && info.cartan.length > 2) out.push('coxeter3d');
+  if (info.kind === 'affine') out.push('affine3d');
+  out.push('force');
+  return out;
+}
+
+/** The root options made valid for the algebra (layout available, plane in range, edges allowed). */
+export function validRoots(o: RootsOptions, info: AlgebraInfo): RootsOptions {
+  const layouts = rootLayouts(info);
+  const layout = layouts.includes(o.layout) ? o.layout : layouts[0];
+  const planes = Math.max(1, info.coxeter.planeAngles.length);
+  const edges =
+    o.edges !== 'nearest' || info.kind === 'finite'
+      ? o.edges
+      : layout === 'coxeter'
+        ? 'coxeter'
+        : 'reflections';
+  return { ...o, layout, plane: Math.min(o.plane, planes - 1), edges };
+}
+
+const VIEWS: View[] = ['roots', 'disk', 'ball'];
+
+/** Admissible values of the string options, so that a hand-edited URL cannot break a view. */
+const CHOICES: Record<string, readonly string[]> = {
+  layout: ['coxeter', 'coxeter3d', 'affine3d', 'force'],
+  edges: ['reflections', 'nearest', 'coxeter', 'none'],
+  colour: ['orbit', 'depth'],
+  mode: ['mirrors', 'tiling'],
+};
+
+/** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */
+export function toHash(s: AppState): string {
+  const params = new URLSearchParams();
+  const options = s[s.view] as unknown as Record<string, unknown>;
+  const defaults = DEFAULT_STATE[s.view] as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(options)) if (v !== defaults[k]) params.set(k, String(v));
+  const query = params.toString();
+  return `#${specName(s.spec)}/${s.view}${query ? `?${query}` : ''}`;
+}
+
+export function fromHash(hash: string): AppState {
+  const m = /^#([^/?]+)(?:\/(\w+))?(?:\?(.*))?$/.exec(hash);
+  const spec = m && parseSpec(decodeURIComponent(m[1]));
+  if (!m || !spec) return DEFAULT_STATE;
+  const view = VIEWS.includes(m[2] as View) ? (m[2] as View) : 'roots';
+  const state: AppState = { ...DEFAULT_STATE, spec, view };
+  const params = new URLSearchParams(m[3] ?? '');
+  const defaults = DEFAULT_STATE[view] as unknown as Record<string, unknown>;
+  const patch: Record<string, unknown> = {};
+  for (const [k, v] of params) {
+    if (!(k in defaults)) continue;
+    const d = defaults[k];
+    if (typeof d === 'number') patch[k] = Math.max(0, Math.floor(Number(v))) || 0;
+    else if (typeof d === 'boolean') patch[k] = v === 'true';
+    else if (CHOICES[k]?.includes(v)) patch[k] = v;
+  }
+  return { ...state, [view]: { ...defaults, ...patch } };
+}
