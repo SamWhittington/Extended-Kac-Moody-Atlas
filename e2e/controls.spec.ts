@@ -270,6 +270,34 @@ test('the Coxeter axis in the disk and the ball (Sect. 6.5)', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
+test('the cosmological billiard of AE3 (Sect. 10)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#A1+1/disk');
+  const controls = panel(page);
+  await controls.getByText('Billiard').click();
+  await expect(page.getByText(/^40 bounces: /)).toBeVisible();
+  await expect(
+    page.getByText(/^u = \d+\.\d{4} = \[\d+; .*\]: its turns across the Farey tessellation$/),
+  ).toBeVisible();
+  await controls.getByRole('slider', { name: 'Direction' }).fill('200');
+  await controls.getByRole('slider', { name: 'Bounces' }).fill('120');
+  await expect(page.getByText(/^120 bounces: /)).toBeVisible();
+  // Along the axis of w: periodic, and u = φ − 1 = [0; 1, 1, 1, 1, …].
+  await controls.getByRole('button', { name: 'Coxeter axis', exact: true }).click();
+  await expect(
+    page.getByText('u = 0.6180 = [0; 1, 1, 1, 1, …]: its turns across the Farey tessellation'),
+  ).toBeVisible();
+  await expect(page.getByText(/bounces: s₁ · s₋₁ · s₀s₁ · s₋₁ · s₀s₁ · s₋₁ ·/)).toBeVisible();
+  // In the root graph, the walk of the roots w_k⁻¹ β.
+  await controls.getByRole('button', { name: 'Centre', exact: true }).click();
+  await controls.getByRole('button', { name: 'Root graph', exact: true }).click();
+  await expect(page.getByText(/The roots wₖ⁻¹β walk \d+ roots of the graph/)).toBeVisible();
+  // A Euclidean chamber has no billiard here.
+  await page.goto('/#G2+0/disk');
+  await expect(controls.getByRole('checkbox', { name: 'Billiard' })).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
 test('on a phone the sidebar is a drawer and the panel folds', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = watchErrors(page);

@@ -114,6 +114,56 @@ export function DiskPanel({
         }
         onChange={(all) => onChange({ all })}
       />
+      <Toggle
+        label="Billiard"
+        checked={o.billiard && hyperbolic}
+        disabled={!hyperbolic}
+        title={
+          hyperbolic
+            ? 'A ball bouncing in the chamber, and its unfolding: one geodesic across the chambers (Sect. 10). In the chamber of AE₃ this is gravity near a singularity.'
+            : 'The billiard is drawn for hyperbolic groups'
+        }
+        onChange={(billiard) => onChange({ billiard })}
+      />
+      {o.billiard && hyperbolic && (
+        <>
+          <Field label="Start">
+            <Segmented
+              label="Start"
+              options={[
+                { value: 'centre', label: 'Centre', title: 'From the centre of the chamber' },
+                {
+                  value: 'axis',
+                  label: 'Coxeter axis',
+                  title: 'Along the axis of w: a periodic trajectory',
+                },
+              ]}
+              value={o.start}
+              onChange={(start) => onChange({ start })}
+            />
+          </Field>
+          {o.start === 'centre' && (
+            <Field label="Direction" value={`${o.angle}°`}>
+              <Slider
+                label="Direction"
+                value={o.angle}
+                min={0}
+                max={359}
+                onChange={(angle) => onChange({ angle })}
+              />
+            </Field>
+          )}
+          <Field label="Bounces" value={o.bounces}>
+            <Slider
+              label="Bounces"
+              value={o.bounces}
+              min={3}
+              max={200}
+              onChange={(bounces) => onChange({ bounces })}
+            />
+          </Field>
+        </>
+      )}
       {depthMatters && (
         <Field label="Reflection depth" value={o.depth}>
           <Slider

@@ -26,6 +26,11 @@ export interface DiskOptions {
   depth: number;
   /** Draw the axis of the Coxeter element and the Coxeter orbit of the generator. */
   axis: boolean;
+  /** Run the billiard in the chamber: from its centre at `angle` degrees, or along the axis. */
+  billiard: boolean;
+  start: 'centre' | 'axis';
+  angle: number;
+  bounces: number;
 }
 
 export interface BallOptions {
@@ -57,7 +62,18 @@ const DEFAULT_STATE: AppState = {
     prune: true,
     cells: true,
   },
-  disk: { group: 0, mode: 'mirrors', base: 0, all: false, depth: 12, axis: false },
+  disk: {
+    group: 0,
+    mode: 'mirrors',
+    base: 0,
+    all: false,
+    depth: 12,
+    axis: false,
+    billiard: false,
+    start: 'centre',
+    angle: 63,
+    bounces: 40,
+  },
   ball: { group: 0, depth: 14, axis: false, base: 0 },
 };
 
@@ -130,6 +146,7 @@ const CHOICES: Record<string, readonly string[]> = {
   edges: ['reflections', 'nearest', 'coxeter', 'none'],
   colour: ['orbit', 'depth'],
   mode: ['mirrors', 'tiling', 'graph'],
+  start: ['centre', 'axis'],
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

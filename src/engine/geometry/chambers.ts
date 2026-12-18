@@ -92,7 +92,7 @@ const ARC = 96;
  * circle at infinity, and its outline is the disk (a polygon inscribed in the circle, in the
  * Klein model x0 = 1) cut by the three walls.
  */
-function outline(t: Triangle): Vec[] {
+export function outline(t: Triangle): Vec[] {
   const hyperideal = t.vertices.some(
     (v) =>
       -v[0] * v[0] + v[1] * v[1] + v[2] * v[2] > 1e-9 * (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]),

@@ -15,6 +15,7 @@ import {
   Vector4,
 } from 'three';
 import type {
+  Billiard,
   ChamberGraph,
   CoxeterAxis,
   DiskScene,
@@ -28,6 +29,7 @@ import { Gestures, type Point } from './gestures';
 import type { Hover } from '../roots/RootsRenderer';
 import { Navigation } from './navigation';
 import { AxisOverlay } from './axis';
+import { BilliardOverlay } from './billiard';
 import { GraphOverlay, overlayUniforms } from './overlay';
 import { projectPoint } from './projection';
 import { fragmentShader, vertexShader } from './shader';
@@ -75,6 +77,9 @@ export class DiskRenderer {
   private readonly overlayUniforms = overlayUniforms();
   private readonly overlay = new GraphOverlay(this.scene, this.overlayUniforms);
   private readonly axis = new AxisOverlay(this.scene, this.overlayUniforms);
+  private readonly billiard = new BilliardOverlay(this.scene, this.overlayUniforms);
+  /** Time of the last frame, for the billiard's balls; null when they are not running. */
+  private lastFrame: number | null = null;
   private nav: Navigation | null = null;
   private geometry: Geometry = 'hyperbolic';
   private graph: ChamberGraph | null = null;
@@ -155,6 +160,13 @@ export class DiskRenderer {
     this.stage.invalidate();
   }
 
+  /** The billiard (Sect. 10), with the positions of its walk in the root graph, or none. */
+  showBilliard(billiard: Billiard | null, walk: number[][]): void {
+    this.billiard.show(billiard, walk);
+    this.lastFrame = null;
+    this.stage.invalidate();
+  }
+
   setMode(mode: DiskMode): void {
     this.material.uniforms.uMode.value = MODE[mode];
     this.stage.invalidate();
@@ -171,6 +183,7 @@ export class DiskRenderer {
     this.gestures.dispose();
     this.overlay.dispose();
     this.axis.dispose();
+    this.billiard.dispose();
     this.material.uniforms.uExtra.value.dispose();
     this.material.dispose();
     this.stage.dispose();
@@ -255,7 +268,16 @@ export class DiskRenderer {
     o.uViewport.value.set(this.stage.width * dpr, this.stage.height * dpr);
     o.uDpr.value = dpr;
     this.stage.renderer.render(this.scene, this.camera);
-    return animating;
+    return this.runBilliard() || animating;
+  }
+
+  /** Moves the billiard's balls by the time since the last frame, unless motion is reduced. */
+  private runBilliard(): boolean {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    const now = performance.now();
+    const seconds = this.lastFrame === null ? 0 : Math.min(0.1, (now - this.lastFrame) / 1000);
+    this.lastFrame = now;
+    return this.billiard.advance(seconds);
   }
 
   /** The root of the graph drawn nearest the pointer, within reach of its point. */

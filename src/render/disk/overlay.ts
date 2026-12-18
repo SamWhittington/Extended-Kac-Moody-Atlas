@@ -117,7 +117,7 @@ function along(a: number[], b: number[], t: number): number[] {
 }
 
 /** Triangles from a centre to each sampled side of a closed ring, coloured per polygon. */
-function fans(
+export function fans(
   polygons: { centre: number[]; ring: number[][] }[],
   colour: (k: number) => number[],
 ): BufferGeometry {
@@ -209,7 +209,7 @@ export function dots(points: { at: number[]; size: number; tint: number[]; ring?
   return g;
 }
 
-function fillMaterial(uniforms: Uniforms): ShaderMaterial {
+export function fillMaterial(uniforms: Uniforms): ShaderMaterial {
   return new ShaderMaterial({
     uniforms,
     vertexShader: /* glsl */ `

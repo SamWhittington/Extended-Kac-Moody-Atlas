@@ -228,6 +228,54 @@ export interface CoxeterAxis {
   crossings: Float64Array;
 }
 
+export interface BilliardQuery {
+  /**
+   * From the centre of the chamber in direction `angle` (radians), or along the axis of the
+   * Coxeter element, whose projection is a periodic trajectory (Sect. 10).
+   */
+  start: 'centre' | 'axis';
+  angle: number;
+  bounces: number;
+  /** The generator β whose reflection graph the trajectory walks. */
+  base: number;
+}
+
+/**
+ * A billiard trajectory in the chamber of a hyperbolic triangle group (Sect. 10 of the paper),
+ * in the model coordinates of its DiskScene.
+ */
+export interface Billiard {
+  /** The wall (0..2) hit at each bounce. */
+  walls: Uint8Array;
+  /** count × 3: the bounce points in the chamber (the folded trajectory). */
+  folded: Float64Array;
+  /** count × 3: the same points on the unfolded trajectory, a single geodesic. */
+  unfolded: Float64Array;
+  /** count × 3: covector of the mirror crossed there, w_k applied to the wall hit. */
+  crossed: Float64Array;
+  /** (count + 1) × 3: centres of the chambers w_0 C = C, w_1 C, … that it crosses. */
+  chambers: Float64Array;
+  /** The ends of the unfolded geodesic at infinity, backward then forward: 2 × 3. */
+  ends: Float64Array;
+  /** (count + 1) × size: the roots w_k^{-1} β, a walk in the reflection graph of β. */
+  roots: Int32Array;
+  /** Where the ball starts, in the chamber. */
+  start: Float64Array;
+  /** The chamber's outline (as ChamberGraph.chambers, for one chamber): corners × 3. */
+  chamber: Float64Array;
+  /**
+   * The modular triangle (2, 3, ∞) only, as {0 < x < 1/2, |z| > 1}: the BKL parameter u after
+   * each bounce; the wall x = 0, whose images form the Farey tessellation; the wall |z| = 1.
+   */
+  modular: { u: Float64Array; farey: number; third: number } | null;
+  /**
+   * Why the ball stopped before the last bounce, if it did: it left through an arc at infinity
+   * (a table of infinite area), ran straight into a cusp, or into a corner of angle π/m with m
+   * odd, beyond which the billiard is not defined.
+   */
+  end: 'infinity' | 'cusp' | 'corner' | null;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -239,4 +287,5 @@ export interface Engine {
   chamberGraph(spec: AlgebraSpec, generators: number[][], query: ChamberQuery): ChamberGraph;
   ballScene(spec: AlgebraSpec, generators: number[][], query: BallQuery): BallScene;
   coxeterAxis(spec: AlgebraSpec, generators: number[][], query: AxisQuery): CoxeterAxis;
+  billiard(spec: AlgebraSpec, generators: number[][], query: BilliardQuery): Billiard;
 }

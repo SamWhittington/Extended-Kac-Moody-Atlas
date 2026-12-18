@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { ChamberGraph, CoxeterAxis } from '../../engine/api';
+import type { Billiard, ChamberGraph, CoxeterAxis } from '../../engine/api';
 import { DiskRenderer } from '../../render/disk/DiskRenderer';
 import type { Hover } from '../../render/roots/RootsRenderer';
 import { specName } from '../../spec';
@@ -66,6 +66,30 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
     wantAxis ? [spec, group.roots, { base: axisBase, steps: AXIS_STEPS }] : null,
   );
   const shownAxis = wantAxis && same(axis.args, scene.args) ? axis.data : null;
+  // The billiard in the chamber (Sect. 10).
+  const wantBilliard = options.billiard && group?.geometry === 'hyperbolic';
+  const billiard = useEngine(
+    'scene',
+    'billiard',
+    wantBilliard
+      ? [
+          spec,
+          group.roots,
+          {
+            start: options.start,
+            angle: (options.angle * Math.PI) / 180,
+            bounces: Math.min(Math.max(options.bounces, 1), MAX_BOUNCES),
+            base,
+          },
+        ]
+      : null,
+  );
+  const shownBilliard = wantBilliard && same(billiard.args, scene.args) ? billiard.data : null;
+  const walk = useMemo(
+    () => (shownBilliard && drawn ? walkInGraph(shownBilliard, drawn) : []),
+    [shownBilliard, drawn],
+  );
+
   const rings = useMemo(
     () => (shownAxis && drawn ? orbitInGraph(shownAxis, drawn) : []),
     [shownAxis, drawn],
@@ -84,9 +108,12 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
       ),
     [renderer, shownAxis, rings],
   );
+  useEffect(() => renderer?.showBilliard(shownBilliard, walk), [renderer, shownBilliard, walk]);
   useEffect(() => renderer?.setMode(options.mode), [renderer, options.mode]);
 
-  const loading = groups.loading || scene.loading || slice.loading || graph.loading || axis.loading;
+  const queries = [groups, scene, slice, graph, axis, billiard];
+  const loading = queries.some((q) => q.loading);
+  const error = queries.find((q) => q.error)?.error;
   return (
     <>
       <div ref={host} className={styles.host} />
@@ -125,6 +152,11 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
           {shownAxis && info && (
             <span>{orbitText(shownAxis, rings, rootNames(group, info)[axisBase])}</span>
           )}
+          {shownBilliard &&
+            info &&
+            billiardText(shownBilliard, generatorNames(group, info), walk.length).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
         </Status>
       )}
       <Hints>Drag to move · Shift-drag to rotate · Scroll to zoom · Double-click to reset</Hints>
@@ -142,13 +174,75 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
           The roots of {info?.name} span fewer than three dimensions: there is no triangle group.
         </Notice>
       )}
-      {(groups.error || scene.error || slice.error || graph.error || axis.error) && (
-        <Notice tone="error">
-          {groups.error ?? scene.error ?? slice.error ?? graph.error ?? axis.error}
-        </Notice>
-      )}
+      {error && <Notice tone="error">{error}</Notice>}
     </>
   );
+}
+
+const MAX_BOUNCES = 200;
+
+/** Positions in the graph of the roots w_k⁻¹ β of the billiard's walk, while it stays there. */
+function walkInGraph(b: Billiard, graph: ChamberGraph): number[][] {
+  const n = graph.size;
+  const where = new Map(
+    Array.from({ length: graph.count }, (_, v) => [
+      graph.coords.subarray(v * n, (v + 1) * n).join(),
+      v,
+    ]),
+  );
+  const out: number[][] = [];
+  for (let k = 0; k * n < b.roots.length; k++) {
+    const v = where.get(b.roots.subarray(k * n, (k + 1) * n).join());
+    if (v === undefined) break;
+    const at = Array.from(graph.positions.subarray(3 * v, 3 * v + 3));
+    if (!out.length || out.at(-1)!.some((x, i) => x !== at[i])) out.push(at);
+  }
+  return out;
+}
+
+/**
+ * The billiard in words: the bounces as a word in the generators, split into eras for the
+ * modular chamber; how the run ended; the BKL parameter as a continued fraction, which counts
+ * the turns across the Farey tessellation (Series); the walk in the graph.
+ */
+function billiardText(b: Billiard, names: string[], walked: number): string[] {
+  const walls = Array.from(b.walls);
+  const shown = 24;
+  const m = b.modular;
+  const word = walls
+    .slice(0, shown)
+    .map((w) => (m && w === m.third ? ` · ${names[w]} · ` : names[w]))
+    .join('');
+  const count = `${walls.length} bounce${walls.length === 1 ? '' : 's'}`;
+  const lines = [`${count}: ${word}${walls.length > shown ? '…' : ''}`];
+  if (b.end) lines.push(STOPS[b.end]);
+  const first = m ? walls.indexOf(m.farey) : -1;
+  if (m && first >= 0) {
+    const u = Math.abs(m.u[first]);
+    lines.push(
+      `u = ${u.toFixed(4)} = ${continuedFraction(u)}: its turns across the Farey tessellation`,
+    );
+  }
+  if (walked > 1) lines.push(`The roots wₖ⁻¹β walk ${walked} roots of the graph`);
+  return lines;
+}
+
+const STOPS = {
+  infinity: 'Then it leaves the table through its arc at infinity',
+  cusp: 'Then it runs straight into a cusp',
+  corner: 'Then it runs into a corner of angle π/m with m odd, where reflection is not defined',
+};
+
+/** [a0; a1, a2, …] to a few terms. */
+function continuedFraction(x: number, terms = 5): string {
+  const digits: number[] = [];
+  for (let i = 0; i < terms; i++) {
+    const a = Math.floor(x);
+    digits.push(a);
+    if (x - a < 1e-9) break;
+    x = 1 / (x - a);
+  }
+  return `[${digits[0]}; ${digits.slice(1).join(', ')}, …]`;
 }
 
 /** Mirrors of w^k β for k = −AXIS_STEPS … AXIS_STEPS. */
