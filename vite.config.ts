@@ -5,6 +5,14 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   worker: { format: 'es' },
-  build: { target: 'es2022', sourcemap: true },
+  build: {
+    target: 'es2022',
+    sourcemap: true,
+    // three.js is a single ~550 kB chunk (135 kB compressed), shared by the lazily loaded views.
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three/ }] } },
+    },
+  },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 });

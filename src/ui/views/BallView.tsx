@@ -19,7 +19,7 @@ import styles from './views.module.css';
 const MIN_ANGLE = 0.012;
 const MAX_DEPTH = 40;
 
-export function BallView({ spec, info, options, dispatch }: ViewProps<BallOptions>) {
+export default function BallView({ spec, info, options, dispatch }: ViewProps<BallOptions>) {
   const [spin, setSpin] = useState(true);
   const [host, renderer] = useRenderer((el) => new BallRenderer(el));
   const groups = useEngine('info', 'subgroups', info ? [spec, 4] : null);

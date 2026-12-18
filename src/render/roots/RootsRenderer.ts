@@ -107,7 +107,9 @@ export class RootsRenderer {
     this.controls?.dispose();
     const planar = this.data?.dims !== 3;
     const camera = planar ? this.ortho : this.persp;
-    camera.position.set(0, 0, planar ? 10 : 4);
+    // Spatial views open from slightly above and to the side.
+    if (planar) camera.position.set(0, 0, 10);
+    else camera.position.set(1.3, 1.1, 3.6).setLength(4);
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     this.ortho.zoom = 1;

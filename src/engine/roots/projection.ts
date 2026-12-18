@@ -50,13 +50,13 @@ export function finiteProjection3d(alg: Algebra): Projection {
   return [...orient([frame.functional(p.x), frame.functional(p.y)]), frame.functional(unit(z))];
 }
 
-/** Affine types: the Coxeter plane of g for the finite part of a root, and its level as height. */
+/** Affine types: the Coxeter plane of g for the finite part of a root, and its level as height (y). */
 export function affineProjection3d(alg: Algebra, levelStep: number): Projection {
   if (alg.spec.ext !== 0) throw new RangeError('affine projection needs an affine type');
   const finite = coxeterProjection(buildAlgebra({ ...alg.spec, ext: null }), 0);
   // β = Σ c_i α_i + c_0 α_0 with α_0 = δ − θ: finite part c − c_0 θ, level c_0.
   const lift = (row: number[]) => [...row, -dot(row, alg.marks)];
-  return [lift(finite[0]), lift(finite[1]), [...Array<number>(alg.r).fill(0), levelStep]];
+  return [lift(finite[0]), [...Array<number>(alg.r).fill(0), levelStep], lift(finite[1])];
 }
 
 function coxeter(alg: Algebra): number[][] {

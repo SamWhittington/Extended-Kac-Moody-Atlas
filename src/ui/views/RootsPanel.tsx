@@ -3,7 +3,7 @@ import { Field } from '../controls/Field';
 import { Segmented } from '../controls/Segmented';
 import { Slider } from '../controls/Slider';
 import { Toggle } from '../controls/Toggle';
-import { rootLayouts, type Colouring, type RootsOptions } from '../state';
+import { defaultEdges, rootLayouts, type Colouring, type RootsOptions } from '../state';
 import { Panel } from './Chrome';
 
 const LAYOUT_LABEL: Record<RootLayout, string> = {
@@ -44,7 +44,7 @@ export function RootsPanel({
           label="Layout"
           options={rootLayouts(info).map((l) => ({ value: l, label: LAYOUT_LABEL[l] }))}
           value={o.layout}
-          onChange={(layout) => onChange({ layout })}
+          onChange={(layout) => onChange({ layout, edges: defaultEdges(layout, info) })}
         />
       </Field>
       {o.layout === 'coxeter' && angles.length > 1 && (

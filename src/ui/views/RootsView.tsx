@@ -12,7 +12,7 @@ import type { ViewProps } from './types';
 import { useRenderer } from './useRenderer';
 import styles from './views.module.css';
 
-export function RootsView({ spec, info, options, dispatch }: ViewProps<RootsOptions>) {
+export default function RootsView({ spec, info, options, dispatch }: ViewProps<RootsOptions>) {
   const [hover, setHover] = useState<Hover | null>(null);
   const [spin, setSpin] = useState(true);
   const [host, renderer] = useRenderer((el) => new RootsRenderer(el, setHover));

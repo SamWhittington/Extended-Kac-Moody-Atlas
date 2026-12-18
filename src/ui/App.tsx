@@ -1,14 +1,17 @@
-import { useEffect, useReducer, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
 import { specName } from '../spec';
 import styles from './App.module.css';
 import { useEngine } from './engine';
 import { Sidebar } from './sidebar/Sidebar';
 import { fromHash, reducer, toHash } from './state';
 import { TopBar } from './TopBar';
-import { BallView } from './views/BallView';
-import { DiskView } from './views/DiskView';
+import { Progress } from './views/Chrome';
 import { ErrorBoundary } from './views/ErrorBoundary';
-import { RootsView } from './views/RootsView';
+
+// Views load on demand: the interface paints before the renderers arrive.
+const RootsView = lazy(() => import('./views/RootsView'));
+const DiskView = lazy(() => import('./views/DiskView'));
+const BallView = lazy(() => import('./views/BallView'));
 
 export function App() {
   const [state, dispatch] = useReducer(reducer, window.location.hash, fromHash);
@@ -47,9 +50,11 @@ export function App() {
         />
         <div className={styles.stage}>
           <ErrorBoundary resetKey={`${specName(state.spec)}/${state.view}`}>
-            {state.view === 'roots' && <RootsView {...view} options={state.roots} />}
-            {state.view === 'disk' && <DiskView {...view} options={state.disk} />}
-            {state.view === 'ball' && <BallView {...view} options={state.ball} />}
+            <Suspense fallback={<Progress active fraction={null} />}>
+              {state.view === 'roots' && <RootsView {...view} options={state.roots} />}
+              {state.view === 'disk' && <DiskView {...view} options={state.disk} />}
+              {state.view === 'ball' && <BallView {...view} options={state.ball} />}
+            </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}
         </div>

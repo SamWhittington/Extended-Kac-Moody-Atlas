@@ -19,7 +19,7 @@ const SPACE = {
   spherical: 'the sphere',
 };
 
-export function DiskView({ spec, info, options, dispatch }: ViewProps<DiskOptions>) {
+export default function DiskView({ spec, info, options, dispatch }: ViewProps<DiskOptions>) {
   const [host, renderer] = useRenderer((el) => new DiskRenderer(el));
   const groups = useEngine('info', 'subgroups', info ? [spec, 3] : null);
   const list = groups.args && specName(groups.args[0]) === specName(spec) ? groups.data : null;
@@ -37,7 +37,7 @@ export function DiskView({ spec, info, options, dispatch }: ViewProps<DiskOption
     <>
       <div ref={host} className={styles.host} />
       <Progress active={groups.loading || scene.loading} fraction={null} />
-      {info && list && (
+      {info && list && list.length > 0 && (
         <Panel title="Triangle groups">
           <SubgroupList
             groups={list}
@@ -76,7 +76,9 @@ export function DiskView({ spec, info, options, dispatch }: ViewProps<DiskOption
       )}
       <Hints>Drag to move · Shift-drag to rotate · Scroll to zoom · Double-click to reset</Hints>
       {list && list.length === 0 && (
-        <Notice>No triangle groups found among the roots of small height.</Notice>
+        <Notice>
+          The roots of {info?.name} span fewer than three dimensions: there is no triangle group.
+        </Notice>
       )}
       {(groups.error || scene.error) && <Notice tone="error">{groups.error ?? scene.error}</Notice>}
     </>

@@ -13,10 +13,15 @@ export function DynkinDiagram({ info }: { info: AlgebraInfo }) {
   const { x, y } = dynkinLayout(cartan, rank);
   const step = cartan.length > 14 ? 30 : 36;
   const [minY, maxY] = [Math.min(...y), Math.max(...y)];
+  const top = PAD + (minY < 0 ? 10 : 0);
   const px = x.map((v) => PAD + v * step);
-  const py = y.map((v) => PAD + (v - minY) * step);
+  const py = y.map((v) => top + (v - minY) * step);
   const width = 2 * PAD + Math.max(...x) * step;
-  const height = 2 * PAD + (maxY - minY) * step + 8;
+  const height = top + PAD + (maxY - minY) * step + 8;
+  // Labels go below a node, unless a bond leaves downwards (then to its right), or above it
+  // for the upper row.
+  const below = (i: number) =>
+    labels.some((_, j) => cartan[i][j] !== 0 && x[j] === x[i] && y[j] === y[i] + 1);
 
   const bonds = [];
   for (let i = 0; i < cartan.length; i++) {
@@ -67,7 +72,12 @@ export function DynkinDiagram({ info }: { info: AlgebraInfo }) {
               stroke="var(--panel-solid)"
               strokeWidth={2}
             />
-            <text x={px[i]} y={py[i] + (y[i] < 0 ? -R - 7 : R + 14)} className={styles.nodeLabel}>
+            <text
+              x={below(i) ? px[i] + R + 4 : px[i]}
+              y={below(i) ? py[i] + 14 : py[i] + (y[i] < 0 ? -R - 7 : R + 14)}
+              className={styles.nodeLabel}
+              textAnchor={below(i) ? 'start' : 'middle'}
+            >
               {label.replace('-', '−')}
             </text>
           </g>

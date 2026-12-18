@@ -91,8 +91,8 @@ group('root scenes', () => {
       [...Array(s.count).keys()].find((v) => c.every((x, i) => s.coords[3 * v + i] === x))!;
     const [u, v] = [at([1, 0, 0]), at([2, 1, 1])];
     expect(s.positions[3 * u]).toBeCloseTo(s.positions[3 * v], 6);
-    expect(s.positions[3 * u + 1]).toBeCloseTo(s.positions[3 * v + 1], 6);
-    expect(s.positions[3 * v + 2]).toBeGreaterThan(s.positions[3 * u + 2]);
+    expect(s.positions[3 * u + 2]).toBeCloseTo(s.positions[3 * v + 2], 6);
+    expect(s.positions[3 * v + 1]).toBeGreaterThan(s.positions[3 * u + 1]);
   });
 
   it('the force layout makes edges shorter than typical distances', () => {

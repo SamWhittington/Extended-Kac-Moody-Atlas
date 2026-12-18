@@ -88,6 +88,13 @@ export function rootLayouts(info: AlgebraInfo): RootLayout[] {
   return out;
 }
 
+/** The edges that suit a layout: polytope or Coxeter orbits in projections, none in the levels. */
+export function defaultEdges(layout: RootLayout, info: AlgebraInfo): EdgeMode {
+  if (layout === 'force') return 'reflections';
+  if (layout === 'affine3d') return 'none';
+  return info.kind === 'finite' ? 'nearest' : 'coxeter';
+}
+
 /** The root options made valid for the algebra (layout available, plane in range, edges allowed). */
 export function validRoots(o: RootsOptions, info: AlgebraInfo): RootsOptions {
   const layouts = rootLayouts(info);

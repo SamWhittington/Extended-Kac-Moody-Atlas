@@ -13,15 +13,17 @@ export function OrbitLegend({ info, orbits }: { info: AlgebraInfo; orbits?: numb
         <span key={o}>
           <i style={{ background: orbitColour(o) }} />
           W·{'{'}
-          {info.labels
-            .filter((_, i) => info.orbits[i] === o)
-            .map(alpha)
-            .join(', ')}
+          {abbreviate(info.labels.filter((_, i) => info.orbits[i] === o).map(alpha))}
           {'}'}
         </span>
       ))}
     </div>
   );
+}
+
+/** α₁, α₂, …, α₋₁₀ for long lists. */
+function abbreviate(names: string[]): string {
+  return (names.length > 5 ? [names[0], names[1], '…', names.at(-1)!] : names).join(', ');
 }
 
 export function DepthLegend({ max }: { max: number }) {

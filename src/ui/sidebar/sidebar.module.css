@@ -101,6 +101,8 @@
   overflow-x: auto;
   margin: 0 -6px;
   padding: 0 6px;
+  /* Long diagrams scroll; the fade at the edges says so. */
+  mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent);
 }
 
 .dynkin svg {
@@ -111,7 +113,6 @@
 .nodeLabel {
   fill: var(--muted);
   font: 500 10px var(--mono);
-  text-anchor: middle;
 }
 
 .facts dl {

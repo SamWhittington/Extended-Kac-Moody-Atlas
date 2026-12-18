@@ -118,13 +118,13 @@ function fit(X: Float32Array, quantile: number, centre: boolean): void {
   for (let k = 0; k < X.length; k++) X[k] /= s;
 }
 
-/** Affine towers: make the height of the stack `ratio` times its radius. */
+/** Affine towers: make the height (y) of the stack `ratio` times its radius (x, z). */
 function stretchHeight(X: Float32Array, ratio: number): void {
-  let [rxy, rz] = [0, 0];
+  let [radius, height] = [0, 0];
   for (let i = 0; i < X.length; i += 3) {
-    rxy = Math.max(rxy, Math.hypot(X[i], X[i + 1]));
-    rz = Math.max(rz, Math.abs(X[i + 2]));
+    radius = Math.max(radius, Math.hypot(X[i], X[i + 2]));
+    height = Math.max(height, Math.abs(X[i + 1]));
   }
-  const s = rz ? (ratio * rxy) / rz : 1;
-  for (let i = 2; i < X.length; i += 3) X[i] *= s;
+  const s = height ? (ratio * radius) / height : 1;
+  for (let i = 1; i < X.length; i += 3) X[i] *= s;
 }
