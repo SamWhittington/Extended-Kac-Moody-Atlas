@@ -114,3 +114,45 @@ group('root scenes', () => {
     ).toThrow();
   });
 });
+
+group('Fig. 2b: the reflection graph in the plane', () => {
+  // The figure of the paper: C3+1 within depth 12, pruned, orbits of 144, 64 and 112 roots,
+  // with squares (m = 2), hexagons (m = 3) and octagons (m = 4) as cells.
+  it('C3+1 at depth 12 has orbits of 144, 64 and 112 roots and cells of three kinds', () => {
+    const s = engine.rootScene(
+      spec('C3+1'),
+      query({ layout: 'force2d', depth: 12, prune: true, cells: true }),
+    );
+    expect(s.dims).toBe(2);
+    const parent = Array.from({ length: s.count }, (_, v) => v);
+    const find = (v: number): number => (parent[v] === v ? v : (parent[v] = find(parent[v])));
+    for (let e = 0; e < s.edges.length; e += 2) parent[find(s.edges[e])] = find(s.edges[e + 1]);
+    const sizes = new Map<number, number>();
+    for (let v = 0; v < s.count; v++) sizes.set(find(v), (sizes.get(find(v)) ?? 0) + 1);
+    expect([...sizes.values()].sort((a, b) => a - b)).toEqual([64, 112, 144]);
+    expect(new Set(s.cells.m)).toEqual(new Set([2, 3, 4]));
+    for (let v = 0; v < s.count; v++) expect(s.positions[3 * v + 2]).toBe(0);
+  });
+
+  it('every cell is a cycle of 2m reflection edges alternating between two generators', () => {
+    const s = engine.rootScene(spec('G2+1'), query({ layout: 'force2d', depth: 10, cells: true }));
+    const gen = new Map<string, number>();
+    for (let e = 0; e < s.edgeGen.length; e++) {
+      const [a, b] = [s.edges[2 * e], s.edges[2 * e + 1]];
+      gen.set(`${Math.min(a, b)},${Math.max(a, b)}`, s.edgeGen[e]);
+    }
+    for (let k = 0; k < s.cells.m.length; k++) {
+      const ring = Array.from(
+        s.cells.vertices.subarray(s.cells.offsets[k], s.cells.offsets[k + 1]),
+      );
+      expect(ring.length).toBe(2 * s.cells.m[k]);
+      const gens = ring.map((v, i) => {
+        const u = ring[(i + 1) % ring.length];
+        return gen.get(`${Math.min(u, v)},${Math.max(u, v)}`);
+      });
+      expect(gens.every((g) => g !== undefined)).toBe(true);
+      expect(new Set(gens).size).toBe(2);
+      gens.forEach((g, i) => expect(g).not.toBe(gens[(i + 1) % gens.length]));
+    }
+  });
+});

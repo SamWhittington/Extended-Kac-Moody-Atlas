@@ -12,6 +12,8 @@ export interface RootsOptions {
   colour: Colouring;
   signed: boolean;
   prune: boolean;
+  /** Fill the rank-2 cells of graph layouts. */
+  cells: boolean;
 }
 
 export interface DiskOptions {
@@ -48,6 +50,7 @@ const DEFAULT_STATE: AppState = {
     colour: 'orbit',
     signed: true,
     prune: true,
+    cells: true,
   },
   disk: { group: 0, mode: 'mirrors', base: 0, all: false, depth: 12 },
   ball: { group: 0, depth: 14 },
@@ -89,13 +92,13 @@ export function rootLayouts(info: AlgebraInfo): RootLayout[] {
   if (info.kind === 'finite' || info.coxeter.planeAngles.length) out.push('coxeter');
   if (info.kind === 'finite' && info.cartan.length > 2) out.push('coxeter3d');
   if (info.kind === 'affine') out.push('affine3d');
-  out.push('force');
+  out.push('force2d', 'force');
   return out;
 }
 
 /** The edges that suit a layout: polytope or Coxeter orbits in projections, none in the levels. */
 export function defaultEdges(layout: RootLayout, info: AlgebraInfo): EdgeMode {
-  if (layout === 'force') return 'reflections';
+  if (layout === 'force' || layout === 'force2d') return 'reflections';
   if (layout === 'affine3d') return 'none';
   return info.kind === 'finite' ? 'nearest' : 'coxeter';
 }
@@ -118,7 +121,7 @@ const VIEWS: View[] = ['roots', 'disk', 'ball'];
 
 /** Admissible values of the string options, so that a hand-edited URL cannot break a view. */
 const CHOICES: Record<string, readonly string[]> = {
-  layout: ['coxeter', 'coxeter3d', 'affine3d', 'force'],
+  layout: ['coxeter', 'coxeter3d', 'affine3d', 'force2d', 'force'],
   edges: ['reflections', 'nearest', 'coxeter', 'none'],
   colour: ['orbit', 'depth'],
   mode: ['mirrors', 'tiling', 'graph'],

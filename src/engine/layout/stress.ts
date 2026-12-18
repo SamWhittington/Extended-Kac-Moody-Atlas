@@ -2,14 +2,20 @@ import type { Progress } from '../api';
 import { symmetricEigen } from '../linalg/eigen';
 import { adjacency, type Adjacency } from '../roots/graph';
 import { gaussian, rng, shuffle } from './random';
+import { crossings } from './crossings';
 import { allPairs, bfs, sparseTerms, type Terms } from './terms';
 
 /**
- * Stress layout in R³ by stochastic gradient descent (Zheng, Pawar, Goodman 2018): Euclidean
- * distances imitate graph distances. Components are laid out separately and placed side by side.
- * Returns count × 3 positions with mean edge length 1.
+ * Stress layout in R³, or in the plane z = 0, by stochastic gradient descent (Zheng, Pawar,
+ * Goodman 2018): Euclidean distances imitate graph distances. Components are laid out separately
+ * and placed side by side. Returns count × 3 positions with mean edge length 1.
  */
-export function stressLayout(count: number, edges: Uint32Array, progress?: Progress): Float32Array {
+export function stressLayout(
+  count: number,
+  edges: Uint32Array,
+  flat: boolean,
+  progress?: Progress,
+): Float32Array {
   const adj = adjacency(count, edges);
   const comps = components(adj, count).sort((a, b) => b.length - a.length);
   const total = comps.reduce((s, c) => s + c.length, 0);
@@ -18,7 +24,7 @@ export function stressLayout(count: number, edges: Uint32Array, progress?: Progr
   let x = 0;
   let prevRadius = 0;
   for (const comp of comps) {
-    const X = layoutComponent(adj, comp, (f) => progress?.((done + f * comp.length) / total));
+    const X = layoutComponent(adj, comp, flat, (f) => progress?.((done + f * comp.length) / total));
     done += comp.length;
     const r = radius(X);
     x += prevRadius + r + (prevRadius ? 2 : 0);
@@ -32,25 +38,48 @@ const EXACT_MAX = 500;
 const EPOCHS = 40;
 const SEED = 1;
 
-function layoutComponent(adj: Adjacency, comp: number[], progress: Progress): Float64Array {
+/** Random starts tried for small planar components; the layout with fewest crossings wins. */
+const TRIES = 6;
+
+function layoutComponent(
+  adj: Adjacency,
+  comp: number[],
+  flat: boolean,
+  progress: Progress,
+): Float64Array {
   const m = comp.length;
   if (m === 1) return new Float64Array(3);
   const local = restrict(adj, comp);
   const next = rng(SEED);
-  let terms: Terms;
-  let X: Float64Array;
-  if (m <= EXACT_MAX) {
-    terms = allPairs(local, m);
-    const g = gaussian(next);
-    X = Float64Array.from({ length: 3 * m }, () => g() * Math.cbrt(m));
-  } else {
+  if (m > EXACT_MAX) {
     const k = Math.max(24, Math.min(96, Math.floor(5e6 / m)));
     const sparse = sparseTerms(local, m, k, Math.floor(next() * m));
-    terms = sparse.terms;
-    X = pivotMds(sparse.pivots, m);
+    const X = planar(pivotMds(sparse.pivots, m), flat);
+    sgd(X, sparse.terms, schedule(sparse.terms.W), next, progress);
+    return centre(X, local);
   }
-  sgd(X, terms, schedule(terms.W), next, progress);
-  return centre(X, local);
+  const terms = allPairs(local, m);
+  const etas = schedule(terms.W);
+  const tries = flat ? TRIES : 1;
+  let best: { X: Float64Array; crossed: number } | null = null;
+  for (let t = 0; t < tries && best?.crossed !== 0; t++) {
+    const g = gaussian(next);
+    const spread = flat ? Math.sqrt(m) : Math.cbrt(m);
+    const X = planar(
+      Float64Array.from({ length: 3 * m }, () => g() * spread),
+      flat,
+    );
+    sgd(X, terms, etas, next, (f) => progress((t + f) / tries));
+    const crossed = flat ? crossings(X, local) : 0;
+    if (!best || crossed < best.crossed) best = { X, crossed };
+  }
+  return centre(best!.X, local);
+}
+
+/** In the plane every update moves a point along a difference with z = 0, so z stays 0. */
+function planar(X: Float64Array, flat: boolean): Float64Array {
+  if (flat) for (let i = 2; i < X.length; i += 3) X[i] = 0;
+  return X;
 }
 
 function sgd(

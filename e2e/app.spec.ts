@@ -148,3 +148,11 @@ test('the root graph of Fig. 2a names the Weyl word of a root on hover', async (
   expect(shown).toEqual(beta);
   expect(errors).toEqual([]);
 });
+
+test('the planar reflection graph of Fig. 2b has the orbits of the paper', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#C3+1/roots?layout=force2d&depth=12&signed=false&edges=reflections');
+  await expect(page.getByText('320 roots · 536 edges')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('checkbox', { name: 'Fill cells' })).toBeChecked();
+  expect(errors).toEqual([]);
+});

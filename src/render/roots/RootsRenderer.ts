@@ -2,7 +2,10 @@ import {
   BufferAttribute,
   Fog,
   BufferGeometry,
+  DoubleSide,
   LineSegments,
+  Mesh,
+  MeshBasicMaterial,
   MOUSE,
   Matrix4,
   OrthographicCamera,
@@ -15,6 +18,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { RootScene } from '../../engine/api';
 import { BACKGROUND } from '../../theme';
 import { Stage } from '../stage';
+import { cellGeometry } from './cells';
 import { rootColours, rootSizes, type Colouring } from './colours';
 import { edgeMaterial, pointMaterial, ringMaterial } from './materials';
 import { nearestOnScreen } from './pick';
@@ -38,6 +42,16 @@ export class RootsRenderer {
   /** Shares the attributes of the points; its index lists the edges. */
   private readonly lines = new LineSegments(new BufferGeometry(), edgeMaterial());
   private readonly marker = new Points(new BufferGeometry(), ringMaterial());
+  /** The rank-2 cells, beneath the edges. */
+  private readonly cells = new Mesh(
+    new BufferGeometry(),
+    new MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      side: DoubleSide,
+      depthWrite: false,
+    }),
+  );
   private readonly ortho = new OrthographicCamera();
   private readonly persp = new PerspectiveCamera(36, 1, 0.01, 100);
   private controls: OrbitControls | null = null;
@@ -55,12 +69,13 @@ export class RootsRenderer {
       () => this.draw(),
       () => this.resize(),
     );
+    this.cells.renderOrder = -1;
     this.lines.renderOrder = 0;
     this.points.renderOrder = 1;
     this.marker.renderOrder = 2;
     this.marker.visible = false;
     this.marker.geometry.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
-    this.scene.add(this.lines, this.points, this.marker);
+    this.scene.add(this.cells, this.lines, this.points, this.marker);
     const canvas = this.stage.canvas;
     canvas.addEventListener('pointermove', this.move);
     canvas.addEventListener('pointerleave', this.leave);
@@ -83,6 +98,10 @@ export class RootsRenderer {
       g.computeBoundingSphere();
     }
     this.lines.geometry.setIndex(new BufferAttribute(data.edges, 1));
+    this.cells.geometry.dispose();
+    this.cells.geometry = cellGeometry(data);
+    // Opaque enough to read in the plane; translucent in space, where cells overlap.
+    this.cells.material.opacity = data.dims === 3 ? 0.4 : 0.78;
     this.lines.material.opacity = Math.min(
       0.6,
       Math.max(0.05, 9 / Math.sqrt(Math.max(data.edges.length / 2, 1))),
@@ -118,6 +137,8 @@ export class RootsRenderer {
     this.controls?.dispose();
     this.lines.geometry.dispose();
     this.points.geometry.dispose();
+    this.cells.geometry.dispose();
+    this.cells.material.dispose();
     this.points.material.dispose();
     this.lines.material.dispose();
     this.marker.geometry.dispose();
@@ -156,8 +177,30 @@ export class RootsRenderer {
     controls.addEventListener('change', this.stage.invalidate);
     this.controls = controls;
     this.resize();
+    if (planar) this.frameBox(controls);
     this.stage.invalidate();
   };
+
+  /** Planar views: centre on the bounding box of the points and zoom it to fill the free area. */
+  private frameBox(controls: OrbitControls): void {
+    const X = this.data?.positions;
+    if (!X?.length) return;
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (let i = 0; i < X.length; i += 3) {
+      [x0, x1] = [Math.min(x0, X[i]), Math.max(x1, X[i])];
+      [y0, y1] = [Math.min(y0, X[i + 1]), Math.max(y1, X[i + 1])];
+    }
+    const { width: w, height: h, inset } = this.stage;
+    const halfH = this.ortho.top;
+    const halfW = (halfH * (w - inset)) / h;
+    const zoom =
+      0.9 * Math.min(halfW / Math.max((x1 - x0) / 2, 1e-9), halfH / Math.max((y1 - y0) / 2, 1e-9));
+    this.ortho.zoom = Math.min(Math.max(zoom, controls.minZoom), controls.maxZoom);
+    this.ortho.position.set((x0 + x1) / 2, (y0 + y1) / 2, 10);
+    controls.target.set((x0 + x1) / 2, (y0 + y1) / 2, 0);
+    this.ortho.updateProjectionMatrix();
+    controls.update();
+  }
 
   private get camera(): OrthographicCamera | PerspectiveCamera {
     return this.data?.dims === 3 ? this.persp : this.ortho;

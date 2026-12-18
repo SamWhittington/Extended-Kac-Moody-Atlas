@@ -1,4 +1,5 @@
-import type { Progress, RootLayout, RootQuery, RootScene } from '../api';
+import type { Cells, Progress, RootLayout, RootQuery, RootScene } from '../api';
+import { rank2Cells } from './cells';
 import type { Algebra } from '../algebra/algebra';
 import { stressLayout } from '../layout/stress';
 import { positiveRoots, type RootSet } from './enumerate';
@@ -17,6 +18,7 @@ const ROOT_BUDGET: Record<RootLayout, number> = {
   coxeter: 100_000,
   coxeter3d: 100_000,
   affine3d: 50_000,
+  force2d: 4_000,
   force: 4_000,
 };
 
@@ -30,8 +32,8 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
   if (q.signed) set = withNegatives(set);
 
   let positions: Float32Array;
-  if (q.layout === 'force') {
-    positions = stressLayout(set.count, set.edges, progress);
+  if (q.layout === 'force' || q.layout === 'force2d') {
+    positions = stressLayout(set.count, set.edges, q.layout === 'force2d', progress);
     fit(positions, 1, true);
   } else {
     positions = project(set, projection(alg, q));
@@ -46,7 +48,12 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
   return {
     size: set.size,
     count: set.count,
-    dims: q.layout === 'coxeter' || (q.layout === 'coxeter3d' && alg.size <= 2) ? 2 : 3,
+    dims:
+      q.layout === 'coxeter' ||
+      q.layout === 'force2d' ||
+      (q.layout === 'coxeter3d' && alg.size <= 2)
+        ? 2
+        : 3,
     positions,
     coords: set.coords,
     depth: set.depth,
@@ -55,6 +62,11 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     edgeGen,
     depthReached: set.depthReached,
     truncated: set.truncated,
+    cells: q.cells
+      ? rank2Cells(set.count, set.edges, set.edgeGen, alg.size, (i, j) =>
+          coxeterM(alg.cartan, i, j),
+        )
+      : NO_CELLS,
   };
 }
 
@@ -72,6 +84,17 @@ function edgeList(alg: Algebra, set: RootSet, q: RootQuery): Uint32Array {
   }
 }
 
+const NO_CELLS: Cells = {
+  offsets: new Uint32Array([0]),
+  vertices: new Uint32Array(),
+  m: new Uint8Array(),
+};
+
+/** m_ij from the product a_ij a_ji ∈ {0, 1, 2, 3}; 0 (∞) otherwise. */
+function coxeterM(cartan: number[][], i: number, j: number): number {
+  return [2, 3, 4, 6][cartan[i][j] * cartan[j][i]] ?? 0;
+}
+
 function projection(alg: Algebra, q: RootQuery): Projection {
   switch (q.layout) {
     case 'coxeter':
@@ -81,6 +104,7 @@ function projection(alg: Algebra, q: RootQuery): Projection {
     case 'affine3d':
       return affineProjection3d(alg, 1);
     case 'force':
+    case 'force2d':
       throw new Error('not a projection');
   }
 }

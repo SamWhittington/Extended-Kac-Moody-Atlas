@@ -24,6 +24,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
     layout: o.layout,
     plane: o.plane,
     edges: o.edges,
+    cells: o.cells && (o.layout === 'force' || o.layout === 'force2d'),
   };
   const scene = useEngine('scene', 'rootScene', info ? [spec, query] : null);
 

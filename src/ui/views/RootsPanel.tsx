@@ -10,8 +10,11 @@ const LAYOUT_LABEL: Record<RootLayout, string> = {
   coxeter: 'Coxeter plane',
   coxeter3d: '3D',
   affine3d: 'Levels',
-  force: 'Graph',
+  force2d: 'Graph',
+  force: 'Graph 3D',
 };
+
+const isGraph = (layout: RootLayout) => layout === 'force' || layout === 'force2d';
 
 export const MAX_DEPTH = 60;
 
@@ -44,7 +47,10 @@ export function RootsPanel({
           label="Layout"
           options={rootLayouts(info).map((l) => ({ value: l, label: LAYOUT_LABEL[l] }))}
           value={o.layout}
-          onChange={(layout) => onChange({ layout, edges: defaultEdges(layout, info) })}
+          // Projections read best with ±roots; graphs, as in the paper, with positive roots.
+          onChange={(layout) =>
+            onChange({ layout, edges: defaultEdges(layout, info), signed: !isGraph(layout) })
+          }
         />
       </Field>
       {o.layout === 'coxeter' && angles.length > 1 && (
@@ -112,12 +118,23 @@ export function RootsPanel({
       />
       {!finite && (
         <Toggle
-          label="Close cells (prune)"
+          label="Prune loose ends"
+          title="Remove the roots left dangling by the depth cut, so that every cell closes"
           checked={o.prune}
           onChange={(prune) => onChange({ prune })}
         />
       )}
-      {o.layout !== 'coxeter' && <Toggle label="Rotate" checked={spin} onChange={onSpin} />}
+      {isGraph(o.layout) && (
+        <Toggle
+          label="Fill cells"
+          checked={o.cells}
+          title="The rank-2 cells: squares (m = 2), hexagons (3), octagons (4), dodecagons (6)"
+          onChange={(cells) => onChange({ cells })}
+        />
+      )}
+      {o.layout !== 'coxeter' && o.layout !== 'force2d' && (
+        <Toggle label="Rotate" checked={spin} onChange={onSpin} />
+      )}
     </Panel>
   );
 }
