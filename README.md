@@ -11,6 +11,11 @@ geometry of the n-extended Lorentzian Kac-Moody algebras_ (S. Whittington). It l
 the paper's results interactively, alongside well-known results such as the Gosset polytope of
 E<sub>8</sub>, Lehmer's number in E<sub>10</sub> and the modular group in AE<sub>3</sub>.
 
+It grows out of my earlier project,
+[The multiway systems of Dynkin diagrams](https://community.wolfram.com/t/wws21-the-multiway-systems-of-dynkin-diagrams/17412)
+(Wolfram Winter School 2021). The paper develops that starting point into a much richer
+mathematical framework, and this atlas is built to explore it.
+
 **Live version:** https://samwhittington.github.io/Extended-Kac-Moody-Atlas/
 
 ## What it shows
