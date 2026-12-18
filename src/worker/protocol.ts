@@ -1,5 +1,6 @@
 import type {
   AlgebraSpec,
+  AxisQuery,
   BallQuery,
   ChamberQuery,
   Engine,
@@ -16,6 +17,7 @@ export interface Calls {
   sliceMirrors: [AlgebraSpec, number[][], SliceQuery];
   chamberGraph: [AlgebraSpec, number[][], ChamberQuery];
   ballScene: [AlgebraSpec, number[][], BallQuery];
+  coxeterAxis: [AlgebraSpec, number[][], AxisQuery];
 }
 
 export type Method = keyof Calls;

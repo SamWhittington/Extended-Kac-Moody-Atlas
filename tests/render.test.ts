@@ -3,6 +3,7 @@ import type { AlgebraSpec, DiskScene } from '../src/engine/api';
 import { createEngine } from '../src/engine';
 import { apply, form, mul } from '../src/math/forms';
 import { circleBatches } from '../src/render/ball/circles';
+import { geodesic } from '../src/render/ball/geodesic';
 import { Navigation } from '../src/render/disk/navigation';
 import { parseSpec } from '../src/spec';
 
@@ -95,6 +96,33 @@ group('ball circles', () => {
           1.002,
           5,
         );
+      }
+    }
+  });
+});
+
+group('geodesics of the Poincaré ball', () => {
+  it('run from end to end inside the ball, on a circle orthogonal to the sphere', () => {
+    const unitVec = (v: number[]) => v.map((x) => x / Math.hypot(...v));
+    for (const [p, q] of [
+      [unitVec([1, 0.2, -0.3]), unitVec([-0.4, 1, 0.5])],
+      [unitVec([0.3, -0.2, 1]), unitVec([0.31, -0.19, 0.99])],
+      [
+        [1, 0, 0],
+        [-1, 0, 0],
+      ],
+    ]) {
+      const arc = geodesic(p, q, 64);
+      expect(arc[0].map((x, k) => x - p[k]).every((d) => Math.abs(d) < 1e-12)).toBe(true);
+      expect(arc[64].map((x, k) => x - q[k]).every((d) => Math.abs(d) < 1e-12)).toBe(true);
+      for (const x of arc.slice(1, -1)) expect(Math.hypot(...x)).toBeLessThan(1);
+      // Orthogonal circle: centre c and radius r with |c|² = 1 + r² (a diameter when p = −q).
+      if (Math.abs(1 + p.reduce((s, x, k) => s + x * q[k], 0)) > 1e-9) {
+        const d = 1 + p.reduce((s, x, k) => s + x * q[k], 0);
+        const c = p.map((x, k) => (x + q[k]) / d);
+        const r = Math.hypot(...p.map((x, k) => x - c[k]));
+        for (const x of arc) expect(Math.hypot(...x.map((y, k) => y - c[k]))).toBeCloseTo(r, 12);
+        expect(c.reduce((s, x) => s + x * x, 0)).toBeCloseTo(1 + r * r, 12);
       }
     }
   });

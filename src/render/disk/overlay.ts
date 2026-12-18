@@ -15,28 +15,34 @@ import { projectionChunk, projectionUniforms } from './projection';
 /** Pieces of a long geodesic side, projected exactly at their ends, and a piece's length. */
 const SAMPLES = 6;
 const PIECE = 0.1;
-const EDGE = new Color('#d9e0ec');
+const EDGE = [0.85, 0.88, 0.93, 0.9];
 const TINT = [0.35, 0.55, 0.95, 0.07];
+
+/** Uniforms shared by the overlays: the projection, and the device pixel ratio. */
+export function overlayUniforms() {
+  return { ...projectionUniforms(), uDpr: { value: 1 } };
+}
+
+export type Uniforms = ReturnType<typeof overlayUniforms>;
 
 /**
  * The exact reflection graph over the disk (Fig. 2a): the chambers of the fundamental domain
  * tinted, the rank-2 cells filled, the edges, and the roots. Geometry stays in model
  * coordinates and is projected by the vertex shaders, so navigation only changes uniforms.
- * Model coordinates are the position attribute. Points are scaled to x0 = 1 (the Klein model; unit length on the sphere), where geodesics
- * are straight, so sides interpolated linearly project to exact arcs.
+ * Points are scaled to x0 = 1 (the Klein model; unit length on the sphere), where geodesics are
+ * straight, so sides interpolated linearly project to exact arcs.
  */
 export class GraphOverlay {
-  readonly uniforms = {
-    ...projectionUniforms(),
-    uDpr: { value: 1 },
-    uOrbit: { value: new Color() },
-  };
-  private readonly tint = new Mesh(new BufferGeometry(), fillMaterial(this.uniforms));
-  private readonly cells = new Mesh(new BufferGeometry(), fillMaterial(this.uniforms));
-  private readonly edges = new Mesh(new BufferGeometry(), edgeMaterial(this.uniforms));
-  private readonly points = new Points(new BufferGeometry(), pointMaterial(this.uniforms));
+  private readonly tint: Mesh<BufferGeometry, ShaderMaterial>;
+  private readonly cells: Mesh<BufferGeometry, ShaderMaterial>;
+  private readonly edges: Mesh<BufferGeometry, ShaderMaterial>;
+  private readonly points: Points<BufferGeometry, ShaderMaterial>;
 
-  constructor(scene: Scene) {
+  constructor(scene: Scene, uniforms: Uniforms) {
+    this.tint = new Mesh(new BufferGeometry(), fillMaterial(uniforms));
+    this.cells = new Mesh(new BufferGeometry(), fillMaterial(uniforms));
+    this.edges = new Mesh(new BufferGeometry(), edgeMaterial(uniforms, 0.75));
+    this.points = new Points(new BufferGeometry(), pointMaterial(uniforms));
     [this.tint, this.cells, this.edges, this.points].forEach((o, k) => {
       o.renderOrder = 1 + k;
       o.frustumCulled = false;
@@ -57,7 +63,6 @@ export class GraphOverlay {
       klein([a[3 * k], a[3 * k + 1], a[3 * k + 2]], sphere);
     // Incentres are finite points, so never at infinity.
     const pos = Array.from({ length: graph.count }, (_, v) => at(graph.positions, v)!);
-    this.uniforms.uOrbit.value.set(orbit);
     this.tint.geometry = fans(
       pos.flatMap((centre, v) => {
         const corners = Array.from({ length: graph.corners }, (_, k) =>
@@ -85,17 +90,12 @@ export class GraphOverlay {
         pos[graph.edges[2 * e]],
         pos[graph.edges[2 * e + 1]],
       ]),
+      () => EDGE,
     );
-    const points = new BufferGeometry();
-    points.setAttribute('position', new BufferAttribute(Float32Array.from(pos.flat()), 3));
-    points.setAttribute(
-      'size',
-      new BufferAttribute(
-        Float32Array.from(graph.depth, (d) => (d === 0 ? 11 : 5)),
-        1,
-      ),
+    const c = new Color(orbit);
+    this.points.geometry = dots(
+      pos.map((p, v) => ({ at: p, size: graph.depth[v] === 0 ? 11 : 5, tint: [c.r, c.g, c.b] })),
     );
-    this.points.geometry = points;
   }
 
   dispose(): void {
@@ -107,7 +107,7 @@ export class GraphOverlay {
 }
 
 /** x/x0 in the plane models, x/|x| on the sphere; null for a point at infinity of the plane. */
-function klein(x: number[], sphere: boolean): number[] | null {
+export function klein(x: number[], sphere: boolean): number[] | null {
   const s = sphere ? Math.hypot(...x) : x[0];
   return Math.abs(s) < 1e-12 ? null : x.map((c) => c / s);
 }
@@ -140,15 +140,24 @@ function fans(
   return g;
 }
 
-/** Quads along each sampled edge, widened in screen space by the vertex shader. */
-function ribbons(segments: number[][][]): BufferGeometry {
+/**
+ * Quads along each segment (straight in the Klein model, so a geodesic), cut into pieces that
+ * are projected exactly at their ends and widened in screen space by the vertex shader.
+ */
+export function ribbons(
+  segments: number[][][],
+  tint: (k: number) => number[],
+  samples = SAMPLES,
+): BufferGeometry {
   const from: number[] = [];
   const to: number[] = [];
   const corner: number[] = [];
+  const tints: number[] = [];
   const index: number[] = [];
-  for (const [a, b] of segments) {
-    for (let t = 0; t < SAMPLES; t++) {
-      const [p, q] = [along(a, b, t / SAMPLES), along(a, b, (t + 1) / SAMPLES)];
+  segments.forEach(([a, b], k) => {
+    const c = tint(k);
+    for (let t = 0; t < samples; t++) {
+      const [p, q] = [along(a, b, t / samples), along(a, b, (t + 1) / samples)];
       const base = from.length / 3;
       for (const [side, end] of [
         [-1, 0],
@@ -159,21 +168,46 @@ function ribbons(segments: number[][][]): BufferGeometry {
         from.push(...p);
         to.push(...q);
         corner.push(side, end);
+        tints.push(...c);
       }
       index.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
     }
-  }
+  });
   const g = new BufferGeometry();
   g.setAttribute('start', new BufferAttribute(Float32Array.from(from), 3));
   g.setAttribute('end', new BufferAttribute(Float32Array.from(to), 3));
   g.setAttribute('corner', new BufferAttribute(Float32Array.from(corner), 2));
+  g.setAttribute('tint', new BufferAttribute(Float32Array.from(tints), 4));
   // Three.js wants a position attribute to know the vertex count.
   g.setAttribute('position', new BufferAttribute(new Float32Array(from.length), 3));
   g.setIndex(index);
   return g;
 }
 
-type Uniforms = GraphOverlay['uniforms'];
+/** Round points, filled or as rings, with a size in CSS pixels and a colour each. */
+export function dots(points: { at: number[]; size: number; tint: number[]; ring?: boolean }[]) {
+  const g = new BufferGeometry();
+  g.setAttribute(
+    'position',
+    new BufferAttribute(Float32Array.from(points.flatMap((p) => p.at)), 3),
+  );
+  g.setAttribute(
+    'size',
+    new BufferAttribute(
+      Float32Array.from(points, (p) => p.size),
+      1,
+    ),
+  );
+  g.setAttribute('tint', new BufferAttribute(Float32Array.from(points.flatMap((p) => p.tint)), 3));
+  g.setAttribute(
+    'ring',
+    new BufferAttribute(
+      Float32Array.from(points, (p) => (p.ring ? 1 : 0)),
+      1,
+    ),
+  );
+  return g;
+}
 
 function fillMaterial(uniforms: Uniforms): ShaderMaterial {
   return new ShaderMaterial({
@@ -198,16 +232,20 @@ function fillMaterial(uniforms: Uniforms): ShaderMaterial {
   });
 }
 
-function edgeMaterial(uniforms: Uniforms): ShaderMaterial {
+/** Ribbons of the given half-width in CSS pixels, coloured by their tint. */
+export function edgeMaterial(uniforms: Uniforms, halfWidth: number): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { ...uniforms, uColour: { value: EDGE } },
+    uniforms: { ...uniforms, uHalfWidth: { value: halfWidth } },
     vertexShader: /* glsl */ `
       ${projectionChunk}
       uniform float uDpr;
+      uniform float uHalfWidth;
       attribute vec3 start;
       attribute vec3 end;
       attribute vec2 corner;
+      attribute vec4 tint;
       varying float vVisible;
+      varying vec4 vTint;
       void main() {
         float va;
         float vb;
@@ -215,14 +253,15 @@ function edgeMaterial(uniforms: Uniforms): ShaderMaterial {
         vec2 b = screen(end, vb);
         vec2 d = b - a;
         vec2 n = length(d) > 1e-6 ? normalize(vec2(-d.y, d.x)) : vec2(0.0);
-        gl_Position = clip(mix(a, b, corner.y) + n * corner.x * 0.75 * uDpr);
+        gl_Position = clip(mix(a, b, corner.y) + n * corner.x * uHalfWidth * uDpr);
         vVisible = min(va, vb);
+        vTint = tint;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uColour;
       varying float vVisible;
+      varying vec4 vTint;
       void main() {
-        gl_FragColor = vec4(uColour, 0.9 * vVisible);
+        gl_FragColor = vec4(vTint.rgb, vTint.a * vVisible);
       }`,
     transparent: true,
     depthTest: false,
@@ -230,33 +269,43 @@ function edgeMaterial(uniforms: Uniforms): ShaderMaterial {
   });
 }
 
-function pointMaterial(uniforms: Uniforms): ShaderMaterial {
+/** Round points with a dark rim, or rings. */
+export function pointMaterial(uniforms: Uniforms): ShaderMaterial {
   return new ShaderMaterial({
     uniforms,
     vertexShader: /* glsl */ `
       ${projectionChunk}
       uniform float uDpr;
       attribute float size;
+      attribute vec3 tint;
+      attribute float ring;
       varying float vVisible;
       varying float vSize;
+      varying vec3 vTint;
+      varying float vRing;
       void main() {
         float visible;
         gl_Position = clip(screen(position, visible));
         vSize = size * uDpr;
         gl_PointSize = vSize;
         vVisible = visible;
+        vTint = tint;
+        vRing = ring;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uOrbit;
       varying float vVisible;
       varying float vSize;
+      varying vec3 vTint;
+      varying float vRing;
       void main() {
         float r = length(gl_PointCoord * 2.0 - 1.0);
         float edge = 2.0 / vSize;
         float alpha = (1.0 - smoothstep(1.0 - edge, 1.0, r)) * vVisible;
+        // A ring keeps the band between 0.7 and 1.
+        if (vRing > 0.5) alpha *= smoothstep(0.62 - edge, 0.62 + edge, r);
         if (alpha <= 0.0) discard;
         // A dark rim keeps the points distinct on the filled cells.
-        vec3 colour = mix(uOrbit, vec3(0.03, 0.04, 0.06), smoothstep(0.62, 0.78, r));
+        vec3 colour = mix(vTint, vec3(0.03, 0.04, 0.06), vRing > 0.5 ? 0.0 : smoothstep(0.62, 0.78, r));
         gl_FragColor = vec4(colour, alpha);
       }`,
     transparent: true,

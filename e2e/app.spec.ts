@@ -113,7 +113,7 @@ test('the disk can show every mirror of the Weyl group through its plane', async
   await page.getByText(/^Every mirror of W/).click();
   await expect(page.getByText(/\+ \d+ further mirrors of W\(G₂⁺¹\) within depth 12/)).toBeVisible();
   await page.goto('/#G2+0/disk');
-  await expect(page.getByRole('checkbox')).toBeDisabled();
+  await expect(page.getByRole('checkbox', { name: /^Every mirror of W/ })).toBeDisabled();
   expect(errors).toEqual([]);
 });
 

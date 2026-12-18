@@ -19,16 +19,21 @@ export interface RootsOptions {
 export interface DiskOptions {
   group: number;
   mode: 'mirrors' | 'tiling' | 'graph';
-  /** The generator whose orbit the reflection graph shows. */
+  /** The generator whose orbit the reflection graph, or the Coxeter orbit, shows. */
   base: number;
   /** Draw every mirror of the whole Weyl group that crosses the plane, within this depth. */
   all: boolean;
   depth: number;
+  /** Draw the axis of the Coxeter element and the Coxeter orbit of the generator. */
+  axis: boolean;
 }
 
 export interface BallOptions {
   group: number;
   depth: number;
+  /** Draw the axis of the Coxeter element and the Coxeter orbit of generator `base`. */
+  axis: boolean;
+  base: number;
 }
 
 export interface AppState {
@@ -52,8 +57,8 @@ const DEFAULT_STATE: AppState = {
     prune: true,
     cells: true,
   },
-  disk: { group: 0, mode: 'mirrors', base: 0, all: false, depth: 12 },
-  ball: { group: 0, depth: 14 },
+  disk: { group: 0, mode: 'mirrors', base: 0, all: false, depth: 12, axis: false },
+  ball: { group: 0, depth: 14, axis: false, base: 0 },
 };
 
 export type Action =
@@ -73,7 +78,7 @@ export function reducer(state: AppState, action: Action): AppState {
         ...state,
         spec: action.spec,
         disk: { ...state.disk, group: 0, base: 0 },
-        ball: { ...state.ball, group: 0 },
+        ball: { ...state.ball, group: 0, base: 0 },
       };
     case 'view':
       return { ...state, view: action.view };

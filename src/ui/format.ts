@@ -36,6 +36,9 @@ export function rootString(coords: ArrayLike<number>, labels: string[]): string 
 }
 
 const grouping = new Intl.NumberFormat('en-GB');
+/** An integer with a true minus sign. */
+export const int = (n: number): string => (n < 0 ? `−${-n}` : String(n));
+
 export const count = (n: number): string => grouping.format(n);
 
 /**

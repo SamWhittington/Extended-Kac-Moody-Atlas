@@ -38,32 +38,53 @@ export function circleBatches(scene: BallScene): CircleBatch[] {
   }));
   const fill = WIDTHS.map(() => 0);
   const c = new Color();
-  const e1 = [0, 0, 0];
-  const e2 = [0, 0, 0];
   for (let k = 0; k < scene.count; k++) {
-    const [cx, cy, cz, rho] = scene.circles.subarray(4 * k, 4 * k + 4);
-    const b = batches[cls[k]];
+    const circle = scene.circles.subarray(4 * k, 4 * k + 4);
     c.copy(orbitRgb[scene.orbit[k] % orbitRgb.length]).multiplyScalar(
-      0.35 + 0.65 * Math.sqrt(Math.sin(rho)),
+      0.35 + 0.65 * Math.sqrt(Math.sin(circle[3])),
     );
-    basis(cx, cy, cz, e1, e2);
-    const [cr, sr] = [LIFT * Math.cos(rho), LIFT * Math.sin(rho)];
-    const n = segs[k];
-    for (let s = 0; s < n; s++) {
-      for (let end = 0; end < 2; end++) {
-        const t = (2 * Math.PI * (s + end)) / n;
-        const [ct, st] = [Math.cos(t), Math.sin(t)];
-        const at = 3 * fill[cls[k]]++;
-        b.positions[at] = cr * cx + sr * (ct * e1[0] + st * e2[0]);
-        b.positions[at + 1] = cr * cy + sr * (ct * e1[1] + st * e2[1]);
-        b.positions[at + 2] = cr * cz + sr * (ct * e1[2] + st * e2[2]);
-        b.colors[at] = c.r;
-        b.colors[at + 1] = c.g;
-        b.colors[at + 2] = c.b;
-      }
-    }
+    writeCircle(batches[cls[k]], 2 * fill[cls[k]], circle, segs[k], c);
+    fill[cls[k]] += segs[k];
   }
   return batches;
+}
+
+/** Circles in one batch, each in its own colour (centre x y z and angular radius each). */
+export function circleBatch(
+  circles: ArrayLike<number>[],
+  colours: Color[],
+  width: number,
+): CircleBatch {
+  const n = 160;
+  const b = {
+    width,
+    positions: new Float32Array(6 * n * circles.length),
+    colors: new Float32Array(6 * n * circles.length),
+  };
+  circles.forEach((circle, k) => writeCircle(b, 2 * n * k, circle, n, colours[k]));
+  return b;
+}
+
+/** A circle as n segments, written into the batch from vertex `at` on. */
+function writeCircle(b: CircleBatch, at: number, circle: ArrayLike<number>, n: number, c: Color) {
+  const [cx, cy, cz, rho] = [circle[0], circle[1], circle[2], circle[3]];
+  const e1 = [0, 0, 0];
+  const e2 = [0, 0, 0];
+  basis(cx, cy, cz, e1, e2);
+  const [cr, sr] = [LIFT * Math.cos(rho), LIFT * Math.sin(rho)];
+  for (let s = 0; s < n; s++) {
+    for (let end = 0; end < 2; end++) {
+      const t = (2 * Math.PI * (s + end)) / n;
+      const [ct, st] = [Math.cos(t), Math.sin(t)];
+      const i = 3 * at++;
+      b.positions[i] = cr * cx + sr * (ct * e1[0] + st * e2[0]);
+      b.positions[i + 1] = cr * cy + sr * (ct * e1[1] + st * e2[1]);
+      b.positions[i + 2] = cr * cz + sr * (ct * e1[2] + st * e2[2]);
+      b.colors[i] = c.r;
+      b.colors[i + 1] = c.g;
+      b.colors[i + 2] = c.b;
+    }
+  }
 }
 
 /** Orthonormal e1, e2 spanning the plane orthogonal to the unit vector c (written in place). */

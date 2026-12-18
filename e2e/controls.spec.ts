@@ -241,6 +241,35 @@ test('slices with mirrors that never meet: listed after the others, drawn in eve
   expect(errors).toEqual([]);
 });
 
+test('the Coxeter axis in the disk and the ball (Sect. 6.5)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#A1+1/disk');
+  const controls = panel(page);
+  await controls.getByText('Coxeter axis').click();
+  // A1+1: λ = φ², so w = s₁s₋₁s₀ (bipartite) moves its axis by log φ² = 0.9624.
+  await expect(page.getByText('w = s₁s₋₁s₀ glides along its axis by log λ = 0.9624')).toBeVisible();
+  await expect(page.getByText(/The mirrors of wᵏα₁, k = −6…6, cross it log λ apart/)).toBeVisible();
+  for (const name of ['α₀', 'α₋₁', 'α₁'])
+    await controls.getByRole('button', { name, exact: true }).click();
+  // Fig. 2a with the Coxeter orbit of α1 circled.
+  await controls.getByRole('button', { name: 'Root graph', exact: true }).click();
+  await controls.getByRole('slider', { name: 'Reflection depth' }).fill('22');
+  await expect(page.getByText('Circled: wᵏα₁ for k = 0, 1, 2, 3, 4, 5, 6')).toBeVisible();
+  // A Euclidean group has no axis.
+  await page.goto('/#G2+0/disk');
+  await expect(controls.getByRole('checkbox', { name: 'Coxeter axis' })).toBeDisabled();
+  // The ball: G2+1, λ = 1.722083806 (Table 4), log λ = 0.5435, and a turn about the axis.
+  await page.goto('/#G2+1/ball');
+  await controls.getByText('Rotate').click();
+  await controls.getByText('Coxeter axis').click();
+  await expect(
+    page.getByText(/moves along its axis by log λ = 0\.5435, turning \d+\.\d° about it/),
+  ).toBeVisible();
+  for (const name of ['α₂', 'α₀', 'α₋₁'])
+    await controls.getByRole('button', { name, exact: true }).click();
+  expect(errors).toEqual([]);
+});
+
 test('on a phone the sidebar is a drawer and the panel folds', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = watchErrors(page);

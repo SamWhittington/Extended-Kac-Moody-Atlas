@@ -1,4 +1,5 @@
 import type { BallQuery, BallScene } from '../api';
+import { mirrorCircle } from '../../math/sphere';
 import { positiveRoots } from '../roots/enumerate';
 import { realiseChamber } from './chamber';
 import { cosineMatrix, coxeterM, type RootGram } from './gram';
@@ -29,12 +30,9 @@ export function ballScene(g: RootGram, q: BallQuery): BallScene {
       const c = roots.coords[4 * r + j] * lengths[j];
       for (let k = 0; k < 4; k++) v[k] += c * normals[j][k];
     }
-    // Mirror {x : ⟨v, x⟩ = 0} meets the sphere in the circle v_s·u = v_0 (|v_s|² = v_0² + |v|²).
-    const sign = v[0] < 0 ? -1 : 1;
-    const s = Math.hypot(v[1], v[2], v[3]);
-    const angle = Math.acos(Math.min(1, (sign * v[0]) / s));
-    if (angle < q.minAngle) continue;
-    circles.push((sign * v[1]) / s, (sign * v[2]) / s, (sign * v[3]) / s, angle);
+    const circle = mirrorCircle(v);
+    if (circle[3] < q.minAngle) continue;
+    circles.push(...circle);
     orbit.push(roots.orbit[r]);
     depth.push(roots.depth[r]);
   }

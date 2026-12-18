@@ -5,7 +5,8 @@ import { Field } from '../controls/Field';
 import { Slider } from '../controls/Slider';
 import { Toggle } from '../controls/Toggle';
 import { useEngine } from '../engine';
-import { count } from '../format';
+import { Segmented } from '../controls/Segmented';
+import { count, rootString } from '../format';
 import type { BallOptions } from '../state';
 import { Hints, Notice, Panel, Progress, Status } from './Chrome';
 import { coxeterSymbol } from './coxeterSymbol';
@@ -13,11 +14,14 @@ import { OrbitLegend } from './Legend';
 import { SubgroupList } from './SubgroupList';
 import type { ViewProps } from './types';
 import { useRenderer } from './useRenderer';
+import { generatorNames, rootNames } from './words';
 import styles from './views.module.css';
 
 /** Mirror circles smaller than this (radians) are left out: they are below a pixel. */
 const MIN_ANGLE = 0.012;
 const MAX_DEPTH = 40;
+/** Mirrors of w^k β for k = −AXIS_STEPS … AXIS_STEPS. */
+const AXIS_STEPS = 5;
 
 export default function BallView({ spec, info, options, dispatch }: ViewProps<BallOptions>) {
   const [spin, setSpin] = useState(true);
@@ -35,9 +39,19 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
   // The mirror budget cut the search short.
   const limit = scene.current && scene.data!.depthReached < depth ? scene.data!.depthReached : null;
 
+  // The axis of the Coxeter element and the Coxeter orbit of a generator (Sect. 6.5).
+  const base = Math.min(options.base, 3);
+  const axis = useEngine(
+    'scene',
+    'coxeterAxis',
+    group && options.axis ? [spec, group.roots, { base, steps: AXIS_STEPS }] : null,
+  );
+  const shownAxis = options.axis && axis.current ? axis.data : null;
+
   useEffect(() => {
     if (renderer && scene.data) renderer.show(scene.data);
   }, [renderer, scene.data]);
+  useEffect(() => renderer?.showAxis(shownAxis), [renderer, shownAxis]);
   useEffect(() => renderer?.setSpin(spin), [renderer, spin]);
 
   const set = (patch: Partial<BallOptions>) => dispatch({ type: 'ball', patch });
@@ -49,7 +63,7 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
         className={styles.host}
         style={{ visibility: empty ? 'hidden' : 'visible' }}
       />
-      <Progress active={groups.loading || scene.loading} fraction={null} />
+      <Progress active={groups.loading || scene.loading || axis.loading} fraction={null} />
       {info && list && !empty && (
         <Panel title="Tetrahedral groups">
           <SubgroupList
@@ -67,6 +81,26 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
               onChange={(d) => set({ depth: d })}
             />
           </Field>
+          <Toggle
+            label="Coxeter axis"
+            checked={options.axis}
+            title="The axis of the Coxeter element w of this group, which it moves by log λ while turning about it, and the mirrors of the Coxeter orbit wᵏβ (Sect. 6.5)"
+            onChange={(on) => set({ axis: on })}
+          />
+          {options.axis && group && (
+            <Field label="Orbit of">
+              <Segmented
+                label="Orbit of"
+                options={group.roots.map((r, i) => ({
+                  value: i,
+                  label: rootNames(group, info)[i],
+                  title: rootString(r, info.labels),
+                }))}
+                value={base}
+                onChange={(b) => set({ base: b })}
+              />
+            </Field>
+          )}
           <Toggle label="Rotate" checked={spin} onChange={setSpin} />
         </Panel>
       )}
@@ -76,6 +110,13 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
           <span>
             W{coxeterSymbol(group.cartan)} on hyperbolic 3-space · {count(scene.data.count)} mirrors
           </span>
+          {shownAxis && (
+            <span>
+              w = {shownAxis.order.map((i) => generatorNames(group, info)[i]).join('')} moves along
+              its axis by log λ = {Math.log(shownAxis.lambda).toFixed(4)}, turning{' '}
+              {((shownAxis.turn! * 180) / Math.PI).toFixed(1)}° about it
+            </span>
+          )}
         </Status>
       )}
       {!empty && (
@@ -85,7 +126,9 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
         </Hints>
       )}
       {info && empty && <Notice>{emptyReason(info.kind, info.cartan.length)}</Notice>}
-      {(groups.error || scene.error) && <Notice tone="error">{groups.error ?? scene.error}</Notice>}
+      {(groups.error || scene.error || axis.error) && (
+        <Notice tone="error">{groups.error ?? scene.error ?? axis.error}</Notice>
+      )}
     </>
   );
 }

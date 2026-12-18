@@ -58,6 +58,7 @@ export function DiskPanel({
 }) {
   const group = groups[index];
   const unavailable = sliceUnavailable(group, info);
+  const hyperbolic = group.geometry === 'hyperbolic';
   const depthMatters = o.mode === 'graph' || (o.all && !unavailable && info.kind !== 'finite');
   return (
     <Panel title="Triangle groups">
@@ -75,20 +76,34 @@ export function DiskPanel({
           onChange={(mode) => onChange({ mode })}
         />
       </Field>
-      {o.mode === 'graph' && (
+      {(o.mode === 'graph' || (o.axis && hyperbolic)) && (
         <Field label="Orbit of">
           <Segmented
             label="Orbit of"
-            options={orbitRepresentatives(group.coxeter).map((i) => ({
-              value: i,
-              label: rootNames(group, info)[i],
-              title: rootString(group.roots[i], info.labels),
-            }))}
-            value={representative(group.coxeter, o.base)}
+            // The graph is the same for conjugate generators; their Coxeter orbits differ.
+            options={(o.mode === 'graph' ? orbitRepresentatives(group.coxeter) : [0, 1, 2]).map(
+              (i) => ({
+                value: i,
+                label: rootNames(group, info)[i],
+                title: rootString(group.roots[i], info.labels),
+              }),
+            )}
+            value={o.mode === 'graph' ? representative(group.coxeter, o.base) : o.base}
             onChange={(base) => onChange({ base })}
           />
         </Field>
       )}
+      <Toggle
+        label="Coxeter axis"
+        checked={o.axis && hyperbolic}
+        disabled={!hyperbolic}
+        title={
+          hyperbolic
+            ? 'The axis of the Coxeter element w of this group, which it moves by log λ, and the mirrors of the Coxeter orbit wᵏβ crossing it (Sect. 6.5)'
+            : 'Only a hyperbolic group has a Coxeter element of spectral radius above 1, with an axis'
+        }
+        onChange={(axis) => onChange({ axis })}
+      />
       <Toggle
         label={`Every mirror of W(${algebraName(spec)})`}
         checked={o.all}

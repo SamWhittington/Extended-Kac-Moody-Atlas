@@ -1,5 +1,5 @@
 import type { AlgebraInfo } from '../../engine/api';
-import { alpha } from '../format';
+import { alpha, int } from '../format';
 import styles from './sidebar.module.css';
 
 export function CartanMatrix({ info }: { info: AlgebraInfo }) {
@@ -21,7 +21,7 @@ export function CartanMatrix({ info }: { info: AlgebraInfo }) {
               <th>{alpha(info.labels[i])}</th>
               {row.map((a, j) => (
                 <td key={j} data-kind={i === j ? 'diag' : a ? 'bond' : 'zero'}>
-                  {a < 0 ? `−${-a}` : a}
+                  {int(a)}
                 </td>
               ))}
             </tr>

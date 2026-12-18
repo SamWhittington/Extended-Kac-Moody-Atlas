@@ -14,14 +14,21 @@ import {
   Vector3,
   Vector4,
 } from 'three';
-import type { ChamberGraph, DiskScene, Geometry, SliceMirrors } from '../../engine/api';
+import type {
+  ChamberGraph,
+  CoxeterAxis,
+  DiskScene,
+  Geometry,
+  SliceMirrors,
+} from '../../engine/api';
 import { inverse3 } from '../../math/forms';
 import { FACE_COLOURS, ORBIT_COLOURS, orbitColour } from '../../theme';
 import { Stage } from '../stage';
 import { Gestures, type Point } from './gestures';
 import type { Hover } from '../roots/RootsRenderer';
 import { Navigation } from './navigation';
-import { GraphOverlay } from './overlay';
+import { AxisOverlay } from './axis';
+import { GraphOverlay, overlayUniforms } from './overlay';
 import { projectPoint } from './projection';
 import { fragmentShader, vertexShader } from './shader';
 
@@ -65,7 +72,9 @@ export class DiskRenderer {
     },
   });
   private readonly gestures: Gestures;
-  private readonly overlay = new GraphOverlay(this.scene);
+  private readonly overlayUniforms = overlayUniforms();
+  private readonly overlay = new GraphOverlay(this.scene, this.overlayUniforms);
+  private readonly axis = new AxisOverlay(this.scene, this.overlayUniforms);
   private nav: Navigation | null = null;
   private geometry: Geometry = 'hyperbolic';
   private graph: ChamberGraph | null = null;
@@ -140,6 +149,12 @@ export class DiskRenderer {
     this.stage.invalidate();
   }
 
+  /** The axis of the Coxeter element and its orbit (Sect. 6.5), with rings at graph roots, or none. */
+  showAxis(axis: CoxeterAxis | null, rings: number[][]): void {
+    this.axis.show(axis, rings);
+    this.stage.invalidate();
+  }
+
   setMode(mode: DiskMode): void {
     this.material.uniforms.uMode.value = MODE[mode];
     this.stage.invalidate();
@@ -155,6 +170,7 @@ export class DiskRenderer {
     this.stage.canvas.removeEventListener('pointerleave', this.unhover);
     this.gestures.dispose();
     this.overlay.dispose();
+    this.axis.dispose();
     this.material.uniforms.uExtra.value.dispose();
     this.material.dispose();
     this.stage.dispose();
@@ -228,7 +244,7 @@ export class DiskRenderer {
       v[2][2],
     );
     u.uParity.value = this.nav.parity;
-    const o = this.overlay.uniforms;
+    const o = this.overlayUniforms;
     const m = inverse3(this.nav.absolute);
     o.uInverse.value.set(
       ...(m.flat() as [number, number, number, number, number, number, number, number, number]),

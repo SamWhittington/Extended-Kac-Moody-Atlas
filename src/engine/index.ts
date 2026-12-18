@@ -2,6 +2,7 @@ import type { AlgebraSpec, Engine } from './api';
 import { buildAlgebra, type Algebra } from './algebra/algebra';
 import { describe } from './algebra/describe';
 import { specName } from '../spec';
+import { coxeterAxis } from './geometry/axis';
 import { ballScene } from './geometry/ball';
 import { chamberGraph } from './geometry/chambers';
 import { diskScene } from './geometry/disk';
@@ -28,6 +29,8 @@ export function createEngine(): Engine {
     sliceMirrors: (spec, roots, query) =>
       sliceMirrors(get(spec), roots, rootGram(get(spec), roots), query),
     ballScene: (spec, roots, query) => ballScene(rootGram(get(spec), roots), query),
+    coxeterAxis: (spec, roots, query) =>
+      coxeterAxis(get(spec), roots, rootGram(get(spec), roots), query),
   };
 }
 
