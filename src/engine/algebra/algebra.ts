@@ -1,5 +1,5 @@
 import type { AlgebraSpec } from '../api';
-import { finiteData } from './finite';
+import { headData } from './finite';
 import { validateSpec } from '../../spec';
 
 /**
@@ -8,14 +8,14 @@ import { validateSpec } from '../../spec';
  */
 export interface Algebra {
   spec: AlgebraSpec;
-  /** Rank of the finite algebra g. */
+  /** Rank of the finite algebra g, or of the head of a twisted type. */
   r: number;
   /** Number of simple roots. */
   size: number;
   cartan: number[][];
   gram: number[][];
   den: number;
-  /** Highest root of g, used to split affine roots into finite part and level. */
+  /** Coefficients of δ − α_0 over g: the highest root θ, or for a twisted type see headData. */
   marks: number[];
   /** Weyl orbit of each simple root. */
   orbits: number[];
@@ -23,8 +23,8 @@ export interface Algebra {
 
 export function buildAlgebra(spec: AlgebraSpec): Algebra {
   validateSpec(spec);
-  const { cartan: Ag, sym, den, marks } = finiteData(spec.family, spec.rank);
-  const r = spec.rank;
+  const { cartan: Ag, sym, den, marks } = headData(spec);
+  const r = Ag.length;
   const n = spec.ext;
   const size = n === null ? r : r + 1 + n;
   const gram = Array.from({ length: size }, () => Array<number>(size).fill(0));
@@ -46,6 +46,20 @@ export function buildAlgebra(spec: AlgebraSpec): Algebra {
     }),
   );
   return { spec, r, size, cartan, gram, den, marks, orbits: weylOrbits(cartan) };
+}
+
+/** The finite head g on its own: the first r simple roots, as normalised in the algebra. */
+export function finitePart(alg: Algebra): Algebra {
+  const cut = (m: number[][]) => m.slice(0, alg.r).map((row) => row.slice(0, alg.r));
+  const cartan = cut(alg.cartan);
+  return {
+    ...alg,
+    spec: { ...alg.spec, ext: null },
+    size: alg.r,
+    cartan,
+    gram: cut(alg.gram),
+    orbits: weylOrbits(cartan),
+  };
 }
 
 /** Simple roots α_i, α_j are W-conjugate iff joined by a path of single bonds. */

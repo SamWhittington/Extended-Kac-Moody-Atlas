@@ -6,14 +6,14 @@ import { prune } from './graph';
 const MAX_ROOTS = 60_000;
 
 /**
- * The tree of blocks of the orbit of α_1 for the A_1 towers (Prop. 6 of the paper). With
+ * The tree of blocks of the orbit of α_1 for the A_1 towers (Prop. 4.4 of the paper). With
  * S_1 the nodes other than α_0 and S_2 those other than α_1, the blocks are the orbits of
  * W_{S_1} = W(A_1 × A_n) and of W_{S_2} = W(A_{n+1}) in the reflection graph, joined by the
  * orbits of W_{S_1 ∩ S_2} = W(A_n) they share. W is the amalgam of the two over the third, so
  * the block graph is a tree; here it is built from the graph and checked.
  */
 export function blockTree(alg: Algebra, q: BlockQuery): BlockTree {
-  if (alg.spec.family !== 'A' || alg.spec.rank !== 1 || !alg.spec.ext)
+  if (alg.spec.family !== 'A' || alg.spec.rank !== 1 || alg.spec.twist || !alg.spec.ext)
     throw new RangeError('blocks are drawn for the towers over A1');
   let set = positiveRoots(alg.cartan, alg.orbits, { depth: q.depth, maxRoots: MAX_ROOTS });
   if (q.prune) set = prune(set);

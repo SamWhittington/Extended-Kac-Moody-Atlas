@@ -1,4 +1,4 @@
-import type { Family } from '../api';
+import type { AlgebraSpec, Family } from '../api';
 
 /**
  * A finite simple Lie algebra in Bourbaki numbering. The Gram matrix is exact as
@@ -69,4 +69,38 @@ function eCartan(r: number): number[][] {
   chain.slice(1).forEach((b, k) => bond(chain[k], b));
   bond(2, 4);
   return A;
+}
+
+/**
+ * The finite head of an affine type and the coefficients of δ − α_0 over it, normalised so that
+ * α_0, the node where the tail attaches, has squared length 2. Untwisted: g and θ. The duals
+ * A_{2ℓ−1}^{(2)}, D_{ℓ+1}^{(2)}, E_6^{(2)}, D_4^{(3)} of B̂_ℓ, Ĉ_ℓ, F̂_4, Ĝ_2 transpose the Cartan
+ * matrix (Sect. 9), which inverts the root lengths and turns the marks into comarks: the highest
+ * short root. A_{2ℓ}^{(2)} attaches its tail at the node of mark 1; the rest is B_ℓ with squared
+ * lengths 1 and 1/2, and δ − α_0 = 2(α_1 + … + α_ℓ), twice a short root.
+ */
+export function headData(spec: AlgebraSpec): FiniteData {
+  const { family, rank, twist } = spec;
+  if (!twist) return finiteData(family, rank);
+  if (family === 'A' && rank % 2 === 0) {
+    const l = rank / 2;
+    const b = l === 1 ? { cartan: [[2]], sym: [1] } : finiteData('B', l);
+    return { cartan: b.cartan, sym: b.sym, den: 4, marks: fill(l, 2) };
+  }
+  const partner: [Family, number] =
+    family === 'A'
+      ? ['B', (rank + 1) / 2]
+      : family === 'E'
+        ? ['F', 4]
+        : twist === 3
+          ? ['G', 2]
+          : ['C', rank - 1];
+  const f = finiteData(...partner);
+  const top = Math.max(...f.sym);
+  return {
+    cartan: f.cartan.map((row, i) => row.map((_, j) => f.cartan[j][i])),
+    sym: f.sym.map((s) => top / s),
+    den: 1,
+    marks: f.marks.map((m, i) => (m * f.sym[i]) / top),
+  };
 }

@@ -40,7 +40,7 @@ group('the axis of the Coxeter element (Sect. 6.5)', () => {
     },
   );
 
-  it('G2+1: λ = 1.722083806 (Table 4), and A1+1: λ = φ²', () => {
+  it('G2+1: λ = 1.722083806 (Table 5), and A1+1: λ = φ²', () => {
     expect(engine.coxeterAxis(spec('G2+1'), simple(4), { base: 0, steps: 1 }).lambda).toBeCloseTo(
       1.722083806,
       9,

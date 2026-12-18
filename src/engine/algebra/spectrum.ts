@@ -1,4 +1,5 @@
-import type { Family, SpectrumMember, SpectrumQuery, TowerSpectrum } from '../api';
+import type { AlgebraSpec, SpectrumMember, SpectrumQuery, TowerSpectrum } from '../api';
+import { parseSpec, specName } from '../../spec';
 import { complexEigen } from '../linalg/eigen';
 import { charpoly } from '../linalg/exact';
 import { factorCyclotomic, formatPoly } from '../linalg/polynomial';
@@ -7,18 +8,17 @@ import { coxeterMatrix, coxeterOrder } from './coxeter';
 
 type Poly = bigint[];
 
-/** The census of towers for coincidences: every supported head with at most nine affine nodes. */
-const HEADS: [Family, number][] = [
-  ...[1, 2, 3, 4, 5, 6, 7, 8].map((r) => ['A', r] as [Family, number]),
-  ...[2, 3, 4, 5, 6, 7, 8].map((r) => ['B', r] as [Family, number]),
-  ...[2, 3, 4, 5, 6, 7, 8].map((r) => ['C', r] as [Family, number]),
-  ...[4, 5, 6, 7, 8].map((r) => ['D', r] as [Family, number]),
-  ['E', 6],
-  ['E', 7],
-  ['E', 8],
-  ['F', 4],
-  ['G', 2],
-];
+/**
+ * The census of towers for coincidences: every supported head with at most nine affine nodes,
+ * untwisted and twisted (whose spectra are those of untwisted towers, Sect. 9).
+ */
+const HEADS: AlgebraSpec[] = [
+  ...['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'],
+  ...['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'],
+  ...['D4', 'D5', 'D6', 'D7', 'D8', 'E6', 'E7', 'E8', 'F4', 'G2'],
+  ...Array.from({ length: 15 }, (_, k) => `A${k + 2}(2)`),
+  ...['D3(2)', 'D4(2)', 'D5(2)', 'D6(2)', 'D7(2)', 'D8(2)', 'D9(2)', 'E6(2)', 'D4(3)'],
+].map((name) => parseSpec(`${name}+0`)!);
 /** Members compared for equal spectral radii. */
 const CENSUS_LEVELS = 6;
 
@@ -30,13 +30,12 @@ const CENSUS_LEVELS = 6;
  * this one (equal ϱ = (χ_1 − t χ_0)/(χ_1 − χ_0), so equal λ_n for every n); and the members of
  * other towers with the same λ_n.
  */
-export function towerSpectrum(family: Family, rank: number, q: SpectrumQuery): TowerSpectrum {
-  const tower = (n: number) => polynomialOf(family, rank, n, q.order);
-  const chi = Array.from({ length: q.upTo + 1 }, (_, n) => tower(n));
-  const members = chi.map((p, n) => member(p, eigenvaluesOf(family, rank, n, q.order), n));
+export function towerSpectrum(spec: AlgebraSpec, q: SpectrumQuery): TowerSpectrum {
+  const chi = Array.from({ length: q.upTo + 1 }, (_, n) => polynomialOf(spec, n, q.order));
+  const members = chi.map((p, n) => member(p, eigenvaluesOf(spec, n, q.order), n));
   const finite = member(
-    polynomialOf(family, rank, null, q.order),
-    eigenvaluesOf(family, rank, null, q.order),
+    polynomialOf(spec, null, q.order),
+    eigenvaluesOf(spec, null, q.order),
     null,
   );
   // χ_n = (t + 1) χ_{n−1} − t χ_{n−2}.
@@ -44,63 +43,56 @@ export function towerSpectrum(family: Family, rank: number, q: SpectrumQuery): T
     (p, n) => n < 2 || equal(p, sub(mul([1n, 1n], chi[n - 1]), mul([1n, 0n], chi[n - 2]))),
   );
   const census = censusOf();
-  const own = census.get(towerName(family, rank, q.order));
+  const name = towerName(spec, q.order);
+  const own = census.get(name);
   return {
     members: members.map((m) => ({
       ...m,
-      same: m.n >= 1 ? sameRadius(census, m, family, rank, q.order) : [],
+      same: m.n >= 1 ? sameRadius(census, m, name) : [],
     })),
     finite: { ...finite, same: [] },
     recursion,
     limit: limitOf(chi[0], chi[1]),
     fused: own
-      ? [...census]
-          .filter(([name, c]) => name !== towerName(family, rank, q.order) && fusedWith(own, c))
-          .map(([name]) => name)
+      ? [...census].filter(([other, c]) => other !== name && fusedWith(own, c)).map(([n]) => n)
       : [],
     diagonal:
-      family === 'A' && q.order === 'standard' && rank <= q.upTo && isDiagonal(chi[rank], rank),
+      spec.family === 'A' &&
+      !spec.twist &&
+      q.order === 'standard' &&
+      spec.rank <= q.upTo &&
+      isDiagonal(chi[spec.rank], spec.rank),
   };
 }
 
+/** The untwisted A_r, r ≥ 2, whose affine diagram is a cycle. */
+const cyclic = (spec: AlgebraSpec) => spec.family === 'A' && spec.rank >= 2 && !spec.twist;
+
 /** det(t − w_n) of g^{+n} (n = null: g itself). */
-function polynomialOf(
-  family: Family,
-  rank: number,
-  n: number | null,
-  order: SpectrumQuery['order'],
-): Poly {
-  return charpoly(coxeter(family, rank, n, order));
+function polynomialOf(spec: AlgebraSpec, n: number | null, order: SpectrumQuery['order']): Poly {
+  return charpoly(coxeter(spec, n, order));
 }
 
-function eigenvaluesOf(
-  family: Family,
-  rank: number,
-  n: number | null,
-  order: SpectrumQuery['order'],
-) {
-  return complexEigen(coxeter(family, rank, n, order)).values;
+function eigenvaluesOf(spec: AlgebraSpec, n: number | null, order: SpectrumQuery['order']) {
+  return complexEigen(coxeter(spec, n, order)).values;
 }
 
-function coxeter(
-  family: Family,
-  rank: number,
-  n: number | null,
-  order: SpectrumQuery['order'],
-): number[][] {
-  const cartan = towerCartan(family, rank, n);
+function coxeter(spec: AlgebraSpec, n: number | null, order: SpectrumQuery['order']): number[][] {
+  const cartan = towerCartan(spec, n);
   const word = order === 'standard' ? cartan.map((_, i) => i) : coxeterOrder(cartan).order;
   return coxeterMatrix(cartan, word);
 }
 
-/** The Cartan matrix of g^{+n}: that of g^{+1} with the tail lengthened by single bonds. */
-function towerCartan(family: Family, rank: number, n: number | null): number[][] {
-  if (n === null || n <= 1) return buildAlgebra({ family, rank, ext: n }).cartan;
-  const base = buildAlgebra({ family, rank, ext: 1 }).cartan;
-  const size = base.length + n - 1;
+/**
+ * The Cartan matrix of g^{+n}: that of g^{+1}, cut down to the head (n = null) or the affine
+ * diagram (n = 0), or with the tail lengthened by single bonds.
+ */
+function towerCartan(spec: AlgebraSpec, n: number | null): number[][] {
+  const base = buildAlgebra({ ...spec, ext: 1 });
+  const size = n === null ? base.r : base.r + 1 + n;
   return Array.from({ length: size }, (_, i) =>
     Array.from({ length: size }, (_, j) => {
-      if (i < base.length && j < base.length) return base[i][j];
+      if (i < base.size && j < base.size) return base.cartan[i][j];
       if (i === j) return 2;
       return Math.abs(i - j) === 1 ? -1 : 0;
     }),
@@ -130,7 +122,7 @@ function member(
 
 /**
  * What the paper and its sources say about a spectral radius: the smallest Salem numbers of
- * small degree (Table 4), McMullen's five Salem numbers below 1.3 attained by Coxeter
+ * small degree (Table 5), McMullen's five Salem numbers below 1.3 attained by Coxeter
  * elements, and the Salem numbers of degree 12 of the E8 tower (Sect. 5.5).
  */
 function notesOn(minimal: string, radius: number, kind: string): string[] {
@@ -203,18 +195,15 @@ let census: Map<string, CensusTower> | null = null;
 function censusOf(): Map<string, CensusTower> {
   if (census) return census;
   census = new Map<string, CensusTower>();
-  for (const [family, rank] of HEADS) {
-    const orders: SpectrumQuery['order'][] =
-      family === 'A' && rank >= 2
-        ? rank % 2
-          ? ['default', 'standard']
-          : ['standard']
-        : ['default'];
+  for (const spec of HEADS) {
+    const orders: SpectrumQuery['order'][] = cyclic(spec)
+      ? spec.rank % 2
+        ? ['default', 'standard']
+        : ['standard']
+      : ['default'];
     for (const o of orders) {
-      const chi = Array.from({ length: CENSUS_LEVELS + 1 }, (_, n) =>
-        polynomialOf(family, rank, n, o),
-      );
-      census.set(towerName(family, rank, o), {
+      const chi = Array.from({ length: CENSUS_LEVELS + 1 }, (_, n) => polynomialOf(spec, n, o));
+      census.set(towerName(spec, o), {
         chi0: chi[0],
         chi1: chi[1],
         minimal: chi.slice(1).map((p) => formatPoly(factorCyclotomic(p).rest, 'x')),
@@ -224,10 +213,11 @@ function censusOf(): Map<string, CensusTower> {
   return census;
 }
 
-/** A tower of the census: 'E8', or for the cycles of A_r 'A5 (bipartite)', 'A5 (cyclic)'. */
-function towerName(family: Family, rank: number, order: SpectrumQuery['order']): string {
-  if (family !== 'A' || rank < 2) return `${family}${rank}`;
-  return `${family}${rank} (${order === 'standard' ? 'cyclic' : 'bipartite'})`;
+/** A tower of the census: 'E8', 'A5(2)', or for the cycles of A_r 'A5 (bipartite)', 'A5 (cyclic)'. */
+function towerName(spec: AlgebraSpec, order: SpectrumQuery['order']): string {
+  const name = specName({ ...spec, ext: null });
+  if (!cyclic(spec)) return name;
+  return `${name} (${order === 'standard' ? 'cyclic' : 'bipartite'})`;
 }
 
 /** Equal ϱ = (χ_1 − t χ_0)/(χ_1 − χ_0), compared by cross-multiplication. */
@@ -242,13 +232,10 @@ function fusedWith(a: CensusTower, b: CensusTower): boolean {
 function sameRadius(
   census: Map<string, CensusTower>,
   m: { n: number; minimal: number[] | null },
-  family: Family,
-  rank: number,
-  order: SpectrumQuery['order'],
+  own: string,
 ): string[] {
   if (!m.minimal) return [];
   const target = formatPoly(m.minimal.map(BigInt), 'x');
-  const own = towerName(family, rank, order);
   return [...census].flatMap(([name, c]) =>
     c.minimal.flatMap((p, k) =>
       p === target && !(name === own && k + 1 === m.n) ? [`${name}+${k + 1}`] : [],

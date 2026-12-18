@@ -4,14 +4,15 @@ import { positiveRoots } from '../roots/enumerate';
 const SEARCH = 20_000;
 
 /**
- * A root whose orbit under the affine Weyl group W(ĝ) is free (a sheet, Prop. 4(ii) of the
+ * A root whose orbit under the affine Weyl group W(ĝ) is free (a sheet, Prop. 4.2(ii) of the
  * paper): of level ℓ ≠ 0, the coefficient of α_{-1}, and fixed by no reflection s_{γ+kδ},
  * which holds when (β, γ) ∉ ℓZ for every root γ of g. The free orbit is a copy of the Cayley
  * graph of W(ĝ), the omnitruncated tiling (4.6.12 for G2). The lowest such root, or null if
- * none is found or the algebra has no tail.
+ * none is found, the algebra has no tail or is twisted (whose real roots γ + kδ are not all of
+ * them, so the test above does not apply).
  */
 export function freeSheetRoot(alg: Algebra): number[] | null {
-  if (!alg.spec.ext) return null;
+  if (!alg.spec.ext || alg.spec.twist) return null;
   const { r, size } = alg;
   const delta = Array.from({ length: size }, (_, k) => (k < r ? alg.marks[k] : k === r ? 1 : 0));
   const finite = positiveRoots(

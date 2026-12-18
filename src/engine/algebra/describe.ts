@@ -75,6 +75,7 @@ function aliases({ spec }: Algebra): string[] {
   const base = `${spec.family}${spec.rank}`;
   const names: Record<string, string> = { 'E8+1': 'E10', 'E8+2': 'E11', 'A1+1': 'AE3' };
   const out = [names[specName(spec)]];
+  if (spec.twist) return [];
   if (spec.ext === 1) out.push(`${base}++`);
   if (spec.ext === 2) out.push(`${base}+++`);
   return out.filter((s): s is string => s !== undefined);
@@ -82,7 +83,7 @@ function aliases({ spec }: Algebra): string[] {
 
 /** The winding cycle of A_r (r ≥ 2) round the cycle α_1 … α_r, α_0 of its affine diagram. */
 function windingCycle({ spec, r, size }: Algebra): number[][] | null {
-  if (spec.family !== 'A' || r < 2 || spec.ext === null) return null;
+  if (spec.family !== 'A' || spec.twist || r < 2 || spec.ext === null) return null;
   const unit = (i: number) => Array.from({ length: size }, (_, k) => (k === i ? 1 : 0));
   const sum = (i: number, j: number) => unit(i).map((x, k) => x + unit(j)[k]);
   // Around the cycle 0, 1, …, r − 1, r (α_1 … α_r are indices 0 … r − 1, α_0 is index r).
@@ -92,9 +93,10 @@ function windingCycle({ spec, r, size }: Algebra): number[][] | null {
 /**
  * α_L for A_1, B_2 and C_r beyond the finite: the long roots form two W-orbits, told apart by
  * the parity of the α_L^∨-coefficient of β^∨ (Sect. 4.1). α_1 for A_1 and B_2, α_r for C_r.
+ * Duality does not preserve it (Sect. 9): untwisted types only.
  */
 function parityRoot({ spec }: Algebra): number | null {
-  if (spec.ext === null) return null;
+  if (spec.ext === null || spec.twist) return null;
   if ((spec.family === 'A' && spec.rank === 1) || (spec.family === 'B' && spec.rank === 2))
     return 0;
   return spec.family === 'C' ? spec.rank - 1 : null;

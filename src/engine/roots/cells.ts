@@ -2,7 +2,7 @@ import type { Cells } from '../api';
 import { adjacency } from './graph';
 
 /**
- * The rank-2 cells of a reflection graph (Prop. 3 of the paper): the orbits of ⟨s_i, s_j⟩,
+ * The rank-2 cells of a reflection graph (Prop. 4.1 of the paper): the orbits of ⟨s_i, s_j⟩,
  * m_ij < ∞, on which the group acts freely. Each is a cycle of 2 m_ij vertices joined
  * alternately by i- and j-edges; it is complete when every vertex has both edges in the graph.
  * `m(i, j)` gives m_ij, 0 for ∞.

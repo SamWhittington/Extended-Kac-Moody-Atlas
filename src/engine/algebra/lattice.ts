@@ -1,9 +1,10 @@
 import type { LatticeInfo } from '../api';
 import { determinant } from '../linalg/exact';
-import { buildAlgebra, pairing, type Algebra } from './algebra';
+import { finitePart, pairing, type Algebra } from './algebra';
 
 /**
- * The root lattice L_n spanned by the simple roots (Sect. 3 of the paper). In the basis
+ * The root lattice L_n spanned by the simple roots (Sect. 3 of the paper; for a twisted type
+ * g is the head and θ is δ − α_0, Sect. 9). In the basis
  * α_1 … α_r, δ, k̄, γ, α_{-3} … α_{-n}, with δ = α_0 + θ, k̄ = −α_{-1} − δ and γ = α_{-2} − δ (a
  * unimodular change), the Gram matrix is block diagonal: L_n ≅ Q(g) ⊕ Π^{1,1} ⊕ A_{n−1}. Hence
  * det A(g^{+n}) = −n det A(g), and for integral Gram forms the discriminant group is
@@ -11,11 +12,10 @@ import { buildAlgebra, pairing, type Algebra } from './algebra';
  */
 export function latticeInfo(alg: Algebra): LatticeInfo {
   const n = alg.spec.ext;
-  const finite = buildAlgebra({ ...alg.spec, ext: null });
   return {
     split: n !== null && n >= 1 ? splits(alg, n) : null,
     cartanDeterminant: Number(determinant(alg.cartan)),
-    finiteCartanDeterminant: Number(determinant(finite.cartan)),
+    finiteCartanDeterminant: Number(determinant(finitePart(alg).cartan)),
     discriminant:
       integral(alg) && determinant(alg.gram) !== 0n ? invariantFactors(integerGram(alg)) : null,
   };

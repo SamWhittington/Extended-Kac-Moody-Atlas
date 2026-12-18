@@ -97,7 +97,7 @@ group('chambers with a hyperideal vertex', () => {
   });
 });
 
-group('sheets: free orbits of the affine Weyl group (Prop. 4, Fig. cells b)', () => {
+group('sheets: free orbits of the affine Weyl group (Prop. 4.2, Fig. 3b)', () => {
   const g2 = buildAlgebra(spec('G2+1'));
   const affine = engine.subgroups(spec('G2+1'), 3).find((s) => s.sheet)!;
 

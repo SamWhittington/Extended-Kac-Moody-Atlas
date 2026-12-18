@@ -27,7 +27,7 @@ const poly = (text: string) => {
 
 group('the spectra of the Coxeter elements (Sects. 5 and 6)', () => {
   it.each([
-    // Table 4: λ_1 of the over-extended algebras and its minimal polynomial.
+    // Table 5: λ_1 of the over-extended algebras and its minimal polynomial.
     ['A1', 'default', 2.61803, 'x^2 - 3x + 1'],
     ['A2', 'default', 2.3692, 'x^4 - x^3 - 3x^2 - x + 1'],
     ['A3', 'default', 2.08101, 'x^4 - x^3 - 2x^2 - x + 1'],
@@ -47,7 +47,7 @@ group('the spectra of the Coxeter elements (Sects. 5 and 6)', () => {
     ['E7', 'default', 1.28063, 'x^8 - x^5 - x^4 - x^3 + 1'],
     ['E8', 'default', 1.17628, 'x^10 + x^9 - x^7 - x^6 - x^5 - x^4 - x^3 + x + 1'],
   ] as const)(
-    'Table 4: λ₁(%s⁺¹, %s) = %f, minimal polynomial %s',
+    'Table 5: λ₁(%s⁺¹, %s) = %f, minimal polynomial %s',
     (head, order, lambda, minimal) => {
       const m = tower(head, order, 1).members[1];
       expect(digits(m.radius, 5)).toBeCloseTo(lambda, 9);
@@ -55,7 +55,7 @@ group('the spectra of the Coxeter elements (Sects. 5 and 6)', () => {
     },
   );
 
-  it('Table 5: the E8 tower, λ_n and its degree for n = 1 … 9, and the two of degree 12', () => {
+  it('Table 6: the E8 tower, λ_n and its degree for n = 1 … 9, and the two of degree 12', () => {
     const s = tower('E8', 'default', 9);
     const lambdas = [
       1.17628, 1.23039, 1.26123, 1.28063, 1.29348, 1.30226, 1.3084, 1.31277, 1.31591,
@@ -79,7 +79,7 @@ group('the spectra of the Coxeter elements (Sects. 5 and 6)', () => {
   });
 
   it.each([
-    // Table limits, and Sect. 6.2 for the classes without a bipartite form.
+    // Table 3, and Sect. 6.2 for the classes without a bipartite form.
     ['A1', 'default', 3, 'x - 3'],
     ['A3', 'default', 1 + Math.SQRT2, 'x^2 - 2x - 1'],
     ['C2', 'default', 1 + Math.SQRT2, 'x^2 - 2x - 1'],
@@ -162,7 +162,7 @@ group('the spectra of the Coxeter elements (Sects. 5 and 6)', () => {
     expect(tower('A3', 'default', 3).diagonal).toBe(false);
   });
 
-  it('Table fusion: the fused families of the census are those of foldings', () => {
+  it('Table 4: the fused families of the census are those of foldings', () => {
     const families = new Set<string>();
     const heads = [
       'A1',
@@ -205,7 +205,9 @@ group('the spectra of the Coxeter elements (Sects. 5 and 6)', () => {
           ? `${head} (${order === 'standard' ? 'cyclic' : 'bipartite'})`
           : head;
         if (/^A[2468]$/.test(head) && order === 'default') continue; // no bipartite class
-        if (s.fused.length) families.add([self, ...s.fused].sort().join(' = '));
+        // The paper's table is untwisted; the twisted partners are checked in twisted.test.ts.
+        const fused = s.fused.filter((name) => !/\(\d\)/.test(name));
+        if (fused.length) families.add([self, ...fused].sort().join(' = '));
       }
     }
     expect([...families].sort()).toEqual([

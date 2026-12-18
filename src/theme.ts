@@ -4,7 +4,7 @@ export const ORBIT_COLOURS = ['#5aa2ff', '#ff6b4a', '#34d399', '#f5c04a'] as con
 export const orbitColour = (orbit: number): string => ORBIT_COLOURS[orbit % ORBIT_COLOURS.length];
 
 /**
- * Faces of the uniform tilings by m (as in Fig. 7 of the paper): squares, hexagons, octagons,
+ * Faces of the uniform tilings by m (as in Fig. 8 of the paper): squares, hexagons, octagons,
  * dodecagons; a second face type with the same m takes the second colour.
  */
 export const FACE_COLOURS: Record<number, [string, string]> = {

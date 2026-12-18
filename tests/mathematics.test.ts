@@ -277,7 +277,7 @@ group('Coxeter polynomials and Salem numbers', () => {
     },
   );
 
-  // Paper, Table 5 (from GHM): λ_n of the E8 tower and its degree as an algebraic number.
+  // Paper, Table 6 (from GHM): λ_n of the E8 tower and its degree as an algebraic number.
   it.each([
     [1, 1.17628, 10],
     [2, 1.23039, 10],
@@ -294,7 +294,7 @@ group('Coxeter polynomials and Salem numbers', () => {
     expect(salemFactorDegree(c.factorisation)).toBe(degree);
   });
 
-  // Paper, Table 4 (McMullen 2002, Table 5): λ_1 and its minimal polynomial for g^{+1}.
+  // Paper, Table 5 (McMullen 2002, Table 5): λ_1 and its minimal polynomial for g^{+1}.
   it.each([
     ['A1+1', 2.61803, 'x² − 3x + 1'],
     ['A2+1', 2.3692, 'x⁴ − x³ − 3x² − x + 1'],

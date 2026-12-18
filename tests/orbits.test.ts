@@ -8,7 +8,7 @@ const engine = createEngine();
 
 group('Weyl orbits on real roots (Sect. 4.1)', () => {
   it.each([
-    // Table 3: N(ĝ), the same for every n ≥ 0.
+    // Table 2: N(ĝ), the same for every n ≥ 0.
     ['A1', 2],
     ['A2', 1],
     ['A5', 1],

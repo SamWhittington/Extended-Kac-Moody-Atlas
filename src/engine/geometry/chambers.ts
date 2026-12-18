@@ -10,7 +10,7 @@ const MAX_ROOTS = 60_000;
 /**
  * The orbit of a root β under the subgroup, drawn exactly (see ChamberGraph): β is generator
  * q.base, or any real root q.root of the algebra (a free orbit is the whole Cayley graph, as
- * the sheets of Prop. 4). Roots are taken up to sign, as in the paper's graph 𝒢, and reflected
+ * the sheets of Prop. 4.2). Roots are taken up to sign, as in the paper's graph 𝒢, and reflected
  * exactly in the coordinates of the algebra. A root γ = u β reached from β by the reflections
  * s_{i_1}, …, s_{i_k} (in that order) is w⁻¹β with w = s_{i_1} ⋯ s_{i_k}, drawn at
  * w·p = R_{i_1} ⋯ R_{i_k} p; breadth-first search makes w shortest.

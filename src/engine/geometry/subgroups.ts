@@ -1,5 +1,5 @@
 import type { Geometry, Subgroup } from '../api';
-import type { Algebra } from '../algebra/algebra';
+import { simpleConjugate, type Algebra } from '../algebra/algebra';
 import { positiveRoots } from '../roots/enumerate';
 import { gramGeometry, mOfProduct } from './gram';
 import { far, makePool, realisedTypes, type Pool, type Realisation } from './slices';
@@ -23,12 +23,11 @@ export function findSubgroups(alg: Algebra, size: 3 | 4): Subgroup[] {
   // images θ, α_0, α_{-1} of the simple roots of A_1^{+1}; the standard parabolic subgroups are
   // found among the simple roots themselves.
   const anchors = [...new Set(alg.orbits)].map((o) => alg.orbits.indexOf(o));
-  if (alg.spec.ext)
-    anchors.push(
-      alg.r,
-      alg.r + 1,
-      pool.roots.findIndex((r) => r.join() === theta(alg).join()),
-    );
+  if (alg.spec.ext) {
+    // θ is not a root for A_{2ℓ}^{(2)}, where δ − α_0 is twice a short root.
+    const t = pool.roots.findIndex((r) => r.join() === theta(alg).join());
+    anchors.push(alg.r, alg.r + 1, ...(t >= 0 ? [t] : []));
+  }
   const found = realisedTypes(pool, size, { anchors });
   for (const [key, r] of realisedTypes(pool, size, { among: alg.size })) {
     if (!found.has(key) || r.cost < found.get(key)!.cost) found.set(key, r);
@@ -63,8 +62,9 @@ function rootPool(alg: Algebra, size: number): Pool {
     Array.from(set.coords.subarray(v * alg.size, (v + 1) * alg.size)),
   );
   const known = new Set(roots.map((r) => r.join()));
+  // Only real roots: for twisted types some of these vectors are not roots.
   for (const r of [...specialRoots(alg), ...modularRoots(alg)]) {
-    if (!known.has(r.join())) {
+    if (!known.has(r.join()) && isRealRoot(alg, r)) {
       known.add(r.join());
       roots.push(r);
     }
@@ -77,6 +77,15 @@ function specialRoots(alg: Algebra): number[][] {
   if (alg.spec.ext === null) return [];
   const delta = theta(alg).map((c, i) => (i === alg.r ? 1 : c));
   return [theta(alg), ...alg.marks.map((_, i) => delta.map((c, j) => (j === i ? c - 1 : c)))];
+}
+
+function isRealRoot(alg: Algebra, beta: number[]): boolean {
+  try {
+    simpleConjugate(alg.cartan, beta);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const theta = (alg: Algebra) => [...alg.marks, ...Array<number>(alg.size - alg.r).fill(0)];

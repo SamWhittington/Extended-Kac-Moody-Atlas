@@ -1,16 +1,24 @@
 import { expect, it } from 'vitest';
 import type { AlgebraSpec } from '../src/engine/api';
 import { createEngine } from '../src/engine';
-import { FAMILIES, MAX_EXT, rankRange, specName } from '../src/spec';
+import { FAMILIES, MAX_EXT, rankRange, specName, twists } from '../src/spec';
 
 const engine = createEngine();
 
-/** Every family at its smallest and largest rank: finite, affine, n = 1 and n = MAX_EXT. */
-const CATALOGUE: AlgebraSpec[] = FAMILIES.flatMap((family) =>
-  [...new Set(rankRange(family))].flatMap((rank) =>
+/**
+ * Every family at its smallest and largest rank: finite, affine, n = 1 and n = MAX_EXT; and every
+ * twisted family likewise, affine and extended.
+ */
+const CATALOGUE: AlgebraSpec[] = FAMILIES.flatMap((family) => [
+  ...[...new Set(rankRange(family))].flatMap((rank) =>
     [null, 0, 1, MAX_EXT].map((ext) => ({ family, rank, ext })),
   ),
-);
+  ...twists(family).flatMap((twist) =>
+    [...new Set(rankRange(family, twist))].flatMap((rank) =>
+      [0, 1, MAX_EXT].map((ext) => ({ family, rank, ext, twist })),
+    ),
+  ),
+]);
 
 it.each(CATALOGUE.map((s) => [specName(s), s] as const))('%s: every view has data', (_, spec) => {
   const info = engine.describe(spec);

@@ -5,7 +5,12 @@ const MAX_RANK = 12;
 export const MAX_EXT = 10;
 
 /** Admissible ranks of each family (B2 and C2 are both allowed, as in the paper). */
-export function rankRange(family: Family): [number, number] {
+export function rankRange(family: Family, twist?: 2 | 3): [number, number] {
+  if (twist) {
+    const range = TWISTED[`${family}${twist}`];
+    if (!range) throw new RangeError(`there is no twisted ${family}⁽${twist}⁾`);
+    return range;
+  }
   switch (family) {
     case 'A':
       return [1, MAX_RANK];
@@ -23,32 +28,65 @@ export function rankRange(family: Family): [number, number] {
   }
 }
 
+/** Kac's twisted affine types X_N^{(k)}, by N, with heads of rank at most MAX_RANK. */
+const TWISTED: Record<string, [number, number]> = {
+  A2: [2, 2 * MAX_RANK],
+  D2: [3, MAX_RANK + 1],
+  E2: [6, 6],
+  D3: [4, 4],
+};
+
+export const twists = (family: Family): (2 | 3)[] =>
+  ([2, 3] as const).filter((k) => TWISTED[`${family}${k}`]);
+
 export function validateSpec(spec: AlgebraSpec): void {
-  const [lo, hi] = rankRange(spec.family);
+  const [lo, hi] = rankRange(spec.family, spec.twist);
   if (!Number.isInteger(spec.rank) || spec.rank < lo || spec.rank > hi) {
-    throw new RangeError(`${spec.family}${spec.rank} is not available (rank ${lo}–${hi})`);
+    throw new RangeError(`${specName(spec)} is not available (rank ${lo}–${hi})`);
   }
   if (spec.ext !== null && (!Number.isInteger(spec.ext) || spec.ext < 0 || spec.ext > MAX_EXT)) {
     throw new RangeError(`extension ${spec.ext} is not available (0–${MAX_EXT})`);
   }
+  if (spec.twist && spec.ext === null) throw new RangeError('a twisted type is affine');
+}
+
+/**
+ * The finite head: g itself, or for X_N^{(k)} the diagram with the node where the tail attaches
+ * deleted (α_0 of Kac's tables; α_ℓ for A_{2ℓ}^{(2)}): C_ℓ for A_{2ℓ−1}^{(2)}, B_ℓ for
+ * A_{2ℓ}^{(2)} (A_1 for ℓ = 1) and D_{ℓ+1}^{(2)}, F_4 for E_6^{(2)}, G_2 for D_4^{(3)}.
+ */
+export function headOf(spec: AlgebraSpec): AlgebraSpec {
+  const { family, rank, twist } = spec;
+  if (!twist) return { family, rank, ext: null };
+  if (family === 'A') {
+    const l = Math.ceil(rank / 2);
+    if (rank % 2) return { family: 'C', rank: l, ext: null };
+    return l === 1 ? { family: 'A', rank: 1, ext: null } : { family: 'B', rank: l, ext: null };
+  }
+  if (family === 'E') return { family: 'F', rank: 4, ext: null };
+  return twist === 3
+    ? { family: 'G', rank: 2, ext: null }
+    : { family: 'B', rank: rank - 1, ext: null };
 }
 
 export function kindOf(spec: AlgebraSpec): AlgebraKind {
   return spec.ext === null ? 'finite' : spec.ext === 0 ? 'affine' : 'lorentzian';
 }
 
-/** 'E8' (finite), 'E8+0' (affine), 'E8+1'. */
+/** 'E8' (finite), 'E8+0' (affine), 'E8+1'; twisted 'A5(2)+0', 'A5(2)+1'. */
 export function specName(spec: AlgebraSpec): string {
-  return `${spec.family}${spec.rank}${spec.ext === null ? '' : `+${spec.ext}`}`;
+  const twist = spec.twist ? `(${spec.twist})` : '';
+  return `${spec.family}${spec.rank}${twist}${spec.ext === null ? '' : `+${spec.ext}`}`;
 }
 
 export function parseSpec(name: string): AlgebraSpec | null {
-  const m = /^([A-G])(\d+)(?:\+(\d+))?$/.exec(name);
+  const m = /^([A-G])(\d+)(?:\(([23])\))?(?:\+(\d+))?$/.exec(name);
   if (!m) return null;
   const spec: AlgebraSpec = {
     family: m[1] as Family,
     rank: Number(m[2]),
-    ext: m[3] === undefined ? null : Number(m[3]),
+    ext: m[4] === undefined ? null : Number(m[4]),
+    ...(m[3] ? { twist: Number(m[3]) as 2 | 3 } : {}),
   };
   try {
     validateSpec(spec);

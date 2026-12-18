@@ -9,11 +9,15 @@
 
 export type Family = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
 
-/** The finite algebra g (ext = null), its affinisation (ext = 0) or g^{+n} (ext = n ≥ 1). */
+/**
+ * The finite algebra g (ext = null), its affinisation (ext = 0) or g^{+n} (ext = n ≥ 1). With a
+ * twist, Kac's twisted affine X_N^{(k)} (rank = N) and its tower (Sect. 9 of the paper).
+ */
 export interface AlgebraSpec {
   family: Family;
   rank: number;
   ext: number | null;
+  twist?: 2 | 3;
 }
 
 export type AlgebraKind = 'finite' | 'affine' | 'lorentzian';
@@ -59,7 +63,7 @@ export interface AlgebraInfo {
   lattice: LatticeInfo;
   /**
    * A_r, r ≥ 2, beyond the finite: the cycle α_1, α_1 + α_2, α_2, …, α_r, α_r + α_0, α_0,
-   * α_0 + α_1 of the reflection graph, the one cycle no polygons fill (Prop. 5); else null.
+   * α_0 + α_1 of the reflection graph, the one cycle no polygons fill (Prop. 4.3); else null.
    */
   winding: number[][] | null;
   /**
@@ -107,7 +111,7 @@ export interface RootScene {
   depthReached: number;
   /** True when the depth was reduced to respect the vertex budget. */
   truncated: boolean;
-  /** The rank-2 cells (Prop. 3 of the paper), when asked for; else empty. */
+  /** The rank-2 cells (Prop. 4.1 of the paper), when asked for; else empty. */
   cells: Cells;
 }
 
@@ -130,7 +134,7 @@ export interface Subgroup {
   standard: boolean;
   /**
    * The affine Weyl group W(ĝ) of an extended algebra: a root whose orbit under it is free, a
-   * sheet (Prop. 4); else null.
+   * sheet (Prop. 4.2); else null.
    */
   sheet: number[] | null;
 }
@@ -355,7 +359,7 @@ export interface BlockQuery {
   prune: boolean;
 }
 
-/** The tree of blocks of the orbit of α_1 of an A_1 tower (Prop. 6 of the paper). */
+/** The tree of blocks of the orbit of α_1 of an A_1 tower (Prop. 4.4 of the paper). */
 export interface BlockTree {
   /** 0: an orbit of W(A_1 × A_n); 1: an orbit of W(A_{n+1}). */
   kind: Uint8Array;

@@ -5,7 +5,7 @@ import { parseSpec } from '../src/spec';
 const engine = createEngine();
 const factorial = (k: number): number => (k <= 1 ? 1 : k * factorial(k - 1));
 
-group('the tree of blocks of the A1 towers (Prop. 6, Fig. cells a)', () => {
+group('the tree of blocks of the A1 towers (Prop. 4.4, Fig. 3a)', () => {
   it('A1+2, orbit of α1 within depth 11, pruned: a tree of hexagonal prisms (12) and truncated octahedra (24)', () => {
     const t = engine.blockTree(parseSpec('A1+2')!, { depth: 11, prune: true });
     expect(t.tree).toBe(true);
@@ -37,7 +37,7 @@ group('the tree of blocks of the A1 towers (Prop. 6, Fig. cells a)', () => {
   });
 });
 
-group('the winding cycle of the A_r towers (Prop. 5)', () => {
+group('the winding cycle of the A_r towers (Prop. 4.3)', () => {
   it.each(['A2+1', 'A3+2', 'A5+1', 'A4+0'])(
     '%s: a closed walk of 2(r + 1) reflections, round the cycle of the diagram',
     (name) => {

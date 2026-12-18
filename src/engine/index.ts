@@ -33,7 +33,7 @@ export function createEngine(): Engine {
     sliceMirrors: (spec, roots, query) =>
       sliceMirrors(get(spec), roots, rootGram(get(spec), roots), query),
     ballScene: (spec, roots, query) => ballScene(rootGram(get(spec), roots), query),
-    spectrum: (spec, query) => towerSpectrum(spec.family, spec.rank, query),
+    spectrum: (spec, query) => towerSpectrum(spec, query),
     blockTree: (spec, query) => blockTree(get(spec), query),
     billiard: (spec, roots, query) => billiard(get(spec), roots, rootGram(get(spec), roots), query),
     coxeterAxis: (spec, roots, query) =>
