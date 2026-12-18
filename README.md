@@ -62,14 +62,26 @@ and serve as its specification.
 
 ## Correctness
 
-`npm test` runs the unit tests (vitest). Among other things they check root counts and Coxeter
-numbers of all finite types; the identity det B<sub>n</sub> = −n det B(g) and the Lorentzian
-signature along every tower; the numbers of real roots within given depths against the
-independent Python implementation (`handover/fig2_variants`); Lehmer's polynomial and number for
-E₁₀; that every reflection subgroup found really bounds a Coxeter chamber; that navigation in the
-disk is an isometry which survives long excursions; and that E₈ projects to 8 rings of 30 with
-the 6720 edges of the Gosset polytope. A catalogue test runs every view's computations for
-every family at its smallest and largest rank, finite, affine and extended (n = 1 and n = 10).
+`npm test` runs the unit tests (vitest). `tests/mathematics.test.ts` checks the engine against
+published results rather than other code: the Bourbaki plates (determinants, exponents and hence
+Coxeter polynomials, Coxeter numbers, dimensions) and Kostant's theorem that every Coxeter orbit
+on Φ has h roots; Kac's description of the affine real roots as Φ(g) + ℤδ (Prop. 6.3); Kac's
+description of the real roots of finite, affine and hyperbolic algebras as the lattice vectors
+of positive norm with k<sub>i</sub>|α<sub>i</sub>|²/|α|² ∈ ℤ (Prop. 5.10), compared exactly with
+the enumeration by reflections for 27 algebras up to E₁₀; the Coxeter polynomials of the E₈
+tower against the closed formula of McMullen and Gross–Hironaka–McMullen; the spectral radii and
+minimal polynomials of the paper's Tables 4 and 5 (McMullen's Table 5); the Weyl orbit counts of
+Table 2; and Lannér's classification of compact hyperbolic Coxeter tetrahedra.
+
+The other tests check the identity det B<sub>n</sub> = −n det B(g) and the Lorentzian signature
+along every tower; that every reflection subgroup found bounds a Coxeter chamber; that the
+Coxeter projection turns every root by the angle of its plane; that every mirror drawn in the
+ball is that of a real root; that disk navigation is an isometry which survives long
+excursions; that E₈ projects to 8 rings of 30 with the 6720 edges of the Gosset polytope; and
+the numbers of real roots within given depths against the independent Python implementation
+(`handover/fig2_variants`), which also agreed exactly on root sets, edges, Coxeter polynomials
+and subgroups for 105 algebras in a one-off comparison. A catalogue test runs every view's
+computations for every family at its smallest and largest rank, finite, affine and extended.
 
 `npm run test:e2e` drives the built application in Chromium (Playwright): every view for finite,
 affine and extended algebras, dragging and resetting the disk, URL state, hovering, and rapid
