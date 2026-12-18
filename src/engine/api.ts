@@ -106,6 +106,11 @@ export interface RootScene {
   orbit: Uint8Array;
   /** Vertex pairs. */
   edges: Uint32Array;
+  /**
+   * Coxeter edges in the Coxeter plane of an infinite type: the radii of the circles that carry
+   * the orbits of w, on which it rotates (Fig. 7 of the paper), drawn instead of edges; else empty.
+   */
+  rings: Float32Array;
   /** Simple reflection of each edge; 255 for 'nearest' and 'coxeter' edges. */
   edgeGen: Uint8Array;
   depthReached: number;

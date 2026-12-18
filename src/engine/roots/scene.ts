@@ -30,6 +30,9 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
   });
   if (q.prune && !finite) set = prune(set);
   if (q.signed) set = withNegatives(set);
+  // In the Coxeter plane of an infinite type, w rotates each orbit about its own circle by an
+  // angle that is not a rational multiple of π: draw the circles, not the chords between them.
+  const circles = q.layout === 'coxeter' && q.edges === 'coxeter' && !finite;
 
   let positions: Float32Array;
   if (q.layout === 'force' || q.layout === 'force2d') {
@@ -37,11 +40,16 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     fit(positions, 1, true);
   } else {
     positions = project(set, projection(alg, q));
-    fit(positions, finite ? 1 : 0.95, false);
-    if (q.layout === 'affine3d') stretchHeight(positions, 1.2);
+    // Every circle in view; otherwise the outermost few roots may leave it.
+    fit(positions, finite || circles ? 1 : 0.95, false);
+    // Stretched to a tall stack, then fitted again to fill the view.
+    if (q.layout === 'affine3d') {
+      stretchHeight(positions, 1.2);
+      fit(positions, 1, false);
+    }
   }
 
-  const edges = edgeList(alg, set, q);
+  const edges = circles ? new Uint32Array() : edgeList(alg, set, q);
   const edgeGen =
     q.edges === 'reflections' ? set.edgeGen : new Uint8Array(edges.length / 2).fill(255);
 
@@ -60,6 +68,7 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     orbit: set.orbit,
     edges,
     edgeGen,
+    rings: circles ? radii(positions) : new Float32Array(),
     depthReached: set.depthReached,
     truncated: set.truncated,
     cells: q.cells
@@ -68,6 +77,16 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
         )
       : NO_CELLS,
   };
+}
+
+/** The distinct distances of the points from the origin, merged within float precision. */
+function radii(X: Float32Array): Float32Array {
+  const r = Float64Array.from({ length: X.length / 3 }, (_, i) =>
+    Math.hypot(X[3 * i], X[3 * i + 1]),
+  )
+    .filter((x) => x > 1e-6)
+    .sort();
+  return Float32Array.from(r.filter((x, i) => i === 0 || x - r[i - 1] > 1e-5 * x));
 }
 
 function edgeList(alg: Algebra, set: RootSet, q: RootQuery): Uint32Array {

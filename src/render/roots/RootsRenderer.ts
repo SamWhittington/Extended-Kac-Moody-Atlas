@@ -23,7 +23,7 @@ import { BACKGROUND } from '../../theme';
 import { Stage } from '../stage';
 import { cellGeometry } from './cells';
 import { rootColours, rootSizes, type Colouring } from './colours';
-import { edgeMaterial, pointMaterial, ringMaterial } from './materials';
+import { edgeMaterial, orbitMaterial, pointMaterial, ringMaterial } from './materials';
 import { nearestOnScreen } from './pick';
 
 export interface Hover {
@@ -45,6 +45,8 @@ export class RootsRenderer {
   /** Shares the attributes of the points; its index lists the edges. */
   private readonly lines = new LineSegments(new BufferGeometry(), edgeMaterial());
   private readonly marker = new Points(new BufferGeometry(), ringMaterial());
+  /** The circles of the orbits of w in the Coxeter plane, beneath the roots. */
+  private readonly orbits = new LineSegments(new BufferGeometry(), orbitMaterial());
   /** The rank-2 cells, beneath the edges. */
   private readonly cells = new Mesh(
     new BufferGeometry(),
@@ -79,13 +81,14 @@ export class RootsRenderer {
     );
     this.cells.renderOrder = -1;
     this.lines.renderOrder = 0;
+    this.orbits.renderOrder = 0;
     this.points.renderOrder = 1;
     this.marker.renderOrder = 2;
     this.path.renderOrder = 3;
     this.path.visible = false;
     this.marker.visible = false;
     this.marker.geometry.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
-    this.scene.add(this.cells, this.lines, this.points, this.marker, this.path);
+    this.scene.add(this.cells, this.orbits, this.lines, this.points, this.marker, this.path);
     const canvas = this.stage.canvas;
     canvas.addEventListener('pointermove', this.move);
     canvas.addEventListener('pointerleave', this.leave);
@@ -117,6 +120,11 @@ export class RootsRenderer {
       Math.max(0.05, 9 / Math.sqrt(Math.max(data.edges.length / 2, 1))),
     );
     this.lines.visible = data.edges.length > 0;
+    this.orbits.geometry.dispose();
+    this.orbits.geometry = circleGeometry(data.rings);
+    // Many circles crowd together: fainter the more there are.
+    this.orbits.material.opacity = Math.min(0.5, 6 / Math.sqrt(Math.max(data.rings.length, 1)));
+    this.orbits.visible = data.rings.length > 0;
     this.setHover(-1);
     if (refit || dimsChanged) this.fit();
     this.stage.invalidate();
@@ -217,6 +225,9 @@ export class RootsRenderer {
       [x0, x1] = [Math.min(x0, X[i]), Math.max(x1, X[i])];
       [y0, y1] = [Math.min(y0, X[i + 1]), Math.max(y1, X[i + 1])];
     }
+    // The orbit circles reach beyond their roots: frame the largest whole.
+    const r = this.data?.rings.at(-1);
+    if (r) [x0, x1, y0, y1] = [-r, r, -r, r];
     const { width: w, height: h, inset } = this.stage;
     const halfH = this.ortho.top;
     const halfW = (halfH * (w - inset)) / h;
@@ -317,4 +328,22 @@ export class RootsRenderer {
     });
     this.stage.invalidate();
   }
+}
+
+/** Circles about the origin of the plane, as line segments. */
+function circleGeometry(radii: Float32Array): BufferGeometry {
+  const SEGMENTS = 192;
+  const X = new Float32Array(radii.length * SEGMENTS * 6);
+  let k = 0;
+  for (const r of radii)
+    for (let i = 0; i < SEGMENTS; i++)
+      for (const t of [i, i + 1]) {
+        const a = (2 * Math.PI * t) / SEGMENTS;
+        X[k++] = r * Math.cos(a);
+        X[k++] = r * Math.sin(a);
+        X[k++] = 0;
+      }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(X, 3));
+  return g;
 }

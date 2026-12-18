@@ -60,6 +60,16 @@ export function edgeMaterial(): LineBasicMaterial {
   });
 }
 
+/** The orbit circles of the Coxeter element, faint and cool. */
+export function orbitMaterial(): LineBasicMaterial {
+  return new LineBasicMaterial({
+    color: 0x6f8fc8,
+    transparent: true,
+    opacity: 0.3,
+    depthWrite: false,
+  });
+}
+
 /** A ring marking the hovered root. */
 export function ringMaterial(): ShaderMaterial {
   return new ShaderMaterial({

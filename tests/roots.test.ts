@@ -5,6 +5,7 @@ import { parseSpec } from '../src/spec';
 import { createEngine } from '../src/engine';
 import { positiveRoots } from '../src/engine/roots/enumerate';
 import { prune, withNegatives } from '../src/engine/roots/graph';
+import { coxeterMatrix, coxeterOrder } from '../src/engine/algebra/coxeter';
 
 const engine = createEngine();
 const spec = (name: string): AlgebraSpec => parseSpec(name)!;
@@ -69,10 +70,39 @@ group('root scenes', () => {
     expect([...radii.values()]).toEqual(Array(8).fill(30));
   });
 
-  it('Coxeter orbits of a Lorentzian algebra lie on circles: |p(wβ)| = |p(β)|', () => {
-    const s = engine.rootScene(spec('E8+1'), query({ depth: 20 }));
-    expect(s.dims).toBe(2);
-    expect(Number.isFinite(s.positions[0])).toBe(true);
+  it('Coxeter orbits of a Lorentzian algebra lie on circles: |p(wβ)| = |p(β)| (Fig. 7)', () => {
+    for (const name of ['E8+1', 'G2+1', 'D4+2', 'A4(2)+1']) {
+      const a = buildAlgebra(spec(name));
+      const w = coxeterMatrix(a.cartan, coxeterOrder(a.cartan).order);
+      const s = engine.rootScene(spec(name), query({ depth: 14, edges: 'coxeter' }));
+      const N = s.size;
+      const at = new Map(
+        Array.from({ length: s.count }, (_, v) => [s.coords.subarray(v * N, v * N + N).join(), v]),
+      );
+      const r = (v: number) => Math.hypot(s.positions[3 * v], s.positions[3 * v + 1]);
+      let pairs = 0;
+      for (let v = 0; v < s.count; v++) {
+        const beta = s.coords.subarray(v * N, v * N + N);
+        const image = w.map((row) => row.reduce((t, x, k) => t + x * beta[k], 0));
+        const u = at.get(image.join());
+        if (u === undefined) continue;
+        pairs++;
+        expect(Math.abs(r(u) - r(v))).toBeLessThan(1e-5 * Math.max(r(v), 1e-3));
+      }
+      expect(pairs).toBeGreaterThan(100);
+      // So the circles are drawn instead of chords: every root on one, the largest of radius 1.
+      expect(s.edges.length).toBe(0);
+      expect(s.rings.at(-1)).toBeCloseTo(1, 5);
+      for (let v = 0; v < s.count; v++)
+        if (r(v) > 1e-6)
+          expect(Math.min(...Array.from(s.rings, (x) => Math.abs(x - r(v))))).toBeLessThan(
+            1e-5 * r(v),
+          );
+    }
+    // Finite types keep their chords: the orbits of w close into regular polygons.
+    const e8 = engine.rootScene(spec('E8'), query({ edges: 'coxeter', signed: true }));
+    expect(e8.rings.length).toBe(0);
+    expect(e8.edges.length).toBeGreaterThan(0);
   });
 
   it('A3 in 3D is the cuboctahedron: 12 roots at one distance', () => {
