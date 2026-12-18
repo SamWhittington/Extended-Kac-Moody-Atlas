@@ -1,0 +1,16 @@
+# Documentation
+
+Technical notes on what the Kac-Moody Atlas computes and draws, and how.
+
+| Page                                       | Contents                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| [Algebras](algebras.md)                    | The supported algebras, their Cartan and Gram matrices, the sidebar facts |
+| [Root system](root-system.md)              | Real roots, the Coxeter plane, the reflection graph and its cells         |
+| [Poincaré disk and ball](disk-and-ball.md) | Slices, triangle and tetrahedral groups, the Coxeter axis                 |
+| [Billiard](billiard.md)                    | The cosmological billiard, BKL eras and continued fractions               |
+| [Spectrum](spectrum.md)                    | Coxeter polynomials, Salem numbers, limits and fused towers               |
+| [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                  |
+
+Section, proposition, table and figure numbers refer to the paper _Weyl orbits, Coxeter-Salem
+spectra and hyperbolic geometry of the n-extended Lorentzian Kac-Moody algebras_ (S.
+Whittington, forthcoming).
