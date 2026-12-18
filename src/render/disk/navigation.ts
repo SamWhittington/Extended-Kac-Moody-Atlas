@@ -24,6 +24,8 @@ const ETA = { spherical: [1, 1, 1], euclidean: [1, 1, 1], hyperbolic: [-1, 1, 1]
 export class Navigation {
   view: Mat = identity(3);
   parity = 0;
+  /** The view without renormalisation, for geometry that is not invariant under the group. */
+  absolute: Mat = identity(3);
   private readonly reflections: Mat[];
   private readonly cov: Vec[];
 
@@ -65,17 +67,20 @@ export class Navigation {
         ? translation([a[1] - b[1], a[2] - b[2]])
         : transvection(ETA[this.scene.geometry], b, a);
     this.view = mul(this.view, back);
+    this.absolute = mul(this.absolute, back);
     this.renormalise();
   }
 
   /** Rotate the picture about the screen centre by `angle` (counter-clockwise). */
   rotate(angle: number): void {
     this.view = mul(this.view, rotation(3, -angle));
+    this.absolute = mul(this.absolute, rotation(3, -angle));
     this.renormalise();
   }
 
   reset(): void {
     this.view = identity(3);
+    this.absolute = identity(3);
     this.parity = 0;
   }
 
@@ -92,7 +97,9 @@ export class Navigation {
       this.parity ^= 1;
     }
     this.view = mul(g, this.view);
-    if (this.scene.geometry !== 'euclidean')
+    if (this.scene.geometry !== 'euclidean') {
       this.view = orthonormalise(this.view, ETA[this.scene.geometry]);
+      this.absolute = orthonormalise(this.absolute, ETA[this.scene.geometry]);
+    }
   }
 }

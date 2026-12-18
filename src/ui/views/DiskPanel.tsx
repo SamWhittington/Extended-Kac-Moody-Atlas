@@ -3,10 +3,11 @@ import { Field } from '../controls/Field';
 import { Segmented } from '../controls/Segmented';
 import { Slider } from '../controls/Slider';
 import { Toggle } from '../controls/Toggle';
-import { algebraName } from '../format';
+import { algebraName, rootString } from '../format';
 import type { DiskOptions } from '../state';
 import { Panel } from './Chrome';
 import { SubgroupList } from './SubgroupList';
+import { orbitRepresentatives, representative, rootNames } from './words';
 
 /**
  * Why the mirrors of the whole Weyl group cannot be drawn on the plane of this group, or null.
@@ -20,6 +21,25 @@ export function sliceUnavailable(group: Subgroup, info: AlgebraInfo): string | n
     ? 'The plane of a Euclidean group is not a slice of the space the Weyl group acts on'
     : 'This sphere lies in a positive definite subspace, outside the space the Weyl group acts on';
 }
+
+const PICTURES = [
+  {
+    value: 'mirrors',
+    label: 'Mirrors',
+    title: 'The mirrors of all reflections, chambers shaded by parity',
+  },
+  {
+    value: 'tiling',
+    label: 'Tiling',
+    title: 'The omnitruncated tiling: the Cayley graph of the group',
+  },
+  {
+    value: 'graph',
+    label: 'Root graph',
+    title:
+      'The reflection graph of one orbit: the root w⁻¹β at the incentre of the chamber wC (Fig. 2a)',
+  },
+] as const;
 
 export function DiskPanel({
   spec,
@@ -36,34 +56,39 @@ export function DiskPanel({
   options: DiskOptions;
   onChange: (patch: Partial<DiskOptions>) => void;
 }) {
-  const unavailable = sliceUnavailable(groups[index], info);
+  const group = groups[index];
+  const unavailable = sliceUnavailable(group, info);
+  const depthMatters = o.mode === 'graph' || (o.all && !unavailable && info.kind !== 'finite');
   return (
     <Panel title="Triangle groups">
       <SubgroupList
         groups={groups}
         info={info}
         selected={index}
-        onSelect={(group) => onChange({ group })}
+        onSelect={(g) => onChange({ group: g })}
       />
       <Field label="Picture">
         <Segmented
           label="Picture"
-          options={[
-            {
-              value: 'mirrors',
-              label: 'Mirrors',
-              title: 'The mirrors of all reflections, chambers shaded by parity',
-            },
-            {
-              value: 'tiling',
-              label: 'Uniform tiling',
-              title: 'The omnitruncated tiling: the Cayley graph of the group',
-            },
-          ]}
+          options={[...PICTURES]}
           value={o.mode}
           onChange={(mode) => onChange({ mode })}
         />
       </Field>
+      {o.mode === 'graph' && (
+        <Field label="Orbit of">
+          <Segmented
+            label="Orbit of"
+            options={orbitRepresentatives(group.coxeter).map((i) => ({
+              value: i,
+              label: rootNames(group, info)[i],
+              title: rootString(group.roots[i], info.labels),
+            }))}
+            value={representative(group.coxeter, o.base)}
+            onChange={(base) => onChange({ base })}
+          />
+        </Field>
+      )}
       <Toggle
         label={`Every mirror of W(${algebraName(spec)})`}
         checked={o.all}
@@ -74,7 +99,7 @@ export function DiskPanel({
         }
         onChange={(all) => onChange({ all })}
       />
-      {o.all && !unavailable && info.kind !== 'finite' && (
+      {depthMatters && (
         <Field label="Reflection depth" value={o.depth}>
           <Slider
             label="Reflection depth"

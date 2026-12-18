@@ -142,6 +142,45 @@ export interface SliceMirrors {
   depthReached: number;
 }
 
+/** Polygons of a graph: cell k is vertices[offsets[k] .. offsets[k+1]) in order, with its m. */
+export interface Cells {
+  offsets: Uint32Array;
+  vertices: Uint32Array;
+  m: Uint8Array;
+}
+
+export interface ChamberQuery {
+  /** Index of the generator whose orbit is drawn. */
+  base: number;
+  depth: number;
+}
+
+/**
+ * The orbit of a generator β of a rank-3 subgroup, drawn exactly (Fig. 2a of the paper): the
+ * root w⁻¹β, w of minimal length, at the incentre of the chamber wC, in the model coordinates
+ * of the DiskScene. The chambers carrying roots tile a fundamental domain of the stabiliser of
+ * ±β; the edges are those between adjacent chambers, and the cells are the rank-2 polygons.
+ */
+export interface ChamberGraph {
+  /** Number of simple roots of the algebra (length of a coefficient vector). */
+  size: number;
+  count: number;
+  /** count × size: the roots in the basis of the algebra. */
+  coords: Int32Array;
+  depth: Uint16Array;
+  /** count × 3: incentre of the chamber of each root. */
+  positions: Float32Array;
+  /** count × 9: the three vertices of that chamber. */
+  chambers: Float32Array;
+  /** Breadth-first tree towards β: the next root, and the generator (0..2) leading to it; −1 at β. */
+  parent: Int32Array;
+  parentGen: Uint8Array;
+  edges: Uint32Array;
+  edgeGen: Uint8Array;
+  cells: Cells;
+  depthReached: number;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -150,5 +189,6 @@ export interface Engine {
   subgroups(spec: AlgebraSpec, rank: 3 | 4): Subgroup[];
   diskScene(spec: AlgebraSpec, generators: number[][]): DiskScene;
   sliceMirrors(spec: AlgebraSpec, generators: number[][], query: SliceQuery): SliceMirrors;
+  chamberGraph(spec: AlgebraSpec, generators: number[][], query: ChamberQuery): ChamberGraph;
   ballScene(spec: AlgebraSpec, generators: number[][], query: BallQuery): BallScene;
 }

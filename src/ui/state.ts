@@ -16,7 +16,9 @@ export interface RootsOptions {
 
 export interface DiskOptions {
   group: number;
-  mode: 'mirrors' | 'tiling';
+  mode: 'mirrors' | 'tiling' | 'graph';
+  /** The generator whose orbit the reflection graph shows. */
+  base: number;
   /** Draw every mirror of the whole Weyl group that crosses the plane, within this depth. */
   all: boolean;
   depth: number;
@@ -47,7 +49,7 @@ const DEFAULT_STATE: AppState = {
     signed: true,
     prune: true,
   },
-  disk: { group: 0, mode: 'mirrors', all: false, depth: 12 },
+  disk: { group: 0, mode: 'mirrors', base: 0, all: false, depth: 12 },
   ball: { group: 0, depth: 14 },
 };
 
@@ -67,7 +69,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         spec: action.spec,
-        disk: { ...state.disk, group: 0 },
+        disk: { ...state.disk, group: 0, base: 0 },
         ball: { ...state.ball, group: 0 },
       };
     case 'view':
@@ -119,7 +121,7 @@ const CHOICES: Record<string, readonly string[]> = {
   layout: ['coxeter', 'coxeter3d', 'affine3d', 'force'],
   edges: ['reflections', 'nearest', 'coxeter', 'none'],
   colour: ['orbit', 'depth'],
-  mode: ['mirrors', 'tiling'],
+  mode: ['mirrors', 'tiling', 'graph'],
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

@@ -61,3 +61,13 @@ export function orthonormalise(m: Mat, eta: Vec): Mat {
   });
   return Array.from({ length: n }, (_, i) => out.map((c) => c[i]));
 }
+
+export function inverse3(m: Mat): Mat {
+  const [[a, b, c], [d, e, f], [g, h, i]] = m;
+  const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+  return [
+    [(e * i - f * h) / det, (c * h - b * i) / det, (b * f - c * e) / det],
+    [(f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det],
+    [(d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det],
+  ];
+}

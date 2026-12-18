@@ -1,0 +1,64 @@
+import { describe as group, expect, it } from 'vitest';
+import type { AlgebraSpec } from '../src/engine/api';
+import { createEngine } from '../src/engine';
+import { buildAlgebra, pairing } from '../src/engine/algebra/algebra';
+import { form } from '../src/math/forms';
+import { parseSpec } from '../src/spec';
+
+const engine = createEngine();
+const spec = (name: string): AlgebraSpec => parseSpec(name)!;
+const unit = (n: number, i: number) => Array.from({ length: n }, (_, k) => (k === i ? 1 : 0));
+const A1P1 = [0, 1, 2].map((i) => unit(3, i));
+
+group('the exact reflection graph in the disk (Fig. 2a)', () => {
+  // Paper, Fig. 2a: the orbit of α1 of A1+1 within depth 22 has 1894 roots; the graph is the
+  // adjacency graph of their chambers, with squares and hexagons as its cells.
+  it('A1+1, orbit of α1, depth 22: 1894 roots, every edge between adjacent chambers', () => {
+    const g = engine.chamberGraph(spec('A1+1'), A1P1, { base: 0, depth: 22 });
+    expect(g.count).toBe(1894);
+    const alg = buildAlgebra(spec('A1+1'));
+    let all = 0;
+    // Every reflection edge between two roots of the orbit is drawn.
+    const keys = new Map<string, number>();
+    for (let v = 0; v < g.count; v++)
+      keys.set(Array.from(g.coords.subarray(3 * v, 3 * v + 3)).join(), v);
+    for (let v = 0; v < g.count; v++) {
+      const c = Array.from(g.coords.subarray(3 * v, 3 * v + 3));
+      for (let i = 0; i < 3; i++) {
+        const k = alg.cartan[i].reduce((s, a, j) => s + a * c[j], 0);
+        if (k === 0 || (k === 2 && c.join() === unit(3, i).join())) continue;
+        const image = c.map((x, j) => (j === i ? x - k : x));
+        if (keys.has(image.join())) all++;
+      }
+    }
+    // Counted from both ends above; edges hold two indices each.
+    expect(g.edges.length).toBe(all);
+    expect(new Set(g.cells.m)).toEqual(new Set([2, 3]));
+  });
+
+  it('positions are distinct points of the hyperbolic plane, one per chamber', () => {
+    const g = engine.chamberGraph(spec('A1+1'), A1P1, { base: 0, depth: 14 });
+    const seen = new Set<string>();
+    for (let v = 0; v < g.count; v++) {
+      const p = Array.from(g.positions.subarray(3 * v, 3 * v + 3));
+      // Single precision: relative to the size of the coordinates.
+      expect(Math.abs(form([-1, 1, 1], p, p) + 1)).toBeLessThan(1e-6 * p[0] * p[0]);
+      seen.add(p.map((x) => x.toFixed(5)).join());
+    }
+    expect(seen.size).toBe(g.count);
+  });
+
+  it('the tree gives each root its word: following it back reaches β', () => {
+    const alg = buildAlgebra(spec('G2+1'));
+    const sub = engine.subgroups(spec('G2+1'), 3)[0];
+    const g = engine.chamberGraph(spec('G2+1'), sub.roots, { base: 1, depth: 10 });
+    const at = (v: number) => Array.from(g.coords.subarray(v * g.size, (v + 1) * g.size));
+    for (let v = 1; v < g.count; v++) {
+      // The root is the reflection of its parent in the generator: s_β(γ) = γ − 2(γ, β)/(β, β) β.
+      const [gamma, b] = [at(g.parent[v]), sub.roots[g.parentGen[v]]];
+      const k = (2 * pairing(alg.gram, gamma, b)) / pairing(alg.gram, b, b);
+      expect(at(v)).toEqual(gamma.map((x, i) => x - k * b[i]));
+    }
+    expect(at(0)).toEqual(sub.roots[1]);
+  });
+});

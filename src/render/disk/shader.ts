@@ -27,7 +27,7 @@ export const fragmentShader = /* glsl */ `
   uniform float uScale;       // device pixels per unit of z
   uniform float uDpr;
   uniform float uInradius;    // of the chamber, in the model metric
-  uniform int uMode;          // 0 mirrors, 1 uniform tiling
+  uniform int uMode;          // 0 mirrors, 1 uniform tiling, 2 behind the reflection graph
   uniform vec3 uWall[3];
   uniform vec4 uFace[3];      // per vertex region; alpha 0 for an ideal vertex
   uniform vec2 uRay[3];       // from the incentre towards wall i
@@ -43,6 +43,7 @@ export const fragmentShader = /* glsl */ `
   const vec3 ODD = vec3(0.092, 0.118, 0.170);
   const vec3 INK = vec3(0.030, 0.040, 0.060);
   const vec3 RIM = vec3(0.32, 0.40, 0.56);
+  const vec3 GRAPH = vec3(0.42, 0.47, 0.56);
 
   vec3 lift(vec2 z) {
     float r2 = dot(z, z);
@@ -165,6 +166,15 @@ export const fragmentShader = /* glsl */ `
         float c = line(wallPx[i], 0.7 * weight);
         float glow = line(wallPx[i], 3.5 * weight) * 0.18;
         colour = mix(colour, uWall[i], max(c, glow));
+      }
+    } else if (uMode == 2) {
+      // Behind the reflection graph: the tessellation, faint, and the whole Cayley graph in
+      // grey, which is the images of the drawn graph under the stabiliser.
+      colour = mix(EVEN, ODD, 0.4 * flips);
+      limit = EVEN;
+      for (int i = 0; i < 3; i++) colour = mix(colour, uWall[i], 0.35 * line(wallPx[i], 0.5 * weight));
+      for (int i = 0; i < 3; i++) {
+        if (dot(d, uRay[i]) >= 0.0) colour = mix(colour, GRAPH, 0.55 * line(rayPx[i], 0.55 * weight));
       }
     } else {
       vec4 face = vec4(0.0);

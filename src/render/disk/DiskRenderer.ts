@@ -14,14 +14,20 @@ import {
   Vector3,
   Vector4,
 } from 'three';
-import type { DiskScene, SliceMirrors } from '../../engine/api';
+import type { ChamberGraph, DiskScene, Geometry, SliceMirrors } from '../../engine/api';
+import { inverse3 } from '../../math/forms';
 import { FACE_COLOURS, ORBIT_COLOURS, orbitColour } from '../../theme';
 import { Stage } from '../stage';
 import { Gestures, type Point } from './gestures';
+import type { Hover } from '../roots/RootsRenderer';
 import { Navigation } from './navigation';
+import { GraphOverlay } from './overlay';
+import { projectPoint } from './projection';
 import { fragmentShader, vertexShader } from './shader';
 
-export type DiskMode = 'mirrors' | 'tiling';
+export type DiskMode = 'mirrors' | 'tiling' | 'graph';
+
+const MODE: Record<DiskMode, number> = { mirrors: 0, tiling: 1, graph: 2 };
 
 const GEOMETRY = { spherical: 0, euclidean: 1, hyperbolic: 2 };
 /** Disk radius as a fraction of the smaller side of the free area. */
@@ -59,12 +65,18 @@ export class DiskRenderer {
     },
   });
   private readonly gestures: Gestures;
+  private readonly overlay = new GraphOverlay(this.scene);
   private nav: Navigation | null = null;
+  private geometry: Geometry = 'hyperbolic';
+  private graph: ChamberGraph | null = null;
   /** Zoom (1 = fitted) and pan of the disk centre from the centre of the free area, CSS pixels. */
   private zoom = 1;
   private pan = { x: 0, y: 0 };
 
-  constructor(host: HTMLElement) {
+  constructor(
+    host: HTMLElement,
+    private readonly onHover: (hover: Hover | null) => void = () => {},
+  ) {
     this.stage = new Stage(host, () => this.draw());
     const quad = new BufferGeometry();
     quad.setAttribute(
@@ -83,11 +95,14 @@ export class DiskRenderer {
       reset: () => this.reset(),
       changed: this.stage.invalidate,
     });
+    this.stage.canvas.addEventListener('pointermove', this.hover);
+    this.stage.canvas.addEventListener('pointerleave', this.unhover);
   }
 
   /** Show a group, from its fundamental chamber at the centre. */
   show(data: DiskScene): void {
     this.nav = new Navigation(data);
+    this.geometry = data.geometry;
     this.resetView();
     const u = this.material.uniforms;
     u.uGeometry.value = GEOMETRY[data.geometry];
@@ -116,8 +131,16 @@ export class DiskRenderer {
     this.stage.invalidate();
   }
 
+  /** The exact reflection graph of one orbit over the picture (Fig. 2a), or none. */
+  showGraph(graph: ChamberGraph | null, orbit: string): void {
+    this.graph = graph;
+    this.overlay.show(graph, this.geometry, orbit);
+    this.unhover();
+    this.stage.invalidate();
+  }
+
   setMode(mode: DiskMode): void {
-    this.material.uniforms.uMode.value = mode === 'mirrors' ? 0 : 1;
+    this.material.uniforms.uMode.value = MODE[mode];
     this.stage.invalidate();
   }
 
@@ -127,7 +150,10 @@ export class DiskRenderer {
   };
 
   dispose(): void {
+    this.stage.canvas.removeEventListener('pointermove', this.hover);
+    this.stage.canvas.removeEventListener('pointerleave', this.unhover);
     this.gestures.dispose();
+    this.overlay.dispose();
     this.material.uniforms.uExtra.value.dispose();
     this.material.dispose();
     this.stage.dispose();
@@ -201,9 +227,42 @@ export class DiskRenderer {
       v[2][2],
     );
     u.uParity.value = this.nav.parity;
+    const o = this.overlay.uniforms;
+    const m = inverse3(this.nav.absolute);
+    o.uInverse.value.set(
+      ...(m.flat() as [number, number, number, number, number, number, number, number, number]),
+    );
+    o.uGeometry.value = GEOMETRY[this.geometry];
+    o.uCentre.value.copy(u.uCentre.value);
+    o.uScale.value = u.uScale.value;
+    o.uViewport.value.set(this.stage.width * dpr, this.stage.height * dpr);
+    o.uDpr.value = dpr;
     this.stage.renderer.render(this.scene, this.camera);
     return animating;
   }
+
+  /** The root of the graph drawn nearest the pointer, within reach of its point. */
+  private hover = (e: PointerEvent): void => {
+    if (e.buttons || !this.graph || !this.nav) return this.unhover();
+    const rect = this.stage.canvas.getBoundingClientRect();
+    const [x, y] = [e.clientX - rect.left, e.clientY - rect.top];
+    const { cx, cy, scale } = this.frame();
+    const inverse = inverse3(this.nav.absolute);
+    let [best, bestD] = [-1, 12 * 12];
+    for (let v = 0; v < this.graph.count; v++) {
+      const z = projectPoint(
+        this.graph.positions.subarray(3 * v, 3 * v + 3),
+        inverse,
+        GEOMETRY[this.geometry],
+      );
+      if (!z) continue;
+      const d = (cx + z[0] * scale - x) ** 2 + (cy - z[1] * scale - y) ** 2;
+      if (d < bestD) [best, bestD] = [v, d];
+    }
+    this.onHover(best < 0 ? null : { index: best, x, y, width: this.stage.width });
+  };
+
+  private unhover = (): void => this.onHover(null);
 
   private zoomAt({ x, y }: Point, factor: number): void {
     const zoom = Math.min(Math.max(this.zoom * factor, 0.4), 400);

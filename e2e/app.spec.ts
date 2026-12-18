@@ -59,7 +59,7 @@ test('the disk follows the pointer and double-click resets it', async ({ page })
 
 test('view options live in the URL', async ({ page }) => {
   await page.goto('/#G2+1/disk?mode=tiling');
-  await expect(page.getByRole('button', { name: 'Uniform tiling' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Tiling' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -112,5 +112,39 @@ test('the disk can show every mirror of the Weyl group through its plane', async
   await expect(page.getByText(/\+ \d+ further mirrors of W\(G₂⁺¹\) within depth 12/)).toBeVisible();
   await page.goto('/#G2+0/disk');
   await expect(page.getByRole('checkbox')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test('the root graph of Fig. 2a names the Weyl word of a root on hover', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#A1+1/disk?mode=graph&depth=22');
+  await expect(page.getByText('1,894 roots within distance 22 of the generator')).toBeVisible();
+  const box = (await canvas(page).boundingBox())!;
+  let text = '';
+  for (let x = box.x + 200; x < box.x + 420 && !text; x += 4) {
+    for (let y = box.y + 300; y < box.y + 480 && !text; y += 4) {
+      await page.mouse.move(x, y);
+      const tip = page.locator('[class*=tooltip]');
+      if ((await tip.count()) && (await tip.innerText()).includes('w = '))
+        text = await tip.innerText();
+    }
+  }
+  // The displayed root must be w⁻¹α₁ for the displayed word (A1+1: α1, α0, α-1).
+  const [root, line] = text.split('\n');
+  const word = /w = ([^(]+)\(/.exec(line)![1].trim().split(' ');
+  const index: Record<string, number> = { '₁': 0, '₀': 1, '₋₁': 2 };
+  const cartan = [
+    [2, -2, 0],
+    [-2, 2, -1],
+    [0, -1, 2],
+  ];
+  let beta = [1, 0, 0];
+  for (const s of [...word].reverse().map((t) => index[t.slice(1)])) {
+    const c = cartan[s].reduce((sum, a, j) => sum + a * beta[j], 0);
+    beta = beta.map((x, j) => (j === s ? x - c : x));
+  }
+  const shown = [0, 0, 0];
+  for (const [, k, l] of root.matchAll(/(\d*)α([₀₁₋]+)/g)) shown[index[l]] = Number(k || 1);
+  expect(shown).toEqual(beta);
   expect(errors).toEqual([]);
 });
