@@ -1,7 +1,7 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
 
-export type View = 'roots' | 'disk' | 'ball' | 'spectrum';
+export type View = 'roots' | 'disk' | 'billiard' | 'ball' | 'spectrum';
 export type Colouring = 'orbit' | 'depth';
 
 export interface RootsOptions {
@@ -58,9 +58,24 @@ export interface AppState {
   view: View;
   roots: RootsOptions;
   disk: DiskOptions;
+  /** The Billiard view: the disk with its billiard always running, on its own settings. */
+  billiard: DiskOptions;
   ball: BallOptions;
   spectrum: SpectrumOptions;
 }
+
+const DEFAULT_DISK: DiskOptions = {
+  group: 0,
+  mode: 'mirrors',
+  base: 0,
+  all: false,
+  depth: 12,
+  axis: false,
+  billiard: false,
+  start: 'centre',
+  angle: 63,
+  bounces: 40,
+};
 
 const DEFAULT_STATE: AppState = {
   spec: { family: 'E', rank: 8, ext: null },
@@ -76,18 +91,8 @@ const DEFAULT_STATE: AppState = {
     cells: true,
     blocks: true,
   },
-  disk: {
-    group: 0,
-    mode: 'mirrors',
-    base: 0,
-    all: false,
-    depth: 12,
-    axis: false,
-    billiard: false,
-    start: 'centre',
-    angle: 63,
-    bounces: 40,
-  },
+  disk: DEFAULT_DISK,
+  billiard: { ...DEFAULT_DISK, billiard: true },
   ball: { group: 0, depth: 14, axis: false, base: 0 },
   spectrum: { order: 'default', upTo: 10 },
 };
@@ -97,7 +102,7 @@ export type Action =
   | { type: 'spec'; spec: AlgebraSpec }
   | { type: 'view'; view: View }
   | { type: 'roots'; patch: Partial<RootsOptions> }
-  | { type: 'disk'; patch: Partial<DiskOptions> }
+  | { type: 'disk' | 'billiard'; patch: Partial<DiskOptions> }
   | { type: 'ball'; patch: Partial<BallOptions> }
   | { type: 'spectrum'; patch: Partial<SpectrumOptions> };
 
@@ -110,6 +115,7 @@ export function reducer(state: AppState, action: Action): AppState {
         ...state,
         spec: action.spec,
         disk: { ...state.disk, group: 0, base: 0 },
+        billiard: { ...state.billiard, group: 0, base: 0 },
         ball: { ...state.ball, group: 0, base: 0 },
       };
     case 'view':
@@ -117,7 +123,8 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'roots':
       return { ...state, roots: { ...state.roots, ...action.patch } };
     case 'disk':
-      return { ...state, disk: { ...state.disk, ...action.patch } };
+    case 'billiard':
+      return { ...state, [action.type]: { ...state[action.type], ...action.patch } };
     case 'ball':
       return { ...state, ball: { ...state.ball, ...action.patch } };
     case 'spectrum':
@@ -156,7 +163,7 @@ export function validRoots(o: RootsOptions, info: AlgebraInfo): RootsOptions {
   return { ...o, layout, plane: Math.min(o.plane, planes - 1), edges };
 }
 
-const VIEWS: View[] = ['roots', 'disk', 'ball', 'spectrum'];
+const VIEWS: View[] = ['roots', 'disk', 'billiard', 'ball', 'spectrum'];
 
 /** Admissible values of the string options, so that a hand-edited URL cannot break a view. */
 const CHOICES: Record<string, readonly string[]> = {

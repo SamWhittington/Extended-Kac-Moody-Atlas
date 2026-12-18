@@ -21,7 +21,13 @@ export function Sidebar({
       <header className={styles.brand}>
         <img src="./favicon.svg" alt="" width={22} height={22} />
         <span>Kac–Moody Atlas</span>
-        <button type="button" className={styles.close} aria-label="Close menu" onClick={onClose}>
+        <button
+          type="button"
+          className={styles.close}
+          aria-label="Close menu"
+          title="Close the menu"
+          onClick={onClose}
+        >
           ×
         </button>
       </header>

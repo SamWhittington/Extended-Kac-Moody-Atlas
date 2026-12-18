@@ -16,6 +16,7 @@ import type { ViewProps } from './types';
 import { useRenderer } from './useRenderer';
 import { generatorNames, rootNames } from './words';
 import styles from './views.module.css';
+import { ABOUT } from './about';
 
 /** Mirror circles smaller than this (radians) are left out: they are below a pixel. */
 const MIN_ANGLE = 0.012;
@@ -65,7 +66,7 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
       />
       <Progress active={groups.loading || scene.loading || axis.loading} fraction={null} />
       {info && list && !empty && (
-        <Panel title="Tetrahedral groups">
+        <Panel title="Tetrahedral groups" about={ABOUT.ball}>
           <SubgroupList
             groups={list}
             info={info}
@@ -75,6 +76,7 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
           <Field label="Reflection depth" value={limit === null ? depth : `${limit} (limit)`}>
             <Slider
               label="Reflection depth"
+              title="Draw the mirrors of the roots reached by at most this many reflections"
               value={depth}
               min={1}
               max={MAX_DEPTH}
@@ -94,14 +96,19 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
                 options={group.roots.map((r, i) => ({
                   value: i,
                   label: rootNames(group, info)[i],
-                  title: rootString(r, info.labels),
+                  title: `Mark the Coxeter orbit wᵏβ of β = ${rootString(r, info.labels)}`,
                 }))}
                 value={base}
                 onChange={(b) => set({ base: b })}
               />
             </Field>
           )}
-          <Toggle label="Rotate" checked={spin} onChange={setSpin} />
+          <Toggle
+            label="Rotate"
+            title="Turn the ball slowly about the vertical axis"
+            checked={spin}
+            onChange={setSpin}
+          />
         </Panel>
       )}
       {info && group && scene.data && !empty && (

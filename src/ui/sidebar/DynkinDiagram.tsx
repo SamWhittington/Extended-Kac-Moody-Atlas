@@ -87,10 +87,13 @@ export function DynkinDiagram({ info }: { info: AlgebraInfo }) {
   );
 }
 
-/** Single, double or triple bond; arrows point to the shorter root (both ways for A₁⁽¹⁾). */
+/**
+ * Single to quadruple bond (A₂⁽²⁾); arrows point to the shorter root (both ways for A₁⁽¹⁾,
+ * drawn double as in Kac).
+ */
 function Bond({ a, b, aij, aji }: { a: number[]; b: number[]; aij: number; aji: number }) {
   const product = aij * aji;
-  const lines = product === 4 ? 2 : product;
+  const lines = product === 4 && aij === aji ? 2 : product;
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
   const len = Math.hypot(dx, dy);
   const [ux, uy] = [dx / len, dy / len];

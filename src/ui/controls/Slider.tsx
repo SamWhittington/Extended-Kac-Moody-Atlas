@@ -7,6 +7,7 @@ export function Slider({
   step = 1,
   onChange,
   label,
+  title,
 }: {
   value: number;
   min: number;
@@ -14,12 +15,15 @@ export function Slider({
   step?: number;
   onChange: (value: number) => void;
   label: string;
+  /** What the value controls, shown on hover. */
+  title: string;
 }) {
   return (
     <input
       className={styles.slider}
       type="range"
       aria-label={label}
+      title={title}
       min={min}
       max={max}
       step={step}

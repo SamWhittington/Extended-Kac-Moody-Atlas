@@ -3,12 +3,13 @@ import { Field } from '../controls/Field';
 import { Segmented } from '../controls/Segmented';
 import { Slider } from '../controls/Slider';
 import { useEngine } from '../engine';
-import { algebraName, polynomial } from '../format';
+import { algebraName, polynomial, subscript, superscript } from '../format';
 import type { SpectrumOptions } from '../state';
-import { Notice, Panel, Progress, Status } from './Chrome';
+import { FactList, Notice, Panel, Progress, Status, type Fact } from './Chrome';
 import { ComplexPlane, TowerChart } from './SpectrumPlots';
 import styles from './SpectrumView.module.css';
 import type { ViewProps } from './types';
+import { ABOUT } from './about';
 
 const MAX_LEVEL = 20;
 
@@ -23,7 +24,7 @@ export default function SpectrumView({
   dispatch,
 }: ViewProps<SpectrumOptions>) {
   // The cycles of A_r (r ≥ 2) have several classes of Coxeter elements; trees one.
-  const cycle = spec.family === 'A' && spec.rank >= 2;
+  const cycle = spec.family === 'A' && spec.rank >= 2 && !spec.twist;
   const order =
     cycle && (spec.rank % 2 === 0 || options.order === 'standard') ? 'standard' : 'default';
   const level = spec.ext ?? -1;
@@ -42,35 +43,36 @@ export default function SpectrumView({
         </div>
       )}
       {info && (
-        <Panel title="Spectrum">
+        <Panel title="Spectrum" about={ABOUT.spectrum}>
           {cycle && (
             <Field label="Coxeter element">
-              <Segmented
-                label="Coxeter element"
-                options={[
-                  ...(spec.rank % 2
-                    ? [
-                        {
-                          value: 'default' as const,
-                          label: 'Bipartite',
-                          title: 'The bipartite class',
-                        },
-                      ]
-                    : []),
-                  {
-                    value: 'standard' as const,
-                    label: 'Cyclic',
-                    title: 'In the standard order α₁ … α_r, α₀, α₋₁ …: the cyclic class',
-                  },
-                ]}
-                value={order}
-                onChange={(o) => set({ order: o })}
-              />
+              {spec.rank % 2 ? (
+                <Segmented
+                  label="Coxeter element"
+                  options={[
+                    { value: 'default', label: 'Bipartite', title: 'The bipartite class' },
+                    {
+                      value: 'standard',
+                      label: 'Cyclic',
+                      title: 'In the standard order α₁ … α_r, α₀, α₋₁ …: the cyclic class',
+                    },
+                  ]}
+                  value={order}
+                  onChange={(o) => set({ order: o })}
+                />
+              ) : (
+                // A cycle of odd length is not bipartite: there is nothing to choose.
+                <p className={styles.note}>
+                  Cyclic, in the order α₁ … α<sub>r</sub>, α₀, α₋₁ …: the cycle of the affine
+                  diagram has odd length, so there is no bipartite class
+                </p>
+              )}
             </Field>
           )}
           <Field label="Tower up to n" value={upTo}>
             <Slider
               label="Tower up to n"
+              title="Compute the members g⁺ⁿ of the tower up to this n"
               value={upTo}
               min={Math.max(1, level)}
               max={MAX_LEVEL}
@@ -107,7 +109,7 @@ function Facts({
   rank: number;
 }) {
   const n = data.members.length - 1;
-  const items: { title: string; body: string; poly?: string }[] = [];
+  const items: Fact[] = [];
   if (current.minimal) {
     items.push({
       title: current.kind === 'salem' ? 'A Salem number' : 'A quadratic Pisot number',
@@ -115,8 +117,7 @@ function Facts({
       poly: polynomial(current.minimal, 'x'),
     });
     for (const note of current.notes) items.push({ title: 'Of note', body: note });
-    if (current.same.length)
-      items.push({ title: 'The same λ', body: current.same.slice(0, 8).join(', ') });
+    if (current.same.length) items.push({ title: 'The same λ', body: names(current.same, 8) });
   } else {
     items.push({ title: 'λ = 1', body: `χ = ${current.factorisation}` });
   }
@@ -135,22 +136,29 @@ function Facts({
   if (data.fused.length)
     items.push({
       title: 'Fused towers',
-      body: `the same λₙ for every n: ${data.fused.join(', ')}`,
+      body: `the same λₙ for every n: ${names(data.fused)}`,
     });
   if (data.diagonal)
     items.push({
       title: 'On the diagonal',
       body: `χ(Aᵣ⁺ʳ) = (t² − 3t + 1)σᵣσᵣ₋₁ for every r (6.3): here r = ${rank}, and λ = φ² at n = r`,
     });
-  return (
-    <ul className={styles.facts}>
-      {items.map((item) => (
-        <li key={item.title + item.body}>
-          <strong>{item.title}</strong>
-          <span>{item.body}</span>
-          {item.poly && <div className={styles.poly}>{item.poly}</div>}
-        </li>
-      ))}
-    </ul>
-  );
+  return <FactList items={items} />;
+}
+
+/**
+ * Towers and members of the census in type, the first few: 'C3+1' as C₃⁺¹, 'A5(2)' as A₅⁽²⁾,
+ * 'A3 (cyclic)+2' as A₃⁺² (cyclic). A word joiner keeps a name on one line.
+ */
+function names(list: string[], shown = Infinity): string {
+  const typeset = list.slice(0, shown).map((name) => {
+    const m = /^([A-G])(\d+)(\(\d\))?( \(\w+\))?(\+\d+)?$/.exec(name);
+    if (!m) return name;
+    const [, f, r, twist = '', order = '', ext = ''] = m;
+    return (
+      [f, subscript(r), superscript(twist), superscript(ext)].filter(Boolean).join('\u2060') + order
+    );
+  });
+  const more = list.length - typeset.length;
+  return typeset.join(', ') + (more > 0 ? ` and ${more} more` : '');
 }

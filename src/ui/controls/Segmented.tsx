@@ -5,7 +5,8 @@ export interface Option<T> {
   value: T;
   label: ReactNode;
   disabled?: boolean;
-  title?: string;
+  /** What choosing it does, shown on hover. */
+  title: string;
 }
 
 export function Segmented<T extends string | number | null>({

@@ -88,7 +88,7 @@ test('the invariants agree with the literature', async ({ page }) => {
   await expect(fact(page, 'Spectral radius ρ(w)')).toHaveText('1.176280818'); // Lehmer's number
   await expect(fact(page, 'det B')).toHaveText('−1');
   await page.goto('/#G2+1');
-  await expect(fact(page, 'Spectral radius ρ(w)')).toHaveText('1.722083806'); // paper, Table 4
+  await expect(fact(page, 'Spectral radius ρ(w)')).toHaveText('1.722083806'); // paper, Table 5
   await page.goto('/#A1+1');
   await expect(fact(page, 'Spectral radius ρ(w)')).toHaveText('2.618033989'); // φ²
   await expect(fact(page, 'Signature')).toHaveText('(2, 1)');
@@ -137,7 +137,7 @@ test('the root system view: every layout, plane, edge mode and toggle', async ({
   await controls.getByText('Prune loose ends').click();
   await expect(status(page)).toBeVisible();
   await page.goto('/#E6+0/roots?layout=affine3d');
-  await controls.getByText('Rotate').click();
+  await controls.getByText('Rotate', { exact: true }).click();
   await expect(status(page)).toBeVisible();
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
@@ -192,7 +192,7 @@ test('the ball view: every tetrahedral group, depth and rotation', async ({ page
   await page.goto('/#A1+2/ball');
   const controls = panel(page);
   // Without rotation the page draws only on change, so software GL keeps up.
-  await controls.getByText('Rotate').click();
+  await controls.getByText('Rotate', { exact: true }).click();
   const items = controls.getByRole('option');
   await expect(items.first()).toBeVisible();
   for (const { index, symbol } of await oneOfEachKind(items)) {
@@ -252,7 +252,7 @@ test('the Coxeter axis in the disk and the ball (Sect. 6.5)', async ({ page }) =
   const errors = watchErrors(page);
   await page.goto('/#A1+1/disk');
   const controls = panel(page);
-  await controls.getByText('Coxeter axis').click();
+  await controls.getByText('Coxeter axis', { exact: true }).click();
   // A1+1: λ = φ², so w = s₁s₋₁s₀ (bipartite) moves its axis by log φ² = 0.9624.
   await expect(page.getByText('w = s₁s₋₁s₀ glides along its axis by log λ = 0.9624')).toBeVisible();
   await expect(page.getByText(/The mirrors of wᵏα₁, k = −6…6, cross it log λ apart/)).toBeVisible();
@@ -265,10 +265,10 @@ test('the Coxeter axis in the disk and the ball (Sect. 6.5)', async ({ page }) =
   // A Euclidean group has no axis.
   await page.goto('/#G2+0/disk');
   await expect(controls.getByRole('checkbox', { name: 'Coxeter axis' })).toBeDisabled();
-  // The ball: G2+1, λ = 1.722083806 (Table 4), log λ = 0.5435, and a turn about the axis.
+  // The ball: G2+1, λ = 1.722083806 (Table 5), log λ = 0.5435, and a turn about the axis.
   await page.goto('/#G2+1/ball');
-  await controls.getByText('Rotate').click();
-  await controls.getByText('Coxeter axis').click();
+  await controls.getByText('Rotate', { exact: true }).click();
+  await controls.getByText('Coxeter axis', { exact: true }).click();
   await expect(
     page.getByText(/moves along its axis by log λ = 0\.5435, turning \d+\.\d° about it/),
   ).toBeVisible();
@@ -305,13 +305,82 @@ test('the cosmological billiard of AE3 (Sect. 10)', async ({ page }) => {
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
+test('the twisted towers of Sect. 9: picked, named and described', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#A4+1');
+  const heading = page.getByRole('heading', { level: 1 });
+  const picker = sidebar(page);
+  await picker.getByRole('button', { name: 'Twisted A⁽²⁾' }).click();
+  await expect(heading).toHaveText('A₄⁽²⁾⁺¹');
+  await expect(page).toHaveURL(/#A4\(2\)\+1\//);
+  await expect(picker.getByRole('button', { name: 'Finite' })).toBeDisabled();
+  // A_{2ℓ}^{(2)}, ℓ = 2: three root lengths, det A_n = −2n, the head B2.
+  await expect(fact(page, 'Weyl orbits')).toHaveText('3 · long, intermediate, short');
+  await expect(fact(page, 'det A')).toHaveText('−2 = −1 · det A(B₂)');
+  await expect(fact(page, 'Root lattice')).toHaveText('Q(B₂) ⊕ Π¹·¹');
+  await picker.getByRole('button', { name: 'increase extension' }).click();
+  await expect(fact(page, 'det A')).toHaveText('−4 = −2 · det A(B₂)');
+  // Its spectra are those of C2: λ1 is the λ of C2+1 (Table 5), the limit 1 + √2.
+  await page.goto('/#A4(2)+1/spectrum');
+  await expect(page.getByText(/^λ = 2\.0810189966 for A₄⁽²⁾⁺¹/)).toBeVisible();
+  await expect(panel(page).getByText('λₙ ↗ λ∞ = 2.4142135624')).toBeVisible();
+  // D4(3): only rank 4; back to untwisted D keeps the rank.
+  await picker.getByRole('button', { name: 'D', exact: true }).click();
+  await picker.getByRole('button', { name: 'Twisted D⁽³⁾' }).click();
+  await expect(heading).toHaveText('D₄⁽³⁾⁺¹');
+  await picker.getByRole('button', { name: 'Untwisted' }).click();
+  await expect(heading).toHaveText('D₄⁺¹');
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
+});
+
+test('the Billiard view: the table, its controls and what Sect. 10 says', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#E8+1/roots');
+  await page.getByRole('button', { name: 'Billiard' }).click();
+  await expect(page).toHaveURL(/#E8\+1\/billiard/);
+  const controls = panel(page);
+  await expect(page.getByText(/^40 bounces: /)).toBeVisible();
+  await expect(controls.getByText('E₁₀: eleven-dimensional supergravity')).toBeVisible();
+  await expect(controls.getByText('1 class of walls')).toBeVisible();
+  // log λ1 of E10 = log 1.17628 (Lehmer), rising to the log of the plastic number.
+  await expect(
+    controls.getByText('A periodic trajectory of length log λ = 0.162358'),
+  ).toBeVisible();
+  await expect(
+    controls.getByText(/log λ∞ = 0\.281200, the logarithm of the plastic number/),
+  ).toBeVisible();
+  await expect(
+    controls.getByText(
+      /the walls of α₁ … α₈, α₀ meet at the ideal vertex \[δ\], whose stabiliser is W\(E₈⁽¹⁾\): a trajectory inside it wanders in 8 directions/,
+    ),
+  ).toBeVisible();
+  await controls.getByRole('slider', { name: 'Bounces' }).fill('90');
+  await expect(page.getByText(/^90 bounces: /)).toBeVisible();
+  // The settings are its own: the disk view has no billiard running.
+  await page.getByRole('button', { name: 'Poincaré disk' }).click();
+  await expect(page.getByText(/bounces: /)).toHaveCount(0);
+  // AE3: two classes of walls of the same length; A2+2: the cusp fixed by W(Â2) × W(A1).
+  await page.goto('/#A1+1/billiard');
+  await expect(controls.getByText('AE₃: pure gravity in 4 dimensions')).toBeVisible();
+  await expect(controls.getByText(/two have roots of the same length/)).toBeVisible();
+  await page.goto('/#A2+2/billiard');
+  await expect(
+    controls.getByText(/α₁, α₂, α₀, α₋₂ meet .* W\(A₂⁽¹⁾\) × W\(A₁\): .* 2 directions/),
+  ).toBeVisible();
+  await expect(controls.getByText('A loop round the tube')).toBeVisible();
+  // No billiard for a finite algebra.
+  await page.goto('/#E8/billiard');
+  await expect(page.getByText(/choose an extended algebra/)).toBeVisible();
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
+});
+
 test('the Spectrum view states what the paper does', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#E8+1/roots');
   await page.getByRole('button', { name: 'Spectrum' }).click();
   await expect(page).toHaveURL(/#E8\+1\/spectrum/);
   const controls = panel(page);
-  // Table 5 and Table limits: Lehmer's number, rising to the plastic number.
+  // Tables 5 and 3: Lehmer's number, rising to the plastic number.
   await expect(
     page.getByText('λ = 1.1762808183 for E₈⁺¹, a Salem number of degree 10'),
   ).toBeVisible();
@@ -333,18 +402,25 @@ test('the Spectrum view states what the paper does', async ({ page }) => {
     page.getByText('λ = 2.6180339887 for A₄⁺⁴, a quadratic Pisot number of degree 2'),
   ).toBeVisible();
   await expect(controls.getByText(/^χ\(Aᵣ⁺ʳ\) = \(t² − 3t \+ 1\)σᵣσᵣ₋₁ for every r/)).toBeVisible();
-  // Two classes for A3: bipartite (= B2 = C2) and cyclic (Table 4).
+  // Two classes for A3: bipartite (= B2 = C2) and cyclic (Tables 1 and 5).
   await page.goto('/#A3+1/spectrum');
   await expect(page.getByText(/^λ = 2\.08101\d+ for A₃⁺¹/)).toBeVisible();
   await controls.getByRole('button', { name: 'Cyclic', exact: true }).click();
   await expect(page.getByText(/^λ = 2\.29663\d+ for A₃⁺¹/)).toBeVisible();
-  // Folding: G2, B3 and D4 are fused.
+  // Folding: G2, B3 and D4 are fused, and so are the duals A5(2) of B3 and D4(3) of G2 (Sect. 9).
   await page.goto('/#G2+1/spectrum');
-  await expect(controls.getByText('the same λₙ for every n: B3, D4')).toBeVisible();
+  const j = '\u2060';
+  await expect(
+    controls.getByText(`the same λₙ for every n: B${j}₃, D${j}₄, A${j}₅${j}⁽²⁾, D${j}₄${j}⁽³⁾`),
+  ).toBeVisible();
+  // A2 has only the cyclic class: a statement, not a button that does nothing.
+  await page.goto('/#A2+1/spectrum');
+  await expect(controls.getByText(/^Cyclic, in the order α₁ … αr, α₀, α₋₁ …/)).toBeVisible();
+  await expect(controls.getByRole('button', { name: 'Cyclic' })).toHaveCount(0);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
-test('blocks, sheets and trees (Props. 4–6, Fig. cells)', async ({ page }) => {
+test('blocks, sheets and trees (Props. 4.2–4.4, Fig. 3)', async ({ page }) => {
   const errors = watchErrors(page);
   const controls = panel(page);
   // (b) The free sheet of G2+1: the paper's β, level 6, the tiling 4.6.12.
@@ -357,7 +433,7 @@ test('blocks, sheets and trees (Props. 4–6, Fig. cells)', async ({ page }) => 
   await controls.getByRole('button', { name: 'Free sheet' }).click();
   await expect(
     page.getByText(
-      'Free orbit (Prop. 4) of β = 12α₁ + 9α₂ + 7α₀ + 6α₋₁, level 6: the tiling 4.6.12',
+      'Free orbit (Prop. 4.2) of β = 12α₁ + 9α₂ + 7α₀ + 6α₋₁, level 6: the tiling 4.6.12',
     ),
   ).toBeVisible();
   // (c) The tube of A2+1 and its winding cycle.
@@ -368,23 +444,25 @@ test('blocks, sheets and trees (Props. 4–6, Fig. cells)', async ({ page }) => 
     .filter({ hasText: 'parabolic' })
     .click();
   await expect(
-    page.getByText('Vermilion: the winding cycle (Prop. 5), once round the tube'),
+    page.getByText('Vermilion: the winding cycle (Prop. 4.3), once round the tube'),
   ).toBeVisible();
   await page.goto('/#A3+1/roots?layout=force2d&depth=8&signed=false&edges=reflections');
   await expect(
-    page.getByText('Vermilion: the winding cycle (Prop. 5), which no polygons fill'),
+    page.getByText('Vermilion: the winding cycle (Prop. 4.3), which no polygons fill'),
   ).toBeVisible();
   // (a) The tree of blocks of A1+2.
   await page.goto('/#A1+2/roots?layout=force2d&depth=11&signed=false&edges=reflections');
   await expect(
-    page.getByText(/^Tree of blocks: \d+ orbits of W\(A₁ × A₂\) and W\(A₃\), a tree \(Prop\. 6\)$/),
+    page.getByText(
+      /^Tree of blocks: \d+ orbits of W\(A₁ × A₂\) and W\(A₃\), a tree \(Prop\. 4\.4\)$/,
+    ),
   ).toBeVisible();
   await controls.getByText('Tree of blocks').click();
   await expect(page.getByText(/^Tree of blocks: /)).toHaveCount(0);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
-test('Weyl orbits: Table 3, and the parity that splits the long roots (Sect. 4.1)', async ({
+test('Weyl orbits: Table 2, and the parity that splits the long roots (Sect. 4.1)', async ({
   page,
 }) => {
   const errors = watchErrors(page);

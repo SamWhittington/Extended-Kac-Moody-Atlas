@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { AlgebraInfo, AlgebraSpec, Subgroup } from '../../engine/api';
 import { Field } from '../controls/Field';
 import { Segmented } from '../controls/Segmented';
@@ -7,6 +8,7 @@ import { algebraName, rootString } from '../format';
 import { SHEET, type DiskOptions } from '../state';
 import { Panel } from './Chrome';
 import { SubgroupList } from './SubgroupList';
+import { ABOUT } from './about';
 import { orbitRepresentatives, representative, rootNames } from './words';
 
 /**
@@ -48,6 +50,8 @@ export function DiskPanel({
   index,
   options: o,
   onChange,
+  table = false,
+  children,
 }: {
   spec: AlgebraSpec;
   info: AlgebraInfo;
@@ -55,19 +59,68 @@ export function DiskPanel({
   index: number;
   options: DiskOptions;
   onChange: (patch: Partial<DiskOptions>) => void;
+  /** The Billiard view: the billiard always on, its controls and then the view's facts first. */
+  table?: boolean;
+  children?: ReactNode;
 }) {
   const group = groups[index];
   const unavailable = sliceUnavailable(group, info);
   const hyperbolic = group.geometry === 'hyperbolic';
   const depthMatters = o.mode === 'graph' || (o.all && !unavailable && info.kind !== 'finite');
+  const billiardControls = (
+    <>
+      <Field label="Start">
+        <Segmented
+          label="Start"
+          options={[
+            { value: 'centre', label: 'Centre', title: 'From the centre of the chamber' },
+            {
+              value: 'axis',
+              label: 'Coxeter axis',
+              title: 'Along the axis of w: a periodic trajectory',
+            },
+          ]}
+          value={o.start}
+          onChange={(start) => onChange({ start })}
+        />
+      </Field>
+      {o.start === 'centre' && (
+        <Field label="Direction" value={`${o.angle}°`}>
+          <Slider
+            label="Direction"
+            title="The direction in which the ball leaves the centre of the chamber, in degrees"
+            value={o.angle}
+            min={0}
+            max={359}
+            onChange={(angle) => onChange({ angle })}
+          />
+        </Field>
+      )}
+      <Field label="Bounces" value={o.bounces}>
+        <Slider
+          label="Bounces"
+          title="How many times the ball reflects off a wall"
+          value={o.bounces}
+          min={3}
+          max={200}
+          onChange={(bounces) => onChange({ bounces })}
+        />
+      </Field>
+    </>
+  );
   return (
-    <Panel title="Triangle groups">
+    <Panel
+      title={table ? 'Billiard' : 'Triangle groups'}
+      about={table ? ABOUT.billiard : ABOUT.disk}
+    >
       <SubgroupList
         groups={groups}
         info={info}
         selected={index}
         onSelect={(g) => onChange({ group: g })}
       />
+      {table && hyperbolic && billiardControls}
+      {table && children}
       <Field label="Picture">
         <Segmented
           label="Picture"
@@ -86,7 +139,7 @@ export function DiskPanel({
                 (i) => ({
                   value: i,
                   label: rootNames(group, info)[i],
-                  title: rootString(group.roots[i], info.labels),
+                  title: `${o.mode === 'graph' ? 'Draw the reflection graph of the orbit' : 'Mark the Coxeter orbit wᵏβ'} of β = ${rootString(group.roots[i], info.labels)}`,
                 }),
               ),
               // The affine Weyl group also has free orbits, of roots of non-zero level.
@@ -95,7 +148,7 @@ export function DiskPanel({
                     {
                       value: SHEET,
                       label: 'Free sheet',
-                      title: rootString(group.sheet, info.labels),
+                      title: `Draw the free orbit of β = ${rootString(group.sheet, info.labels)}, a copy of the Cayley graph (Prop. 4.2)`,
                     },
                   ]
                 : []),
@@ -132,60 +185,25 @@ export function DiskPanel({
         }
         onChange={(all) => onChange({ all })}
       />
-      <Toggle
-        label="Billiard"
-        checked={o.billiard && hyperbolic}
-        disabled={!hyperbolic}
-        title={
-          hyperbolic
-            ? 'A ball bouncing in the chamber, and its unfolding: one geodesic across the chambers (Sect. 10). In the chamber of AE₃ this is gravity near a singularity.'
-            : 'The billiard is drawn for hyperbolic groups'
-        }
-        onChange={(billiard) => onChange({ billiard })}
-      />
-      {o.billiard && hyperbolic && (
-        <>
-          <Field label="Start">
-            <Segmented
-              label="Start"
-              options={[
-                { value: 'centre', label: 'Centre', title: 'From the centre of the chamber' },
-                {
-                  value: 'axis',
-                  label: 'Coxeter axis',
-                  title: 'Along the axis of w: a periodic trajectory',
-                },
-              ]}
-              value={o.start}
-              onChange={(start) => onChange({ start })}
-            />
-          </Field>
-          {o.start === 'centre' && (
-            <Field label="Direction" value={`${o.angle}°`}>
-              <Slider
-                label="Direction"
-                value={o.angle}
-                min={0}
-                max={359}
-                onChange={(angle) => onChange({ angle })}
-              />
-            </Field>
-          )}
-          <Field label="Bounces" value={o.bounces}>
-            <Slider
-              label="Bounces"
-              value={o.bounces}
-              min={3}
-              max={200}
-              onChange={(bounces) => onChange({ bounces })}
-            />
-          </Field>
-        </>
+      {!table && (
+        <Toggle
+          label="Billiard"
+          checked={o.billiard && hyperbolic}
+          disabled={!hyperbolic}
+          title={
+            hyperbolic
+              ? 'A ball bouncing in the chamber, and its unfolding: one geodesic across the chambers (Sect. 10). In the chamber of AE₃ this is gravity near a singularity.'
+              : 'The billiard is drawn for hyperbolic groups'
+          }
+          onChange={(billiard) => onChange({ billiard })}
+        />
       )}
+      {o.billiard && hyperbolic && !table && billiardControls}
       {depthMatters && (
         <Field label="Reflection depth" value={o.depth}>
           <Slider
             label="Reflection depth"
+            title="How far from the generators roots and mirrors are drawn, in reflections"
             value={o.depth}
             min={2}
             max={24}

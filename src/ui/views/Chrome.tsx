@@ -1,8 +1,16 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import styles from './views.module.css';
 
-/** Floating control panel; collapsible on small screens. */
-export function Panel({ title, children }: { title: string; children: ReactNode }) {
+/** Floating control panel, with an account of the view on top; collapsible on small screens. */
+export function Panel({
+  title,
+  about,
+  children,
+}: {
+  title: string;
+  about?: ReactNode;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(() => window.innerWidth > 640);
   return (
     <div className={styles.panel} data-open={open}>
@@ -11,6 +19,7 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
         className={styles.panelHead}
         onClick={() => setOpen(!open)}
         aria-expanded={open}
+        title={open ? 'Fold the panel away' : 'Open the panel'}
       >
         <span>{title}</span>
         <svg
@@ -24,8 +33,46 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>
-      {open && <div className={styles.panelBody}>{children}</div>}
+      {open && (
+        <div className={styles.panelBody}>
+          {about && <About id={title}>{about}</About>}
+          {children}
+        </div>
+      )}
     </div>
+  );
+}
+
+/** What a view shows, open until the reader folds it away, which this browser remembers. */
+function About({ id, children }: { id: string; children: ReactNode }) {
+  const key = `km-atlas:about:${id}`;
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== 'closed';
+    } catch {
+      return true;
+    }
+  });
+  // The summary's click (also Enter and Space) toggles; the native toggle event would race it.
+  const toggle = (e: MouseEvent) => {
+    e.preventDefault();
+    setOpen(!open);
+    try {
+      localStorage.setItem(key, open ? 'closed' : 'open');
+    } catch {
+      // Storage may be blocked; the choice then lasts the session.
+    }
+  };
+  return (
+    <details className={styles.about} open={open}>
+      <summary
+        title={open ? 'Hide this explanation' : 'Show what this view shows'}
+        onClick={toggle}
+      >
+        About this view
+      </summary>
+      {children}
+    </details>
   );
 }
 
@@ -65,5 +112,26 @@ export function Notice({
     <div className={styles.notice} data-tone={tone}>
       {children}
     </div>
+  );
+}
+
+export interface Fact {
+  title: string;
+  body: string;
+  poly?: string;
+}
+
+/** Statements a view makes from the computed data, each with a short heading. */
+export function FactList({ items }: { items: Fact[] }) {
+  return (
+    <ul className={styles.facts}>
+      {items.map((item) => (
+        <li key={item.title + item.body}>
+          <strong>{item.title}</strong>
+          <span>{item.body}</span>
+          {item.poly && <div className={styles.poly}>{item.poly}</div>}
+        </li>
+      ))}
+    </ul>
   );
 }

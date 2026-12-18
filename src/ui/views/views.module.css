@@ -40,6 +40,25 @@
   transform: rotate(-90deg);
 }
 
+.about {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.about summary {
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.about p {
+  margin: 8px 0 0;
+}
+
 .panelBody {
   display: grid;
   /* Rows keep their height (the list scrolls within its own cap); the body scrolls. */
@@ -224,4 +243,31 @@
   .card {
     display: none;
   }
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.facts strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.facts span {
+  color: var(--muted);
+}
+
+.poly {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text);
+  word-break: break-word;
 }

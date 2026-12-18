@@ -6,7 +6,7 @@ const VERMILION = '#f2805a';
 const BLUE = '#5aa2ff';
 
 /**
- * The tree of blocks (Prop. 6, Fig. cells a): a vermilion disc for each orbit of W(A_1 × A_n)
+ * The tree of blocks (Prop. 4.4, Fig. 3a): a vermilion disc for each orbit of W(A_1 × A_n)
  * and a blue square for each orbit of W(A_{n+1}), of area growing with its roots, joined where
  * they share an orbit of W(A_n); radially from the block of α_1, which is circled.
  */
@@ -86,7 +86,7 @@ export function BlockTreeCard({ tree, n }: { tree: BlockTree; n: number }) {
       </svg>
       <figcaption>
         Tree of blocks: {count} orbits of W(A₁ × A{sub(n)}) and W(A{sub(n + 1)})
-        {tree.tree ? ', a tree (Prop. 6)' : ', not a tree: this should not happen'}
+        {tree.tree ? ', a tree (Prop. 4.4)' : ', not a tree: this should not happen'}
       </figcaption>
     </figure>
   );

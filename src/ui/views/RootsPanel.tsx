@@ -5,13 +5,23 @@ import { Slider } from '../controls/Slider';
 import { Toggle } from '../controls/Toggle';
 import { defaultEdges, rootLayouts, type Colouring, type RootsOptions } from '../state';
 import { Panel } from './Chrome';
+import { ABOUT } from './about';
 
-const LAYOUT_LABEL: Record<RootLayout, string> = {
-  coxeter: 'Coxeter plane',
-  coxeter3d: '3D',
-  affine3d: 'Levels',
-  force2d: 'Graph',
-  force: 'Graph 3D',
+const LAYOUT: Record<RootLayout, { label: string; title: string }> = {
+  coxeter: {
+    label: 'Coxeter plane',
+    title: 'Project the roots onto a plane in which the Coxeter element w acts as a rotation',
+  },
+  coxeter3d: { label: '3D', title: 'The roots of the finite algebra in Euclidean space' },
+  affine3d: {
+    label: 'Levels',
+    title: 'Each affine root as its finite part in the Coxeter plane of g, raised by its level',
+  },
+  force2d: {
+    label: 'Graph',
+    title: 'The reflection graph β — sᵢβ laid out in the plane, one Weyl orbit per panel',
+  },
+  force: { label: 'Graph 3D', title: 'The reflection graph β — sᵢβ laid out in space' },
 };
 
 const isGraph = (layout: RootLayout) => layout === 'force' || layout === 'force2d';
@@ -41,11 +51,11 @@ export function RootsPanel({
     ? `exponent ${Math.round((angle * h) / (2 * Math.PI))}`
     : `${(angle / Math.PI).toFixed(3)}π`;
   return (
-    <Panel title="Root system">
+    <Panel title="Root system" about={ABOUT.roots}>
       <Field label="Layout">
         <Segmented
           label="Layout"
-          options={rootLayouts(info).map((l) => ({ value: l, label: LAYOUT_LABEL[l] }))}
+          options={rootLayouts(info).map((l) => ({ value: l, ...LAYOUT[l] }))}
           value={o.layout}
           // Projections read best with ±roots; graphs, as in the paper, with positive roots.
           onChange={(layout) =>
@@ -57,6 +67,7 @@ export function RootsPanel({
         <Field label="Rotation plane of w" value={planeLabel}>
           <Slider
             label="Rotation plane"
+            title="Which rotation plane of w to project onto: each has its own angle of rotation"
             value={o.plane}
             min={0}
             max={angles.length - 1}
@@ -71,6 +82,7 @@ export function RootsPanel({
         >
           <Slider
             label="Reflection depth"
+            title="Show the roots reached from a simple root by at most this many reflections"
             value={o.depth}
             min={1}
             max={MAX_DEPTH}
@@ -92,9 +104,11 @@ export function RootsPanel({
               value: 'nearest',
               label: 'Nearest',
               disabled: !finite,
-              title: 'Pairs of roots at the smallest distance',
+              title: finite
+                ? 'Join the pairs of roots at the smallest distance: the edges of the root polytope'
+                : 'Only finite root systems have a nearest-neighbour polytope',
             },
-            { value: 'none', label: 'None' },
+            { value: 'none', label: 'None', title: 'Draw the roots without edges' },
           ]}
           value={o.edges}
           onChange={(edges) => onChange({ edges })}
@@ -104,8 +118,16 @@ export function RootsPanel({
         <Segmented<Colouring>
           label="Colour"
           options={[
-            { value: 'orbit', label: 'Weyl orbit' },
-            { value: 'depth', label: 'Depth' },
+            {
+              value: 'orbit',
+              label: 'Weyl orbit',
+              title: 'Colour each root by its Weyl orbit, as in the Dynkin diagram',
+            },
+            {
+              value: 'depth',
+              label: 'Depth',
+              title: 'Colour each root by its reflection depth, from the simple roots outwards',
+            },
           ]}
           value={o.colour}
           onChange={(colour) => onChange({ colour })}
@@ -113,6 +135,7 @@ export function RootsPanel({
       </Field>
       <Toggle
         label="Negative roots"
+        title="Also show −β for each root β"
         checked={o.signed}
         onChange={(signed) => onChange({ signed })}
       />
@@ -128,7 +151,7 @@ export function RootsPanel({
         <Toggle
           label="Tree of blocks"
           checked={o.blocks}
-          title="Orbits of W(A₁ × Aₙ) and W(Aₙ₊₁), joined where they share an orbit of W(Aₙ): a tree (Prop. 6)"
+          title="Orbits of W(A₁ × Aₙ) and W(Aₙ₊₁), joined where they share an orbit of W(Aₙ): a tree (Prop. 4.4)"
           onChange={(blocks) => onChange({ blocks })}
         />
       )}
@@ -141,7 +164,12 @@ export function RootsPanel({
         />
       )}
       {o.layout !== 'coxeter' && o.layout !== 'force2d' && (
-        <Toggle label="Rotate" checked={spin} onChange={onSpin} />
+        <Toggle
+          label="Rotate"
+          title="Turn the picture slowly about the vertical axis"
+          checked={spin}
+          onChange={onSpin}
+        />
       )}
     </Panel>
   );

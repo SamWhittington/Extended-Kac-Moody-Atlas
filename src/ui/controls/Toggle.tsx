@@ -11,8 +11,8 @@ export function Toggle({
   checked: boolean;
   onChange: (on: boolean) => void;
   disabled?: boolean;
-  /** Explains the option, or why it is unavailable. */
-  title?: string;
+  /** Explains the option, or why it is unavailable, on hover. */
+  title: string;
 }) {
   return (
     <label className={styles.toggle} data-disabled={disabled} title={title}>

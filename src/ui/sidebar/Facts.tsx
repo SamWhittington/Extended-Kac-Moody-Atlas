@@ -1,5 +1,5 @@
 import type { AlgebraInfo, AlgebraSpec } from '../../engine/api';
-import { parseSpec } from '../../spec';
+import { headOf, parseSpec } from '../../spec';
 import { algebraName, alpha, count, int, subscript } from '../format';
 import styles from './sidebar.module.css';
 
@@ -64,7 +64,7 @@ export function Facts({ info }: { info: AlgebraInfo }) {
 function latticeRows(info: AlgebraInfo, spec: AlgebraSpec): [string, string][] {
   const l = info.lattice;
   const n = spec.ext;
-  const g = algebraName({ ...spec, ext: null });
+  const g = algebraName(headOf(spec));
   const rows: [string, string][] = [];
   if (n === null) rows.push(['Root lattice', `Q(${g})`]);
   else if (n === 0) rows.push(['Root lattice', `Q(${g}) ⊕ ℤδ`]);
@@ -88,14 +88,16 @@ function latticeRows(info: AlgebraInfo, spec: AlgebraSpec): [string, string][] {
 
 /**
  * The orbits of W on the real roots, one per component of the single-bond skeleton and so the
- * same at every level (Sect. 4.1), by root length: '3 · long ×2, short'.
+ * same at every level (Sect. 4.1), by root length: '3 · long ×2, short'. A_{2ℓ}^{(2)} has a third,
+ * intermediate length.
  */
 function orbitsText(info: AlgebraInfo): string {
   const lengths = [...new Set(info.orbits)].map((o) => info.norms[info.orbits.indexOf(o)]);
-  const long = Math.max(...lengths);
-  const parts = [long, ...new Set(lengths.filter((n) => n !== long))].map((n) => {
+  const distinct = [...new Set(lengths)].sort((a, b) => b - a);
+  const names = distinct.length === 3 ? ['long', 'intermediate', 'short'] : ['long', 'short'];
+  const parts = distinct.map((n, i) => {
     const k = lengths.filter((x) => x === n).length;
-    return `${n === long ? 'long' : 'short'}${k > 1 ? ` ×${k}` : ''}`;
+    return `${names[i]}${k > 1 ? ` ×${k}` : ''}`;
   });
   return lengths.length === 1 ? '1' : `${lengths.length} · ${parts.join(', ')}`;
 }

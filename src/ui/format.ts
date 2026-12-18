@@ -12,10 +12,11 @@ export const subscript = (s: string | number): string =>
 export const superscript = (s: string | number): string =>
   [...String(s)].map((c) => SUP[c] ?? c).join('');
 
-/** 'E₈', 'E₈⁽¹⁾' (affine), 'E₈⁺¹'. */
+/** 'E₈', 'E₈⁽¹⁾' (affine), 'E₈⁺¹'; twisted 'A₅⁽²⁾', 'A₅⁽²⁾⁺¹'. */
 export function algebraName(spec: AlgebraSpec): string {
   const base = `${spec.family}${subscript(spec.rank)}`;
   if (spec.ext === null) return base;
+  if (spec.twist) return base + superscript(`(${spec.twist})${spec.ext ? `+${spec.ext}` : ''}`);
   return base + superscript(spec.ext === 0 ? '(1)' : `+${spec.ext}`);
 }
 

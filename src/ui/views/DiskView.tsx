@@ -9,6 +9,7 @@ import { algebraName, count, rootString } from '../format';
 import { SHEET, type DiskOptions } from '../state';
 import { Hints, Notice, Progress, Status } from './Chrome';
 import { coxeterSymbol } from './coxeterSymbol';
+import { BilliardFacts } from './BilliardFacts';
 import { DiskPanel, sliceUnavailable } from './DiskPanel';
 import { billiardText, furtherText, orbitText, tiling } from './diskText';
 import { cycleInGraph, orbitInGraph, walkInGraph } from './graphWalks';
@@ -29,7 +30,15 @@ const SPACE = {
 const same = (a: unknown[] | null, b: unknown[] | null) =>
   a !== null && b !== null && JSON.stringify(a.slice(0, 2)) === JSON.stringify(b.slice(0, 2));
 
-export default function DiskView({ spec, info, options, dispatch }: ViewProps<DiskOptions>) {
+export default function DiskView({
+  spec,
+  info,
+  options: given,
+  dispatch,
+  billiard: table = false,
+}: ViewProps<DiskOptions> & { billiard?: boolean }) {
+  // The Billiard view is this view with the billiard always running, on settings of its own.
+  const options = table ? { ...given, billiard: true } : given;
   const [hover, setHover] = useState<Hover | null>(null);
   const [host, renderer] = useRenderer((el) => new DiskRenderer(el, setHover));
   const groups = useEngine('info', 'subgroups', info ? [spec, 3] : null);
@@ -66,7 +75,7 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
       ? orbitColour(group.orbits[graph.args[2].base])
       : '#fff';
   const beta = sheet ? 'β' : group && info ? rootNames(group, info)[base] : '';
-  // The winding cycle of A2 (Prop. 5), in the orbit of α1 under W(Â2).
+  // The winding cycle of A2 (Prop. 4.3), in the orbit of α1 under W(Â2).
   const winding = useMemo(
     () =>
       drawn && info?.winding && !sheet && isAffineA2(group, info)
@@ -130,7 +139,15 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
   useEffect(() => renderer?.showBilliard(shownBilliard, walk), [renderer, shownBilliard, walk]);
   useEffect(() => renderer?.setMode(options.mode), [renderer, options.mode]);
 
-  const queries = [groups, scene, slice, graph, axis, billiard];
+  // Its length up the tower, for the Billiard view's account of Sect. 10.
+  const lorentzian = info?.kind === 'lorentzian';
+  const tower = useEngine(
+    'scene',
+    'spectrum',
+    table && lorentzian ? [spec, { order: 'default', upTo: Math.max(spec.ext ?? 1, 1) }] : null,
+  );
+
+  const queries = [groups, scene, slice, graph, axis, billiard, tower];
   const loading = queries.some((q) => q.loading);
   const error = queries.find((q) => q.error)?.error;
   return (
@@ -144,8 +161,13 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
           groups={list}
           index={index}
           options={options}
-          onChange={(patch) => dispatch({ type: 'disk', patch })}
-        />
+          onChange={(patch) => dispatch({ type: table ? 'billiard' : 'disk', patch })}
+          table={table}
+        >
+          {table && lorentzian && (
+            <BilliardFacts spec={spec} info={info} spectrum={tower.current ? tower.data : null} />
+          )}
+        </DiskPanel>
       )}
       {info && group && (
         <Status>
@@ -164,11 +186,11 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
           )}
           {drawn && sheet && info && (
             <span>
-              Free orbit (Prop. 4) of β = {rootString(sheet, info.labels)}, level{' '}
+              Free orbit (Prop. 4.2) of β = {rootString(sheet, info.labels)}, level{' '}
               {sheet[info.labels.indexOf('-1')]}: the tiling {tiling(group.coxeter)}
             </span>
           )}
-          {winding && <span>Vermilion: the winding cycle (Prop. 5), once round the tube</span>}
+          {winding && <span>Vermilion: the winding cycle (Prop. 4.3), once round the tube</span>}
           {shownAxis && info && (
             <span>
               w = {shownAxis.order.map((i) => generatorNames(group, info)[i]).join('')} glides along
@@ -192,6 +214,13 @@ export default function DiskView({ spec, info, options, dispatch }: ViewProps<Di
       {list && list.length === 0 && (
         <Notice>
           The roots of {info?.name} span fewer than three dimensions: there is no triangle group.
+        </Notice>
+      )}
+      {table && info && (!lorentzian || (group && group.geometry !== 'hyperbolic')) && (
+        <Notice>
+          {lorentzian
+            ? 'This slice is not hyperbolic and has no billiard: choose a hyperbolic one from the list.'
+            : 'A cosmological billiard is a chamber in hyperbolic space: choose an extended algebra g⁺ⁿ.'}
         </Notice>
       )}
       {error && <Notice tone="error">{error}</Notice>}

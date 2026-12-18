@@ -29,14 +29,14 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
   };
   const scene = useEngine('scene', 'rootScene', info ? [spec, query] : null);
   const graphLayout = o.layout === 'force' || o.layout === 'force2d';
-  // The A1 towers: the tree of blocks of the graph (Prop. 6).
-  const towerOfA1 = spec.family === 'A' && spec.rank === 1 && !!spec.ext;
+  // The A1 towers: the tree of blocks of the graph (Prop. 4.4).
+  const towerOfA1 = spec.family === 'A' && spec.rank === 1 && !spec.twist && !!spec.ext;
   const blocks = useEngine(
     'info',
     'blockTree',
     towerOfA1 && graphLayout && o.blocks ? [spec, { depth: o.depth, prune: o.prune }] : null,
   );
-  // The A_r towers (r ≥ 2): the winding cycle, which no polygons fill (Prop. 5).
+  // The A_r towers (r ≥ 2): the winding cycle, which no polygons fill (Prop. 4.3).
   const current = scene.current ? scene.data : null;
   const winding = useMemo(() => {
     const cycle = info?.winding;
@@ -92,7 +92,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
             {count(data.count)} roots · {count(data.edges.length / 2)} edges
             {scene.elapsed !== null && ` · ${Math.round(scene.elapsed)} ms`}
           </span>
-          {winding && <span>Vermilion: the winding cycle (Prop. 5), which no polygons fill</span>}
+          {winding && <span>Vermilion: the winding cycle (Prop. 4.3), which no polygons fill</span>}
         </Status>
       )}
       {blocks.current && blocks.data && spec.ext && (

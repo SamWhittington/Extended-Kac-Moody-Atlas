@@ -54,6 +54,9 @@ export function App() {
             <Suspense fallback={<Progress active fraction={null} />}>
               {state.view === 'roots' && <RootsView {...view} options={state.roots} />}
               {state.view === 'disk' && <DiskView {...view} options={state.disk} />}
+              {state.view === 'billiard' && (
+                <DiskView {...view} options={state.billiard} billiard />
+              )}
               {state.view === 'ball' && <BallView {...view} options={state.ball} />}
               {state.view === 'spectrum' && <SpectrumView {...view} options={state.spectrum} />}
             </Suspense>
