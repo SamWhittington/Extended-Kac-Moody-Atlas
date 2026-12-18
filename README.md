@@ -68,7 +68,8 @@ signature along every tower; the numbers of real roots within given depths again
 independent Python implementation (`handover/fig2_variants`); Lehmer's polynomial and number for
 E₁₀; that every reflection subgroup found really bounds a Coxeter chamber; that navigation in the
 disk is an isometry which survives long excursions; and that E₈ projects to 8 rings of 30 with
-the 6720 edges of the Gosset polytope.
+the 6720 edges of the Gosset polytope. A catalogue test runs every view's computations for
+every family at its smallest and largest rank, finite, affine and extended (n = 1 and n = 10).
 
 `npm run test:e2e` drives the built application in Chromium (Playwright): every view for finite,
 affine and extended algebras, dragging and resetting the disk, URL state, hovering, and rapid
