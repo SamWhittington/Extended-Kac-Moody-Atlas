@@ -1,0 +1,97 @@
+.charts {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 190px;
+  gap: 8px;
+  padding: 16px 16px 64px;
+}
+
+/* On wide stages the charts leave room for the floating panel. */
+@media (min-width: 1000px) {
+  .charts {
+    padding-right: 330px;
+  }
+}
+
+.plane,
+.tower {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tower {
+  border-top: 1px solid var(--line);
+}
+
+.axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.circle {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+
+.limit {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.label {
+  fill: var(--muted);
+  font: 500 12px var(--font);
+}
+
+.tick {
+  fill: var(--faint);
+  font: 500 11px var(--mono);
+}
+
+.curve {
+  fill: none;
+  stroke: #f2805a;
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.point {
+  fill: #f2805a;
+}
+
+.current {
+  fill: #f2805a;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.facts strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.facts span {
+  color: var(--muted);
+}
+
+.poly {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text);
+  word-break: break-word;
+}

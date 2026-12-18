@@ -276,6 +276,50 @@ export interface Billiard {
   end: 'infinity' | 'cusp' | 'corner' | null;
 }
 
+export interface SpectrumQuery {
+  /**
+   * The Coxeter element: bipartite when the diagram is (the default, as elsewhere), or in the
+   * standard order α_1, …, α_r, α_0, α_{-1}, …, which for the cycles of A_r is the cyclic class.
+   */
+  order: 'default' | 'standard';
+  /** Members n = 0 … upTo of the tower. */
+  upTo: number;
+}
+
+/** The Coxeter element of one member of a tower (Sect. 5 of the paper). */
+export interface SpectrumMember {
+  /** The level n of g^{+n}; −1 for g itself. */
+  n: number;
+  /** det(t − w), coefficients of t^N down to t^0. */
+  polynomial: number[];
+  factorisation: string;
+  /** Eigenvalues as (re, im) pairs. */
+  eigenvalues: Float64Array;
+  radius: number;
+  /** The minimal polynomial of the spectral radius λ, if λ > 1 (coefficients, highest first). */
+  minimal: number[] | null;
+  /** A Salem number, a quadratic Pisot number (5.1), or λ = 1. */
+  kind: 'salem' | 'pisot' | 'cyclotomic';
+  /** What is known about λ: smallest Salem numbers, McMullen's bound … */
+  notes: string[];
+  /** Members of other towers of the census, and other levels, with the same λ. */
+  same: string[];
+}
+
+/** The spectra along the tower g^{+n}, n = 0, 1, … (Sects. 5 and 6). */
+export interface TowerSpectrum {
+  members: SpectrumMember[];
+  finite: SpectrumMember;
+  /** The tail-sweep recursion χ_n = (t + 1) χ_{n−1} − t χ_{n−2} holds for n = 2 … upTo. */
+  recursion: boolean;
+  /** P = χ_1 − χ_0, its root λ_∞ in (1, ∞), the limit of λ_n, and its minimal polynomial. */
+  limit: { p: number[]; value: number; minimal: number[] };
+  /** Towers of the census with the same λ_n for every n (equal ϱ). */
+  fused: string[];
+  /** A_r in the standard order: χ(A_r^{+r}) = (t² − 3t + 1) σ_r σ_{r−1}, so λ = φ². */
+  diagonal: boolean;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -288,4 +332,5 @@ export interface Engine {
   ballScene(spec: AlgebraSpec, generators: number[][], query: BallQuery): BallScene;
   coxeterAxis(spec: AlgebraSpec, generators: number[][], query: AxisQuery): CoxeterAxis;
   billiard(spec: AlgebraSpec, generators: number[][], query: BilliardQuery): Billiard;
+  spectrum(spec: AlgebraSpec, query: SpectrumQuery): TowerSpectrum;
 }

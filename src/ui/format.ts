@@ -36,6 +36,20 @@ export function rootString(coords: ArrayLike<number>, labels: string[]): string 
 }
 
 const grouping = new Intl.NumberFormat('en-GB');
+/** A polynomial from its integer coefficients, highest degree first: 'x³ − x − 1'. */
+export function polynomial(coeffs: number[], x = 't'): string {
+  const deg = coeffs.length - 1;
+  const terms = coeffs.flatMap((c, i) => {
+    if (c === 0) return [];
+    const e = deg - i;
+    const mag = Math.abs(c) === 1 && e > 0 ? '' : String(Math.abs(c));
+    const pow = e === 0 ? '' : e === 1 ? x : `${x}${superscript(e)}`;
+    return [`${c < 0 ? '−' : '+'} ${mag}${pow}`];
+  });
+  const s = terms.join(' ');
+  return s.startsWith('+ ') ? s.slice(2) : s.replace(/^− /, '−');
+}
+
 /** An integer with a true minus sign. */
 export const int = (n: number): string => (n < 0 ? `−${-n}` : String(n));
 

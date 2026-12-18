@@ -19,6 +19,8 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.chamberGraph(...(args as Calls['chamberGraph']));
     case 'sliceMirrors':
       return engine.sliceMirrors(...(args as Calls['sliceMirrors']));
+    case 'spectrum':
+      return engine.spectrum(...(args as Calls['spectrum']));
     case 'billiard':
       return engine.billiard(...(args as Calls['billiard']));
     case 'coxeterAxis':

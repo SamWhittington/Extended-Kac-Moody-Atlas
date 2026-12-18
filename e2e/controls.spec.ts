@@ -298,6 +298,45 @@ test('the cosmological billiard of AE3 (Sect. 10)', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('the Spectrum view states what the paper does', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#E8+1/roots');
+  await page.getByRole('button', { name: 'Spectrum' }).click();
+  await expect(page).toHaveURL(/#E8\+1\/spectrum/);
+  const controls = panel(page);
+  // Table 5 and Table limits: Lehmer's number, rising to the plastic number.
+  await expect(
+    page.getByText('λ = 1.1762808183 for E₈⁺¹, a Salem number of degree 10'),
+  ).toBeVisible();
+  await expect(
+    controls.getByText("Lehmer's number, the smallest Salem number of degree 10"),
+  ).toBeVisible();
+  await expect(controls.getByText('λₙ ↗ λ∞ = 1.3247179572')).toBeVisible();
+  await expect(controls.getByText('x³ − x − 1')).toBeVisible();
+  await expect(
+    controls.getByText('χₙ = (t + 1)χₙ₋₁ − tχₙ₋₂ holds exactly for n = 2 … 10'),
+  ).toBeVisible();
+  await controls.getByRole('slider', { name: 'Tower up to n' }).fill('18');
+  await expect(
+    controls.getByText('χₙ = (t + 1)χₙ₋₁ − tχₙ₋₂ holds exactly for n = 2 … 18'),
+  ).toBeVisible();
+  // Eq. (diagonal): A4^{+4} in the cyclic class has λ = φ².
+  await page.goto('/#A4+4/spectrum');
+  await expect(
+    page.getByText('λ = 2.6180339887 for A₄⁺⁴, a quadratic Pisot number of degree 2'),
+  ).toBeVisible();
+  await expect(controls.getByText(/^χ\(Aᵣ⁺ʳ\) = \(t² − 3t \+ 1\)σᵣσᵣ₋₁ for every r/)).toBeVisible();
+  // Two classes for A3: bipartite (= B2 = C2) and cyclic (Table 4).
+  await page.goto('/#A3+1/spectrum');
+  await expect(page.getByText(/^λ = 2\.08101\d+ for A₃⁺¹/)).toBeVisible();
+  await controls.getByRole('button', { name: 'Cyclic', exact: true }).click();
+  await expect(page.getByText(/^λ = 2\.29663\d+ for A₃⁺¹/)).toBeVisible();
+  // Folding: G2, B3 and D4 are fused.
+  await page.goto('/#G2+1/spectrum');
+  await expect(controls.getByText('the same λₙ for every n: B3, D4')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('on a phone the sidebar is a drawer and the panel folds', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = watchErrors(page);

@@ -1,7 +1,7 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
 
-export type View = 'roots' | 'disk' | 'ball';
+export type View = 'roots' | 'disk' | 'ball' | 'spectrum';
 export type Colouring = 'orbit' | 'depth';
 
 export interface RootsOptions {
@@ -41,12 +41,20 @@ export interface BallOptions {
   base: number;
 }
 
+export interface SpectrumOptions {
+  /** The class of Coxeter element for the cycles of A_r: bipartite (default) or cyclic. */
+  order: 'default' | 'standard';
+  /** The tower is shown for n = 0 … upTo. */
+  upTo: number;
+}
+
 export interface AppState {
   spec: AlgebraSpec;
   view: View;
   roots: RootsOptions;
   disk: DiskOptions;
   ball: BallOptions;
+  spectrum: SpectrumOptions;
 }
 
 const DEFAULT_STATE: AppState = {
@@ -75,6 +83,7 @@ const DEFAULT_STATE: AppState = {
     bounces: 40,
   },
   ball: { group: 0, depth: 14, axis: false, base: 0 },
+  spectrum: { order: 'default', upTo: 10 },
 };
 
 export type Action =
@@ -83,7 +92,8 @@ export type Action =
   | { type: 'view'; view: View }
   | { type: 'roots'; patch: Partial<RootsOptions> }
   | { type: 'disk'; patch: Partial<DiskOptions> }
-  | { type: 'ball'; patch: Partial<BallOptions> };
+  | { type: 'ball'; patch: Partial<BallOptions> }
+  | { type: 'spectrum'; patch: Partial<SpectrumOptions> };
 
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
@@ -104,6 +114,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, disk: { ...state.disk, ...action.patch } };
     case 'ball':
       return { ...state, ball: { ...state.ball, ...action.patch } };
+    case 'spectrum':
+      return { ...state, spectrum: { ...state.spectrum, ...action.patch } };
   }
 }
 
@@ -138,7 +150,7 @@ export function validRoots(o: RootsOptions, info: AlgebraInfo): RootsOptions {
   return { ...o, layout, plane: Math.min(o.plane, planes - 1), edges };
 }
 
-const VIEWS: View[] = ['roots', 'disk', 'ball'];
+const VIEWS: View[] = ['roots', 'disk', 'ball', 'spectrum'];
 
 /** Admissible values of the string options, so that a hand-edited URL cannot break a view. */
 const CHOICES: Record<string, readonly string[]> = {
@@ -147,6 +159,7 @@ const CHOICES: Record<string, readonly string[]> = {
   colour: ['orbit', 'depth'],
   mode: ['mirrors', 'tiling', 'graph'],
   start: ['centre', 'axis'],
+  order: ['default', 'standard'],
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

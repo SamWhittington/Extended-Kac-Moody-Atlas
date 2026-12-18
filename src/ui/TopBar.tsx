@@ -15,6 +15,11 @@ const VIEWS: { view: View; label: string; icon: string }[] = [
     label: 'Poincaré ball',
     icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12c0 2.5 4 4.5 9 4.5s9-2 9-4.5M12 3c-2.5 2-3.5 5.5-3.5 9s1 7 3.5 9',
   },
+  {
+    view: 'spectrum',
+    label: 'Spectrum',
+    icon: 'M3 12h18M12 3v18M17 12a5 5 0 1 1-10 0a5 5 0 1 1 10 0M20.5 12h.01M8.6 12h.01',
+  },
 ];
 
 const KIND = { finite: 'finite', affine: 'affine', lorentzian: 'Lorentzian' };

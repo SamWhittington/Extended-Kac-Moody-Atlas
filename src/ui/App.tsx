@@ -12,6 +12,7 @@ import { ErrorBoundary } from './views/ErrorBoundary';
 const RootsView = lazy(() => import('./views/RootsView'));
 const DiskView = lazy(() => import('./views/DiskView'));
 const BallView = lazy(() => import('./views/BallView'));
+const SpectrumView = lazy(() => import('./views/SpectrumView'));
 
 export function App() {
   const [state, dispatch] = useReducer(reducer, window.location.hash, fromHash);
@@ -54,6 +55,7 @@ export function App() {
               {state.view === 'roots' && <RootsView {...view} options={state.roots} />}
               {state.view === 'disk' && <DiskView {...view} options={state.disk} />}
               {state.view === 'ball' && <BallView {...view} options={state.ball} />}
+              {state.view === 'spectrum' && <SpectrumView {...view} options={state.spectrum} />}
             </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}

@@ -2,6 +2,7 @@ import type {
   AlgebraSpec,
   AxisQuery,
   BilliardQuery,
+  SpectrumQuery,
   BallQuery,
   ChamberQuery,
   Engine,
@@ -20,6 +21,7 @@ export interface Calls {
   ballScene: [AlgebraSpec, number[][], BallQuery];
   coxeterAxis: [AlgebraSpec, number[][], AxisQuery];
   billiard: [AlgebraSpec, number[][], BilliardQuery];
+  spectrum: [AlgebraSpec, SpectrumQuery];
 }
 
 export type Method = keyof Calls;
