@@ -92,6 +92,13 @@ test('the invariants agree with the literature', async ({ page }) => {
   await page.goto('/#A1+1');
   await expect(fact(page, 'Spectral radius ρ(w)')).toHaveText('2.618033989'); // φ²
   await expect(fact(page, 'Signature')).toHaveText('(2, 1)');
+  // The root lattice (Sect. 3): E8^{+3} = Q(E8) ⊕ Π¹·¹ ⊕ A2, det A = −3, discriminant Z/3.
+  await page.goto('/#E8+3');
+  await expect(fact(page, 'Root lattice')).toHaveText('Q(E₈) ⊕ Π¹·¹ ⊕ A₂');
+  await expect(fact(page, 'det A')).toHaveText('−3 = −3 · det A(E₈)');
+  await expect(fact(page, 'L*/L')).toHaveText('ℤ/3');
+  await page.goto('/#E8+1');
+  await expect(fact(page, 'L*/L')).toHaveText('trivial (unimodular)');
 });
 
 test('the root system view: every layout, plane, edge mode and toggle', async ({ page }) => {

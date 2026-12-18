@@ -4,6 +4,7 @@ import { charpoly, determinant, formatFraction } from '../linalg/exact';
 import { factorCyclotomic } from '../linalg/polynomial';
 import { positiveRoots } from '../roots/enumerate';
 import type { Algebra } from './algebra';
+import { latticeInfo } from './lattice';
 import { coxeterMatrix, coxeterOrder, rotationPlanes } from './coxeter';
 import { kindOf, nodeLabel, specName } from '../../spec';
 
@@ -21,6 +22,7 @@ export function describe(alg: Algebra): AlgebraInfo {
     signature: signature(gram.map((row) => row.map((g) => g / den))),
     determinant: formatFraction(determinant(gram), BigInt(den) ** BigInt(size)),
     coxeter: coxeterInfo(cartan),
+    lattice: latticeInfo(alg),
     finite: kind === 'finite' ? finiteInfo(alg) : null,
   };
 }

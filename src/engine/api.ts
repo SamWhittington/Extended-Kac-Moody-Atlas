@@ -32,6 +32,17 @@ export interface CoxeterInfo {
   planeAngles: number[];
 }
 
+/** The root lattice L spanned by the simple roots (Sect. 3 of the paper). */
+export interface LatticeInfo {
+  /** n ≥ 1: L_n ≅ Q(g) ⊕ Π^{1,1} ⊕ A_{n−1}, checked in the basis of the splitting; else null. */
+  split: boolean | null;
+  /** det A of the algebra and of g; det A(g^{+n}) = −n det A(g). */
+  cartanDeterminant: number;
+  finiteCartanDeterminant: number;
+  /** Invariant factors (> 1) of L^∗/L for integral Gram forms of non-zero determinant; else null. */
+  discriminant: number[] | null;
+}
+
 export interface AlgebraInfo {
   name: string;
   aliases: string[];
@@ -45,6 +56,7 @@ export interface AlgebraInfo {
   signature: [number, number, number];
   determinant: string;
   coxeter: CoxeterInfo;
+  lattice: LatticeInfo;
   finite: { coxeterNumber: number; positiveRoots: number; dimension: number } | null;
 }
 

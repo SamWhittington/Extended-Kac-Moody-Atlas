@@ -20,7 +20,10 @@ npm run dev          # http://localhost:5173
 
 The sidebar gives the Dynkin diagram, Cartan matrix, the signature and determinant of the
 Gram matrix, and the Coxeter polynomial with its cyclotomic factors split off (for E₁₀ it is
-Lehmer's polynomial). Every view's state is in the URL, so a picture can be shared by its link.
+Lehmer's polynomial), and the root lattice (Sect. 3): the splitting Lₙ ≅ Q(g) ⊕ Π¹·¹ ⊕ Aₙ₋₁,
+verified in the paper's basis δ = α₀ + θ, k̄ = −α₋₁ − δ, γ = α₋₂ − δ; det A(g⁺ⁿ) = −n det A(g);
+and the discriminant group L*/L from the Smith normal form, D(Q(g)) ⊕ ℤ/n for the integral
+types A, B, D and E. Every view's state is in the URL, so a picture can be shared by its link.
 
 **Conventions** (as in the paper): Bourbaki numbering (G₂ has α₁ short), basis order
 α₁…α<sub>r</sub>, α₀, α₋₁…α₋<sub>n</sub>, long roots of norm 2, a<sub>ij</sub> = ⟨α<sub>j</sub>, α<sub>i</sub><sup>∨</sup>⟩.
