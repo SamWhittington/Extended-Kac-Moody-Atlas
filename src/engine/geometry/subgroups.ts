@@ -248,7 +248,9 @@ const MODULAR = [
 function describeGroup(pool: Pool, r: Realisation): Subgroup {
   const products = r.cartan.map((row, i) => row.map((a, j) => (i === j ? -1 : a * r.cartan[j][i])));
   const coxeter = products.map((row, i) => row.map((p, j) => (i === j ? 1 : mOfProduct(p))));
-  const roots = r.idx.map((i, x) => pool.roots[i].map((c) => r.signs[x] * c + 0));
+  // Flipping every sign keeps the inner products: show the more positive of the two.
+  const flip = r.signs.filter((x) => x < 0).length > r.signs.length / 2 ? -1 : 1;
+  const roots = r.idx.map((i, x) => pool.roots[i].map((c) => flip * r.signs[x] * c + 0));
   return {
     roots,
     coxeter,

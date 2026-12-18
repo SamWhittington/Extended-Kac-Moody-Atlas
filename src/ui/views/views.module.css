@@ -42,6 +42,8 @@
 
 .panelBody {
   display: grid;
+  /* Rows keep their height (the list scrolls within its own cap); the body scrolls. */
+  grid-auto-rows: max-content;
   gap: 14px;
   padding: 2px 14px 14px;
   overflow-y: auto;
