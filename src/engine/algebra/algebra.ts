@@ -1,6 +1,6 @@
 import type { AlgebraSpec } from '../api';
 import { finiteData } from './finite';
-import { validateSpec } from './spec';
+import { validateSpec } from '../../spec';
 
 /**
  * A finite, affine or n-extended algebra. Gram matrix (α_i, α_j) = gram[i][j] / den exactly;

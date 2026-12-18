@@ -1,7 +1,7 @@
 import type { AlgebraSpec, Engine } from './api';
 import { buildAlgebra, type Algebra } from './algebra/algebra';
 import { describe } from './algebra/describe';
-import { specName } from './algebra/spec';
+import { specName } from '../spec';
 import { ballScene } from './geometry/ball';
 import { diskScene } from './geometry/disk';
 import { rootGram } from './geometry/gram';

@@ -3,7 +3,7 @@ import type { AlgebraSpec, Family } from '../src/engine/api';
 import { buildAlgebra, pairing } from '../src/engine/algebra/algebra';
 import { describe } from '../src/engine/algebra/describe';
 import { finiteData } from '../src/engine/algebra/finite';
-import { parseSpec, specName } from '../src/engine/algebra/spec';
+import { parseSpec, specName } from '../src/spec';
 import { determinant } from '../src/engine/linalg/exact';
 import { positiveRoots } from '../src/engine/roots/enumerate';
 
@@ -136,4 +136,15 @@ group('Coxeter elements', () => {
     expect(info('E8').coxeter.planeAngles[0]).toBeCloseTo((2 * Math.PI) / 30, 9);
     expect(info('E8').coxeter.planeAngles).toHaveLength(4);
   });
+});
+
+group('affine Coxeter elements', () => {
+  it.each(['A1+0', 'A4+0', 'E8+0', 'G2+0', 'C3+0'])(
+    '%s: ρ(w) = 1 exactly, no spurious planes',
+    (name) => {
+      const c = info(name).coxeter;
+      expect(c.spectralRadius).toBe(1);
+      c.planeAngles.forEach((a) => expect(a).toBeGreaterThan(0.1));
+    },
+  );
 });

@@ -49,7 +49,8 @@ export interface AlgebraInfo {
 }
 
 export type RootLayout = 'coxeter' | 'coxeter3d' | 'affine3d' | 'force';
-export type EdgeMode = 'reflections' | 'nearest' | 'none';
+/** β — s_i β, nearest pairs (finite types), β — wβ for the Coxeter element w, or none. */
+export type EdgeMode = 'reflections' | 'nearest' | 'coxeter' | 'none';
 
 export interface RootQuery {
   depth: number;
@@ -74,7 +75,7 @@ export interface RootScene {
   orbit: Uint8Array;
   /** Vertex pairs. */
   edges: Uint32Array;
-  /** Simple reflection of each edge; 255 for 'nearest' edges. */
+  /** Simple reflection of each edge; 255 for 'nearest' and 'coxeter' edges. */
   edgeGen: Uint8Array;
   depthReached: number;
   /** True when the depth was reduced to respect the vertex budget. */

@@ -3,7 +3,8 @@ import type { Algebra } from '../algebra/algebra';
 import { stressLayout } from '../layout/stress';
 import { positiveRoots, type RootSet } from './enumerate';
 import { prune, withNegatives } from './graph';
-import { nearestEdges } from './nearest';
+import { coxeterMatrix, coxeterOrder } from '../algebra/coxeter';
+import { coxeterEdges, nearestEdges } from './edges';
 import {
   affineProjection3d,
   coxeterProjection,
@@ -38,14 +39,7 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     if (q.layout === 'affine3d') stretchHeight(positions, 1.2);
   }
 
-  if (q.edges === 'nearest' && !finite)
-    throw new RangeError('nearest-neighbour edges need a finite type');
-  const edges =
-    q.edges === 'reflections'
-      ? set.edges
-      : q.edges === 'nearest'
-        ? nearestEdges(set.coords, set.count, alg.gram)
-        : new Uint32Array();
+  const edges = edgeList(alg, set, q);
   const edgeGen =
     q.edges === 'reflections' ? set.edgeGen : new Uint8Array(edges.length / 2).fill(255);
 
@@ -62,6 +56,20 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     depthReached: set.depthReached,
     truncated: set.truncated,
   };
+}
+
+function edgeList(alg: Algebra, set: RootSet, q: RootQuery): Uint32Array {
+  switch (q.edges) {
+    case 'reflections':
+      return set.edges;
+    case 'nearest':
+      if (alg.spec.ext !== null) throw new RangeError('nearest-neighbour edges need a finite type');
+      return nearestEdges(set.coords, set.count, alg.gram);
+    case 'coxeter':
+      return coxeterEdges(set, coxeterMatrix(alg.cartan, coxeterOrder(alg.cartan).order));
+    case 'none':
+      return new Uint32Array();
+  }
 }
 
 function projection(alg: Algebra, q: RootQuery): Projection {

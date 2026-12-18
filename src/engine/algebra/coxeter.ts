@@ -7,10 +7,16 @@ export interface RotationPlane {
   y: number[];
 }
 
-/** Planes rotated by the real matrix m (eigenvalues e^{iφ}, 0 < φ < π), by increasing angle. */
+/**
+ * Planes rotated by the real matrix m (eigenvalues e^{iφ}, 0 < φ < π), by increasing angle. A
+ * Jordan block at 1 (affine Coxeter elements) splits numerically into 1 ± iε, ε ~ 1e-8: angles
+ * that small are not rotations.
+ */
 export function rotationPlanes(m: number[][]): RotationPlane[] {
   return complexEigen(m)
-    .upper.filter((e) => Math.abs(Math.hypot(e.re, e.im) - 1) < 1e-6)
+    .upper.filter(
+      (e) => Math.abs(Math.hypot(e.re, e.im) - 1) < 1e-6 && Math.atan2(e.im, e.re) > 1e-5,
+    )
     .map((e) => ({ angle: Math.atan2(e.im, e.re), x: e.x, y: e.y }))
     .sort((a, b) => a.angle - b.angle);
 }

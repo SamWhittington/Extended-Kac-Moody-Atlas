@@ -44,10 +44,10 @@ export function formatPoly(p: Poly, x = 't'): string {
 }
 
 /**
- * Strip cyclotomic factors: 'Φ₁² Φ₃ · (t⁴ − t³ − 1)'. The remaining factor carries the
+ * Strip cyclotomic factors: 'Φ₁² Φ₃ (t⁴ − t³ − 1)'. The remaining factor carries the
  * eigenvalues off the unit circle (the Salem factor for a Lorentzian Coxeter element).
  */
-export function factorCyclotomic(p: Poly): string {
+export function factorCyclotomic(p: Poly): { text: string; rest: Poly } {
   let rest = p;
   const parts: string[] = [];
   // φ(k) ≥ √(k/2), so k ≤ 2 deg² bounds the search; Φ_k is built only when it can divide.
@@ -61,7 +61,7 @@ export function factorCyclotomic(p: Poly): string {
     if (mult) parts.push(`Φ${subscript(k)}${mult > 1 ? superscript(mult) : ''}`);
   }
   if (rest.length > 1) parts.push(parts.length ? `(${formatPoly(rest)})` : formatPoly(rest));
-  return parts.join(' ') || '1';
+  return { text: parts.join(' ') || '1', rest };
 }
 
 function totient(k: number): number {

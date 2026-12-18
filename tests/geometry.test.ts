@@ -1,6 +1,6 @@
 import { describe as group, expect, it } from 'vitest';
 import type { AlgebraSpec, DiskScene } from '../src/engine/api';
-import { parseSpec } from '../src/engine/algebra/spec';
+import { parseSpec } from '../src/spec';
 import { createEngine } from '../src/engine';
 import { apply, form, mul, transvection } from '../src/math/forms';
 

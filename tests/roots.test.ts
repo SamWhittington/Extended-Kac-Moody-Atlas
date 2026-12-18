@@ -1,7 +1,7 @@
 import { describe as group, expect, it } from 'vitest';
 import type { AlgebraSpec, RootQuery } from '../src/engine/api';
 import { buildAlgebra, pairing } from '../src/engine/algebra/algebra';
-import { parseSpec } from '../src/engine/algebra/spec';
+import { parseSpec } from '../src/spec';
 import { createEngine } from '../src/engine';
 import { positiveRoots } from '../src/engine/roots/enumerate';
 import { prune, withNegatives } from '../src/engine/roots/graph';

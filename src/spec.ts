@@ -1,4 +1,4 @@
-import type { AlgebraKind, AlgebraSpec, Family } from '../api';
+import type { AlgebraKind, AlgebraSpec, Family } from './engine/api';
 
 export const FAMILIES: readonly Family[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 export const MAX_RANK = 12;

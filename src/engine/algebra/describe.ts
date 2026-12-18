@@ -5,7 +5,7 @@ import { factorCyclotomic } from '../linalg/polynomial';
 import { positiveRoots } from '../roots/enumerate';
 import type { Algebra } from './algebra';
 import { coxeterMatrix, coxeterOrder, rotationPlanes } from './coxeter';
-import { kindOf, nodeLabel, specName } from './spec';
+import { kindOf, nodeLabel, specName } from '../../spec';
 
 export function describe(alg: Algebra): AlgebraInfo {
   const { spec, cartan, gram, den, size } = alg;
@@ -39,13 +39,18 @@ function coxeterInfo(cartan: number[][]): CoxeterInfo {
   const { order, bipartite } = coxeterOrder(cartan);
   const w = coxeterMatrix(cartan, order);
   const poly = charpoly(w);
-  const { values } = complexEigen(w);
+  const { text, rest } = factorCyclotomic(poly);
+  // All roots of unity: ρ = 1 exactly (the eigensolver is only good to √ε on a Jordan block).
+  const radius =
+    rest.length === 1
+      ? 1
+      : Math.max(...complexEigen(w).values.map(([re, im]) => Math.hypot(re, im)));
   return {
     order,
     bipartite,
     polynomial: poly.map(Number),
-    factorisation: factorCyclotomic(poly),
-    spectralRadius: Math.max(...values.map(([re, im]) => Math.hypot(re, im))),
+    factorisation: text,
+    spectralRadius: radius,
     planeAngles: rotationPlanes(w).map((p) => p.angle),
   };
 }
