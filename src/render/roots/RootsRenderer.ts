@@ -17,6 +17,7 @@ import { BACKGROUND } from '../../theme';
 import { Stage } from '../stage';
 import { rootColours, rootSizes, type Colouring } from './colours';
 import { edgeMaterial, pointMaterial, ringMaterial } from './materials';
+import { nearestOnScreen } from './pick';
 
 export interface Hover {
   index: number;
@@ -42,6 +43,8 @@ export class RootsRenderer {
   private controls: OrbitControls | null = null;
   private data: RootScene | null = null;
   private pointer: { x: number; y: number } | null = null;
+  private spin = false;
+  private colouring: Colouring = 'orbit';
 
   constructor(
     host: HTMLElement,
@@ -62,16 +65,16 @@ export class RootsRenderer {
     canvas.addEventListener('pointermove', this.move);
     canvas.addEventListener('pointerleave', this.leave);
     canvas.addEventListener('pointerdown', this.leave);
-    canvas.addEventListener('dblclick', this.refit);
+    canvas.addEventListener('dblclick', this.fit);
   }
 
   /** Show a scene; `refit` resets the camera (new algebra or layout). */
-  show(data: RootScene, colouring: Colouring, refit: boolean): void {
+  show(data: RootScene, refit: boolean): void {
     const dimsChanged = this.data?.dims !== data.dims;
     this.data = data;
     const attributes = {
       position: new BufferAttribute(data.positions, 3),
-      color: new BufferAttribute(rootColours(data, colouring), 3),
+      color: new BufferAttribute(rootColours(data, this.colouring), 3),
       size: new BufferAttribute(rootSizes(data), 1),
     };
     for (const g of [this.points.geometry, this.lines.geometry]) {
@@ -90,7 +93,8 @@ export class RootsRenderer {
     this.stage.invalidate();
   }
 
-  recolour(colouring: Colouring): void {
+  setColouring(colouring: Colouring): void {
+    this.colouring = colouring;
     if (!this.data) return;
     // Shared by points and edges, updated in place.
     const colours = this.points.geometry.getAttribute('color') as BufferAttribute;
@@ -100,12 +104,29 @@ export class RootsRenderer {
   }
 
   setSpin(on: boolean): void {
-    if (!this.controls) return;
-    this.controls.autoRotate = on && this.data?.dims === 3;
+    this.spin = on;
+    if (this.controls) this.controls.autoRotate = on && this.data?.dims === 3;
     this.stage.invalidate();
   }
 
-  fit(): void {
+  dispose(): void {
+    const canvas = this.stage.canvas;
+    canvas.removeEventListener('pointermove', this.move);
+    canvas.removeEventListener('pointerleave', this.leave);
+    canvas.removeEventListener('pointerdown', this.leave);
+    canvas.removeEventListener('dblclick', this.fit);
+    this.controls?.dispose();
+    this.lines.geometry.dispose();
+    this.points.geometry.dispose();
+    this.points.material.dispose();
+    this.lines.material.dispose();
+    this.marker.geometry.dispose();
+    this.marker.material.dispose();
+    this.stage.dispose();
+  }
+
+  /** A fresh camera and controls framing the picture. */
+  private fit = (): void => {
     this.controls?.dispose();
     const planar = this.data?.dims !== 3;
     const camera = planar ? this.ortho : this.persp;
@@ -119,6 +140,7 @@ export class RootsRenderer {
     controls.enableDamping = true;
     controls.dampingFactor = 0.12;
     controls.zoomToCursor = true;
+    controls.autoRotate = this.spin && !planar;
     controls.autoRotateSpeed = 0.8;
     if (planar) {
       controls.enableRotate = false;
@@ -135,28 +157,6 @@ export class RootsRenderer {
     this.controls = controls;
     this.resize();
     this.stage.invalidate();
-  }
-
-  dispose(): void {
-    const canvas = this.stage.canvas;
-    canvas.removeEventListener('pointermove', this.move);
-    canvas.removeEventListener('pointerleave', this.leave);
-    canvas.removeEventListener('pointerdown', this.leave);
-    canvas.removeEventListener('dblclick', this.refit);
-    this.controls?.dispose();
-    this.lines.geometry.dispose();
-    this.points.geometry.dispose();
-    this.points.material.dispose();
-    this.lines.material.dispose();
-    this.marker.geometry.dispose();
-    this.marker.material.dispose();
-    this.stage.dispose();
-  }
-
-  private refit = (): void => {
-    const spin = this.controls?.autoRotate ?? false;
-    this.fit();
-    if (this.controls) this.controls.autoRotate = spin;
   };
 
   private get camera(): OrthographicCamera | PerspectiveCamera {
@@ -213,31 +213,15 @@ export class RootsRenderer {
     this.setHover(-1);
   };
 
-  /** The root drawn nearest to the pointer, within reach of its point. */
+  /** The root drawn nearest to the pointer. */
   private pick(): void {
-    const data = this.data;
     const p = this.pointer;
-    if (!data || !p) return;
+    if (!this.data || !p) return;
     const camera = this.camera;
     camera.updateMatrixWorld();
-    const m = new Matrix4().multiplyMatrices(
-      camera.projectionMatrix,
-      camera.matrixWorldInverse,
-    ).elements;
-    const [w, h] = [this.stage.width, this.stage.height];
-    const X = data.positions;
-    let best = -1;
-    let bestD = 14 * 14;
-    for (let v = 0; v < data.count; v++) {
-      const [x, y, z] = [X[3 * v], X[3 * v + 1], X[3 * v + 2]];
-      const cw = m[3] * x + m[7] * y + m[11] * z + m[15];
-      if (cw <= 0) continue;
-      const sx = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / cw + 1) * 0.5 * w;
-      const sy = (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / cw) * 0.5 * h;
-      const d = (sx - p.x) ** 2 + (sy - p.y) ** 2;
-      if (d < bestD) [best, bestD] = [v, d];
-    }
-    this.setHover(best);
+    const m = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    const { width, height } = this.stage;
+    this.setHover(nearestOnScreen(this.data.positions, m.elements, width, height, p.x, p.y, 14));
   }
 
   private setHover(index: number): void {

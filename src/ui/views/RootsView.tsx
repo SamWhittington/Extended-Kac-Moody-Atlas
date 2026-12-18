@@ -29,19 +29,15 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
 
   // Refit the camera when the picture changes nature, not when it only grows or is restyled.
   const shown = useRef('');
-  const colour = useRef(o.colour);
-  useEffect(() => {
-    colour.current = o.colour;
-  });
   const frame =
     scene.args && `${specName(scene.args[0])}/${scene.args[1].layout}/${scene.args[1].plane}`;
   useEffect(() => {
     if (!renderer || !scene.data || !frame) return;
-    renderer.show(scene.data, colour.current, frame !== shown.current);
+    renderer.show(scene.data, frame !== shown.current);
     shown.current = frame;
   }, [renderer, scene.data, frame]);
-  useEffect(() => renderer?.recolour(o.colour), [renderer, o.colour]);
-  useEffect(() => renderer?.setSpin(spin), [renderer, spin, scene.data]);
+  useEffect(() => renderer?.setColouring(o.colour), [renderer, o.colour]);
+  useEffect(() => renderer?.setSpin(spin), [renderer, spin]);
 
   const data = scene.data;
   const planar = data?.dims !== 3;

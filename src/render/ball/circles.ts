@@ -3,7 +3,7 @@ import type { BallScene } from '../../engine/api';
 import { ORBIT_COLOURS } from '../../theme';
 
 /** Line widths in CSS pixels; each circle goes to the class matching its size. */
-export const WIDTHS = [0.7, 1.1, 1.6, 2.3];
+const WIDTHS = [0.7, 1.1, 1.6, 2.3];
 
 export interface CircleBatch {
   width: number;

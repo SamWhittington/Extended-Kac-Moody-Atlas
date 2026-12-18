@@ -49,7 +49,7 @@ export function buildAlgebra(spec: AlgebraSpec): Algebra {
 }
 
 /** Simple roots α_i, α_j are W-conjugate iff joined by a path of single bonds. */
-export function weylOrbits(cartan: number[][]): number[] {
+function weylOrbits(cartan: number[][]): number[] {
   const n = cartan.length;
   const label = Array<number>(n).fill(-1);
   let next = 0;

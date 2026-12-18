@@ -14,6 +14,7 @@ import {
 import type { DiskScene } from '../../engine/api';
 import { FACE_COLOURS, orbitColour } from '../../theme';
 import { Stage } from '../stage';
+import { Gestures, type Point } from './gestures';
 import { Navigation } from './navigation';
 import { fragmentShader, vertexShader } from './shader';
 
@@ -22,8 +23,6 @@ export type DiskMode = 'mirrors' | 'tiling';
 const GEOMETRY = { spherical: 0, euclidean: 1, hyperbolic: 2 };
 /** Disk radius as a fraction of the smaller side of the free area. */
 const FIT = 0.46;
-
-const prevent = (e: Event) => e.preventDefault();
 
 /** A rank-3 reflection group drawn per pixel, navigated by isometries. */
 export class DiskRenderer {
@@ -53,14 +52,11 @@ export class DiskRenderer {
       uSectorB: { value: [new Vector2(), new Vector2(), new Vector2()] },
     },
   });
+  private readonly gestures: Gestures;
   private nav: Navigation | null = null;
   /** Zoom (1 = fitted) and pan of the disk centre from the centre of the free area, CSS pixels. */
   private zoom = 1;
   private pan = { x: 0, y: 0 };
-  private readonly pointers = new Map<number, { x: number; y: number }>();
-  private velocity = { x: 0, y: 0, t: 0 };
-  private inertia: { x: number; y: number; vx: number; vy: number; t: number } | null = null;
-  private rotating = false;
 
   constructor(host: HTMLElement) {
     this.stage = new Stage(host, () => this.draw());
@@ -70,14 +66,17 @@ export class DiskRenderer {
       new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
     );
     this.scene.add(new Mesh(quad, this.material));
-    const canvas = this.stage.canvas;
-    canvas.addEventListener('pointerdown', this.down);
-    canvas.addEventListener('pointermove', this.move);
-    canvas.addEventListener('pointerup', this.up);
-    canvas.addEventListener('pointercancel', this.up);
-    canvas.addEventListener('wheel', this.wheel, { passive: false });
-    canvas.addEventListener('dblclick', this.reset);
-    canvas.addEventListener('contextmenu', prevent);
+    this.gestures = new Gestures(this.stage.canvas, {
+      drag: (from, to) => this.nav?.drag(this.toDisk(from), this.toDisk(to)),
+      rotate: (from, to) => {
+        const { cx, cy } = this.frame();
+        const angle = (p: Point) => Math.atan2(cy - p.y, p.x - cx);
+        this.nav?.rotate(angle(to) - angle(from));
+      },
+      zoom: (at, factor) => this.zoomAt(at, factor),
+      reset: () => this.reset(),
+      changed: this.stage.invalidate,
+    });
   }
 
   /** Show a group, from its fundamental chamber at the centre. */
@@ -113,14 +112,7 @@ export class DiskRenderer {
   };
 
   dispose(): void {
-    const canvas = this.stage.canvas;
-    canvas.removeEventListener('pointerdown', this.down);
-    canvas.removeEventListener('pointermove', this.move);
-    canvas.removeEventListener('pointerup', this.up);
-    canvas.removeEventListener('pointercancel', this.up);
-    canvas.removeEventListener('wheel', this.wheel);
-    canvas.removeEventListener('dblclick', this.reset);
-    canvas.removeEventListener('contextmenu', prevent);
+    this.gestures.dispose();
     this.material.dispose();
     this.stage.dispose();
   }
@@ -129,7 +121,7 @@ export class DiskRenderer {
     this.nav?.reset();
     this.zoom = 1;
     this.pan = { x: 0, y: 0 };
-    this.inertia = null;
+    this.gestures.stop();
   }
 
   /** Rays from the incentre to the walls, and the angular sector of each vertex between them. */
@@ -158,7 +150,7 @@ export class DiskRenderer {
   }
 
   /** Disk coordinates of a CSS pixel position. */
-  private toDisk(x: number, y: number): [number, number] {
+  private toDisk({ x, y }: Point): [number, number] {
     const { cx, cy, scale } = this.frame();
     return [(x - cx) / scale, -(y - cy) / scale];
   }
@@ -173,7 +165,7 @@ export class DiskRenderer {
 
   private draw(): boolean {
     if (!this.nav) return false;
-    const animating = this.stepInertia();
+    const animating = this.gestures.step();
     const u = this.material.uniforms;
     const dpr = this.stage.pixelRatio;
     const { cx, cy, scale } = this.frame();
@@ -197,84 +189,7 @@ export class DiskRenderer {
     return animating;
   }
 
-  private stepInertia(): boolean {
-    const s = this.inertia;
-    if (!s || !this.nav) return false;
-    const now = performance.now();
-    const dt = Math.min(now - s.t, 50);
-    s.t = now;
-    const [nx, ny] = [s.x + s.vx * dt, s.y + s.vy * dt];
-    this.nav.drag(this.toDisk(s.x, s.y), this.toDisk(nx, ny));
-    const decay = Math.exp(-dt / 320);
-    [s.vx, s.vy] = [s.vx * decay, s.vy * decay];
-    if (Math.hypot(s.vx, s.vy) < 0.01) this.inertia = null;
-    return this.inertia !== null;
-  }
-
-  private local(e: PointerEvent | WheelEvent) {
-    const rect = this.stage.canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }
-
-  private down = (e: PointerEvent): void => {
-    this.stage.canvas.setPointerCapture(e.pointerId);
-    this.pointers.set(e.pointerId, this.local(e));
-    this.rotating = e.shiftKey || e.button === 2;
-    this.inertia = null;
-    this.velocity = { x: 0, y: 0, t: performance.now() };
-  };
-
-  private move = (e: PointerEvent): void => {
-    const last = this.pointers.get(e.pointerId);
-    if (!last || !this.nav) return;
-    const p = this.local(e);
-    if (this.pointers.size === 2) {
-      // Pinch: zoom about the midpoint of the two fingers.
-      const other = [...this.pointers.entries()].find(([id]) => id !== e.pointerId)![1];
-      const before = Math.hypot(last.x - other.x, last.y - other.y);
-      const after = Math.hypot(p.x - other.x, p.y - other.y);
-      this.zoomAt((p.x + other.x) / 2, (p.y + other.y) / 2, after / Math.max(before, 1));
-    } else if (this.rotating) {
-      const { cx, cy } = this.frame();
-      this.nav.rotate(Math.atan2(cy - p.y, p.x - cx) - Math.atan2(cy - last.y, last.x - cx));
-    } else {
-      this.nav.drag(this.toDisk(last.x, last.y), this.toDisk(p.x, p.y));
-      const now = performance.now();
-      const dt = Math.max(now - this.velocity.t, 1);
-      const k = Math.min(dt / 60, 1); // smooth the velocity over the last ~60 ms
-      this.velocity = {
-        x: (1 - k) * this.velocity.x + (k * (p.x - last.x)) / dt,
-        y: (1 - k) * this.velocity.y + (k * (p.y - last.y)) / dt,
-        t: now,
-      };
-    }
-    this.pointers.set(e.pointerId, p);
-    this.stage.invalidate();
-  };
-
-  private up = (e: PointerEvent): void => {
-    const p = this.pointers.get(e.pointerId);
-    this.pointers.delete(e.pointerId);
-    const fresh = performance.now() - this.velocity.t < 80;
-    if (
-      p &&
-      !this.rotating &&
-      this.pointers.size === 0 &&
-      fresh &&
-      Math.hypot(this.velocity.x, this.velocity.y) > 0.05
-    ) {
-      this.inertia = { ...p, vx: this.velocity.x, vy: this.velocity.y, t: performance.now() };
-      this.stage.invalidate();
-    }
-  };
-
-  private wheel = (e: WheelEvent): void => {
-    e.preventDefault();
-    const p = this.local(e);
-    this.zoomAt(p.x, p.y, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015)));
-  };
-
-  private zoomAt(x: number, y: number, factor: number): void {
+  private zoomAt({ x, y }: Point, factor: number): void {
     const zoom = Math.min(Math.max(this.zoom * factor, 0.4), 400);
     const f = zoom / this.zoom;
     const { cx, cy } = this.frame();

@@ -28,7 +28,7 @@ export function cyclotomic(k: number): Poly {
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const superscript = (n: number) => [...String(n)].map((c) => SUP[Number(c)]).join('');
 
-export function formatPoly(p: Poly, x = 't'): string {
+function formatPoly(p: Poly, x = 't'): string {
   const deg = p.length - 1;
   const terms: string[] = [];
   p.forEach((c, i) => {

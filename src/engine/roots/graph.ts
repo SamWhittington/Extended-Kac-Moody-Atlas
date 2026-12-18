@@ -1,7 +1,7 @@
 import type { RootSet } from './enumerate';
 
 /** Induced subgraph on the vertices with keep[v] = 1, renumbered in order. */
-export function subset(set: RootSet, keep: Uint8Array): RootSet {
+function subset(set: RootSet, keep: Uint8Array): RootSet {
   const index = new Int32Array(set.count).fill(-1);
   let count = 0;
   for (let v = 0; v < set.count; v++) if (keep[v]) index[v] = count++;
@@ -39,7 +39,7 @@ export function subset(set: RootSet, keep: Uint8Array): RootSet {
   };
 }
 
-export function degrees(count: number, edges: Uint32Array): Int32Array {
+function degrees(count: number, edges: Uint32Array): Int32Array {
   const deg = new Int32Array(count);
   for (const v of edges) deg[v]++;
   return deg;

@@ -38,10 +38,6 @@ export function rootString(coords: ArrayLike<number>, labels: string[]): string 
 const grouping = new Intl.NumberFormat('en-GB');
 export const count = (n: number): string => grouping.format(n);
 
-export function plural(n: number, word: string): string {
-  return `${count(n)} ${word}${n === 1 ? '' : 's'}`;
-}
-
 /** m of a Coxeter matrix entry, with ∞ for 0. */
 export const mLabel = (m: number): string => (m === 0 ? '∞' : String(m));
 

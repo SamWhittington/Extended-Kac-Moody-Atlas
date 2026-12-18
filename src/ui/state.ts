@@ -32,7 +32,7 @@ export interface AppState {
   ball: BallOptions;
 }
 
-export const DEFAULT_STATE: AppState = {
+const DEFAULT_STATE: AppState = {
   spec: { family: 'E', rank: 8, ext: null },
   view: 'roots',
   roots: {

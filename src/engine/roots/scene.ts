@@ -13,7 +13,7 @@ import {
 } from './projection';
 
 /** Positive roots kept per layout; the depth is reduced to stay within it. */
-export const ROOT_BUDGET: Record<RootLayout, number> = {
+const ROOT_BUDGET: Record<RootLayout, number> = {
   coxeter: 100_000,
   coxeter3d: 100_000,
   affine3d: 50_000,

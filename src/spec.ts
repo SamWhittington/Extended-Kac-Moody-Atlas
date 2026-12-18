@@ -1,7 +1,7 @@
 import type { AlgebraKind, AlgebraSpec, Family } from './engine/api';
 
 export const FAMILIES: readonly Family[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-export const MAX_RANK = 12;
+const MAX_RANK = 12;
 export const MAX_EXT = 10;
 
 /** Admissible ranks of each family (B2 and C2 are both allowed, as in the paper). */
