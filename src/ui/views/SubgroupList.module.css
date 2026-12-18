@@ -52,9 +52,12 @@
 
 .name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px 6px;
   font: 600 13px var(--mono);
+  /* Tags move to a line of their own rather than break the symbol. */
+  white-space: nowrap;
 }
 
 .tag {
