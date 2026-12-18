@@ -29,10 +29,10 @@ export function rootString(coords: ArrayLike<number>, labels: string[]): string 
     const c = coords[i];
     if (!c) continue;
     const mag = Math.abs(c) === 1 ? '' : String(Math.abs(c));
-    const sign = c < 0 ? '−' : '+';
-    terms.push(`${terms.length || c < 0 ? `${sign} ` : ''}${mag}${alpha(labels[i])}`);
+    const sign = terms.length ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : '';
+    terms.push(`${sign}${mag}${alpha(labels[i])}`);
   }
-  return terms.join(' ') || '0';
+  return terms.join('') || '0';
 }
 
 const grouping = new Intl.NumberFormat('en-GB');

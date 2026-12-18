@@ -1,0 +1,106 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Fail on any uncaught error or console error. */
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  return errors;
+}
+
+const canvas = (page: Page) => page.locator('main canvas');
+
+test('opens on the E8 root system', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await expect(page.getByText('240 roots · 6,720 edges')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('E₈');
+  expect(errors).toEqual([]);
+});
+
+test('every view draws for finite, affine and extended algebras', async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const name of ['B3', 'G2+0', 'E8+1', 'A1+2']) {
+    for (const view of ['roots', 'disk', 'ball']) {
+      await page.goto(`/#${name}/${view}`);
+      // Finite and affine Weyl groups have no hyperbolic 3-space: the ball explains why instead.
+      if (view === 'ball' && !name.includes('+'))
+        await expect(page.getByText(/acts on a sphere/)).toBeVisible();
+      else if (view === 'ball' && name.endsWith('+0'))
+        await expect(page.getByText(/Euclidean space/)).toBeVisible();
+      else await expect(canvas(page)).toBeVisible();
+      await page.waitForTimeout(300);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the disk follows the pointer and double-click resets it', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#A1+1/disk');
+  await expect(page.getByText('acting on the hyperbolic plane')).toBeVisible();
+  await page.waitForTimeout(500);
+  const box = (await canvas(page).boundingBox())!;
+  const centre = { x: box.x + box.width * 0.35, y: box.y + box.height / 2 };
+  const before = await canvas(page).screenshot();
+  await page.mouse.move(centre.x, centre.y);
+  await page.mouse.down();
+  await page.mouse.move(centre.x + 120, centre.y + 40, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(1500); // inertia settles
+  expect(await canvas(page).screenshot()).not.toEqual(before);
+  await page.mouse.dblclick(centre.x, centre.y);
+  await page.waitForTimeout(300);
+  expect(await canvas(page).screenshot()).toEqual(before);
+  expect(errors).toEqual([]);
+});
+
+test('view options live in the URL', async ({ page }) => {
+  await page.goto('/#G2+1/disk?mode=tiling');
+  await expect(page.getByRole('button', { name: 'Uniform tiling' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.getByRole('button', { name: 'Mirrors' }).click();
+  await expect(page).toHaveURL(/#G2\+1\/disk$/);
+  await page.goto('/#X9+9/nowhere?layout=nonsense');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('E₈');
+});
+
+test('hovering a root names it', async ({ page }) => {
+  await page.goto('/#A2/roots');
+  await expect(page.getByText('6 roots')).toBeVisible();
+  const box = (await canvas(page).boundingBox())!;
+  // Search the picture for a root.
+  for (let x = box.x + 40; x < box.x + box.width - 340; x += 12) {
+    for (let y = box.y + 40; y < box.y + box.height - 40; y += 12) {
+      await page.mouse.move(x, y);
+      if (await page.getByText('depth 0').isVisible()) {
+        await expect(page.getByText(/^−?α[₁₂]$/)).toBeVisible();
+        return;
+      }
+    }
+  }
+  throw new Error('no root found under the pointer');
+});
+
+test('rapid switching between algebras and views never breaks', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#E8+1/roots');
+  const sidebar = page.locator('aside');
+  for (let k = 0; k < 3; k++) {
+    for (const family of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+      await sidebar.getByRole('button', { name: family, exact: true }).click();
+      const tabs = page.getByRole('navigation', { name: 'Views' });
+      await tabs
+        .getByRole('button', { name: ['Root system', 'Poincaré disk', 'Poincaré ball'][k] })
+        .click();
+    }
+  }
+  await sidebar.getByRole('button', { name: 'Extended' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('G₂⁺¹');
+  await expect(page.getByText(/mirrors/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
