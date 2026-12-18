@@ -75,7 +75,7 @@ test('the algebra picker reaches every family, rank, kind and extension', async 
       .click();
     await expect(heading).toHaveText(name);
   }
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the invariants agree with the literature', async ({ page }) => {
@@ -139,7 +139,7 @@ test('the root system view: every layout, plane, edge mode and toggle', async ({
   await page.goto('/#E6+0/roots?layout=affine3d');
   await controls.getByText('Rotate').click();
   await expect(status(page)).toBeVisible();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the disk view: every subgroup, picture and option', async ({ page }) => {
@@ -184,7 +184,7 @@ test('the disk view: every subgroup, picture and option', async ({ page }) => {
   await page.keyboard.up('Shift');
   await page.mouse.wheel(0, -400);
   await page.mouse.dblclick(c.x, c.y);
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the ball view: every tetrahedral group, depth and rotation', async ({ page }) => {
@@ -217,7 +217,7 @@ test('the ball view: every tetrahedral group, depth and rotation', async ({ page
   await page.mouse.move(box.x + 300, box.y + 300);
   await page.mouse.wheel(0, -300);
   await page.mouse.dblclick(box.x + 300, box.y + 300);
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('slices with mirrors that never meet: listed after the others, drawn in every picture', async ({
@@ -245,7 +245,7 @@ test('slices with mirrors that never meet: listed after the others, drawn in eve
   }
   await controls.getByText(/^Every mirror of W/).click();
   await expect(page.getByText(/further mirrors of W/)).toBeVisible();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the Coxeter axis in the disk and the ball (Sect. 6.5)', async ({ page }) => {
@@ -274,7 +274,7 @@ test('the Coxeter axis in the disk and the ball (Sect. 6.5)', async ({ page }) =
   ).toBeVisible();
   for (const name of ['α₂', 'α₀', 'α₋₁'])
     await controls.getByRole('button', { name, exact: true }).click();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the cosmological billiard of AE3 (Sect. 10)', async ({ page }) => {
@@ -302,7 +302,7 @@ test('the cosmological billiard of AE3 (Sect. 10)', async ({ page }) => {
   // A Euclidean chamber has no billiard here.
   await page.goto('/#G2+0/disk');
   await expect(controls.getByRole('checkbox', { name: 'Billiard' })).toBeDisabled();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the Spectrum view states what the paper does', async ({ page }) => {
@@ -341,7 +341,7 @@ test('the Spectrum view states what the paper does', async ({ page }) => {
   // Folding: G2, B3 and D4 are fused.
   await page.goto('/#G2+1/spectrum');
   await expect(controls.getByText('the same λₙ for every n: B3, D4')).toBeVisible();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('blocks, sheets and trees (Props. 4–6, Fig. cells)', async ({ page }) => {
@@ -381,7 +381,7 @@ test('blocks, sheets and trees (Props. 4–6, Fig. cells)', async ({ page }) => 
   ).toBeVisible();
   await controls.getByText('Tree of blocks').click();
   await expect(page.getByText(/^Tree of blocks: /)).toHaveCount(0);
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('Weyl orbits: Table 3, and the parity that splits the long roots (Sect. 4.1)', async ({
@@ -418,7 +418,7 @@ test('Weyl orbits: Table 3, and the parity that splits the long roots (Sect. 4.1
   expect(text).toMatch(
     /α₁ᵛ-coefficient of βᵛ (odd: the orbit of α₁|even: the other orbit of long roots)/,
   );
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('on a phone the sidebar is a drawer and the panel folds', async ({ browser }) => {
@@ -434,7 +434,7 @@ test('on a phone the sidebar is a drawer and the panel folds', async ({ browser 
   const head = page.getByRole('button', { name: 'Triangle groups' });
   await head.click();
   await expect(page.getByRole('listbox')).toBeVisible();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('history: the back button restores the previous algebra and view', async ({ page }) => {

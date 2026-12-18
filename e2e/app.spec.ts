@@ -17,7 +17,7 @@ test('opens on the E8 root system', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('240 roots · 6,720 edges')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('E₈');
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('every view draws for finite, affine and extended algebras', async ({ page }) => {
@@ -34,27 +34,27 @@ test('every view draws for finite, affine and extended algebras', async ({ page 
       await page.waitForTimeout(300);
     }
   }
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the disk follows the pointer and double-click resets it', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#A1+1/disk');
   await expect(page.getByText('acting on the hyperbolic plane')).toBeVisible();
-  await page.waitForTimeout(500);
   const box = (await canvas(page).boundingBox())!;
   const centre = { x: box.x + box.width * 0.35, y: box.y + box.height / 2 };
-  const before = await canvas(page).screenshot();
+  // Byte comparisons with a boolean result: a failing toEqual on images would diff megabytes.
+  const shot = () => canvas(page).screenshot();
+  let before = await shot();
+  await expect.poll(async () => before.equals((before = await shot()))).toBe(true); // settled
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.down();
   await page.mouse.move(centre.x + 120, centre.y + 40, { steps: 8 });
   await page.mouse.up();
-  await page.waitForTimeout(1500); // inertia settles
-  expect(await canvas(page).screenshot()).not.toEqual(before);
+  await expect.poll(async () => (await shot()).equals(before)).toBe(false);
   await page.mouse.dblclick(centre.x, centre.y);
-  await page.waitForTimeout(300);
-  expect(await canvas(page).screenshot()).toEqual(before);
-  expect(errors).toEqual([]);
+  await expect.poll(async () => (await shot()).equals(before), { timeout: 10_000 }).toBe(true);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('view options live in the URL', async ({ page }) => {
@@ -104,7 +104,7 @@ test('rapid switching between algebras and views never breaks', async ({ page })
   await sidebar.getByRole('button', { name: 'Extended' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('G₂⁺¹');
   await expect(page.getByText(/mirrors/)).toBeVisible();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the disk can show every mirror of the Weyl group through its plane', async ({ page }) => {
@@ -114,7 +114,7 @@ test('the disk can show every mirror of the Weyl group through its plane', async
   await expect(page.getByText(/\+ \d+ further mirrors of W\(G₂⁺¹\) within depth 12/)).toBeVisible();
   await page.goto('/#G2+0/disk');
   await expect(page.getByRole('checkbox', { name: /^Every mirror of W/ })).toBeDisabled();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the root graph of Fig. 2a names the Weyl word of a root on hover', async ({ page }) => {
@@ -148,7 +148,7 @@ test('the root graph of Fig. 2a names the Weyl word of a root on hover', async (
   const shown = [0, 0, 0];
   for (const [, k, l] of root.matchAll(/(\d*)α([₀₁₋]+)/g)) shown[index[l]] = Number(k || 1);
   expect(shown).toEqual(beta);
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
 test('the planar reflection graph of Fig. 2b has the orbits of the paper', async ({ page }) => {
@@ -156,5 +156,5 @@ test('the planar reflection graph of Fig. 2b has the orbits of the paper', async
   await page.goto('/#C3+1/roots?layout=force2d&depth=12&signed=false&edges=reflections');
   await expect(page.getByText('320 roots · 536 edges')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('checkbox', { name: 'Fill cells' })).toBeChecked();
-  expect(errors).toEqual([]);
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
