@@ -1,5 +1,5 @@
 import { inverse, symmetricEigen } from '../linalg/eigen';
-import { apply, form, rotation, transvection, type Vec } from '../../math/forms';
+import { apply, form, transvection, type Vec } from '../../math/forms';
 
 /**
  * A simplicial chamber {x : ⟨n_i, x⟩ ≥ 0} of a spherical or hyperbolic reflection group, with unit
@@ -54,10 +54,4 @@ function interiorPoint(K: number[][], normals: Vec[], eta: number[]): Vec {
     if (q * target > TOL) return p.map((x) => x / Math.sqrt(Math.abs(q)));
   }
   throw new RangeError('the chamber has no interior point in the model space');
-}
-
-/** Rotate the chamber about e_0 so that the spatial direction d points up (+x2). */
-export function pointUp(normals: Vec[], d: Vec): Vec[] {
-  const R = rotation(normals[0].length, Math.PI / 2 - Math.atan2(d[2], d[1]));
-  return normals.map((n) => apply(R, n));
 }

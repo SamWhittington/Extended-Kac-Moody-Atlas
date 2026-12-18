@@ -2,17 +2,20 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  DataTexture,
+  FloatType,
   Matrix3,
   Mesh,
   OrthographicCamera,
+  RGBAFormat,
   Scene,
   ShaderMaterial,
   Vector2,
   Vector3,
   Vector4,
 } from 'three';
-import type { DiskScene } from '../../engine/api';
-import { FACE_COLOURS, orbitColour } from '../../theme';
+import type { DiskScene, SliceMirrors } from '../../engine/api';
+import { FACE_COLOURS, ORBIT_COLOURS, orbitColour } from '../../theme';
 import { Stage } from '../stage';
 import { Gestures, type Point } from './gestures';
 import { Navigation } from './navigation';
@@ -50,6 +53,9 @@ export class DiskRenderer {
       uRay: { value: [new Vector2(), new Vector2(), new Vector2()] },
       uSectorA: { value: [new Vector2(), new Vector2(), new Vector2()] },
       uSectorB: { value: [new Vector2(), new Vector2(), new Vector2()] },
+      uExtra: { value: mirrorTexture(null) },
+      uExtraCount: { value: 0 },
+      uOrbit: { value: ORBIT_COLOURS.map((c) => new Color(c)) },
     },
   });
   private readonly gestures: Gestures;
@@ -101,6 +107,15 @@ export class DiskRenderer {
     this.stage.invalidate();
   }
 
+  /** Mirrors of the whole Weyl group crossing the triangle, drawn with the group's own. */
+  setFurtherMirrors(mirrors: SliceMirrors | null): void {
+    const u = this.material.uniforms;
+    u.uExtra.value.dispose();
+    u.uExtra.value = mirrorTexture(mirrors);
+    u.uExtraCount.value = mirrors?.count ?? 0;
+    this.stage.invalidate();
+  }
+
   setMode(mode: DiskMode): void {
     this.material.uniforms.uMode.value = mode === 'mirrors' ? 0 : 1;
     this.stage.invalidate();
@@ -113,6 +128,7 @@ export class DiskRenderer {
 
   dispose(): void {
     this.gestures.dispose();
+    this.material.uniforms.uExtra.value.dispose();
     this.material.dispose();
     this.stage.dispose();
   }
@@ -199,4 +215,17 @@ export class DiskRenderer {
     this.zoom = zoom;
     this.stage.invalidate();
   }
+}
+
+/** Texel k: the covector of mirror k and its Weyl orbit. */
+function mirrorTexture(mirrors: SliceMirrors | null): DataTexture {
+  const count = mirrors?.count ?? 0;
+  const data = new Float32Array(4 * Math.max(1, count));
+  for (let k = 0; mirrors && k < count; k++) {
+    data.set(mirrors.covectors.subarray(3 * k, 3 * k + 3), 4 * k);
+    data[4 * k + 3] = mirrors.orbit[k] % ORBIT_COLOURS.length;
+  }
+  const texture = new DataTexture(data, Math.max(1, count), 1, RGBAFormat, FloatType);
+  texture.needsUpdate = true;
+  return texture;
 }

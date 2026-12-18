@@ -124,6 +124,24 @@ export interface BallScene {
   depthReached: number;
 }
 
+export interface SliceQuery {
+  depth: number;
+}
+
+/**
+ * The mirrors of the whole Weyl group that cross the fundamental triangle of a rank-3 subgroup,
+ * as covectors in the model coordinates of its DiskScene (unit normals, nearest the centre first).
+ */
+export interface SliceMirrors {
+  count: number;
+  /** Number found; at most a few hundred nearest the centre are kept. */
+  total: number;
+  /** count × 3. */
+  covectors: Float32Array;
+  orbit: Uint8Array;
+  depthReached: number;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -131,5 +149,6 @@ export interface Engine {
   rootScene(spec: AlgebraSpec, query: RootQuery, progress?: Progress): RootScene;
   subgroups(spec: AlgebraSpec, rank: 3 | 4): Subgroup[];
   diskScene(spec: AlgebraSpec, generators: number[][]): DiskScene;
+  sliceMirrors(spec: AlgebraSpec, generators: number[][], query: SliceQuery): SliceMirrors;
   ballScene(spec: AlgebraSpec, generators: number[][], query: BallQuery): BallScene;
 }

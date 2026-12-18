@@ -102,6 +102,11 @@
   transition: transform 0.15s;
 }
 
+.toggle[data-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .toggle input {
   position: absolute;
   opacity: 0;

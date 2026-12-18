@@ -5,6 +5,7 @@ import { specName } from '../spec';
 import { ballScene } from './geometry/ball';
 import { diskScene } from './geometry/disk';
 import { rootGram } from './geometry/gram';
+import { sliceMirrors } from './geometry/slice';
 import { findSubgroups } from './geometry/subgroups';
 import { rootScene } from './roots/scene';
 
@@ -22,6 +23,8 @@ export function createEngine(): Engine {
     rootScene: (spec, query, progress) => rootScene(get(spec), query, progress),
     subgroups: (spec, size) => groups(`${specName(spec)}/${size}`, spec, size),
     diskScene: (spec, roots) => diskScene(rootGram(get(spec), roots)),
+    sliceMirrors: (spec, roots, query) =>
+      sliceMirrors(get(spec), roots, rootGram(get(spec), roots), query),
     ballScene: (spec, roots, query) => ballScene(rootGram(get(spec), roots), query),
   };
 }

@@ -33,8 +33,12 @@ export const fragmentShader = /* glsl */ `
   uniform vec2 uRay[3];       // from the incentre towards wall i
   uniform vec2 uSectorA[3];   // region k lies counter-clockwise from A to B
   uniform vec2 uSectorB[3];
+  uniform sampler2D uExtra;   // further mirrors: texel k holds a covector and its orbit
+  uniform int uExtraCount;
+  uniform vec3 uOrbit[4];
 
   const int MAX_FOLDS = 400;
+  const int MAX_EXTRA = 256;
   const vec3 EVEN = vec3(0.050, 0.068, 0.100);
   const vec3 ODD = vec3(0.092, 0.118, 0.170);
   const vec3 INK = vec3(0.030, 0.040, 0.060);
@@ -85,6 +89,17 @@ export const fragmentShader = /* glsl */ `
 
   float cross2(vec2 a, vec2 b) {
     return a.x * b.y - a.y * b.x;
+  }
+
+  /** The mirrors of the whole Weyl group crossing the triangle, finer than its own. */
+  vec3 furtherMirrors(vec3 colour, vec3 x, vec3 tx, vec3 ty, float weight) {
+    for (int k = 0; k < MAX_EXTRA; k++) {
+      if (k >= uExtraCount) break;
+      vec4 e = texelFetch(uExtra, ivec2(k, 0), 0);
+      float px = pixels(dot(e.xyz, x), dot(e.xyz, tx), dot(e.xyz, ty));
+      colour = mix(colour, uOrbit[int(e.w)], 0.85 * line(px, 0.45 * weight));
+    }
+    return colour;
   }
 
   void main() {
@@ -145,6 +160,7 @@ export const fragmentShader = /* glsl */ `
     if (uMode == 0) {
       colour = mix(EVEN, ODD, flips);
       limit = mix(EVEN, ODD, 0.5) + 0.06 * (uWall[0] + uWall[1] + uWall[2]) / 3.0;
+      colour = furtherMirrors(colour, x, tx, ty, weight);
       for (int i = 0; i < 3; i++) {
         float c = line(wallPx[i], 0.7 * weight);
         float glow = line(wallPx[i], 3.5 * weight) * 0.18;
@@ -166,6 +182,7 @@ export const fragmentShader = /* glsl */ `
       // A soft bevel along the edges, and the vertex (the orbit of the incentre) as a dot.
       base *= mix(0.72, 1.0, smoothstep(0.0, 9.0 * uDpr, near));
       colour = mix(base, INK, max(edge, line(vertexPx, 2.2 * weight)));
+      colour = furtherMirrors(colour, x, tx, ty, weight);
       limit = vec3(0.16, 0.16, 0.15);
     }
     colour = mix(limit, colour, clarity);

@@ -15,6 +15,8 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.subgroups(...(args as Calls['subgroups']));
     case 'diskScene':
       return engine.diskScene(...(args as Calls['diskScene']));
+    case 'sliceMirrors':
+      return engine.sliceMirrors(...(args as Calls['sliceMirrors']));
     case 'ballScene':
       return engine.ballScene(...(args as Calls['ballScene']));
   }

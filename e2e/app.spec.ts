@@ -104,3 +104,13 @@ test('rapid switching between algebras and views never breaks', async ({ page })
   await expect(page.getByText(/mirrors/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the disk can show every mirror of the Weyl group through its plane', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/#G2+1/disk');
+  await page.getByText(/^Every mirror of W/).click();
+  await expect(page.getByText(/\+ \d+ further mirrors of W\(G₂⁺¹\) within depth 12/)).toBeVisible();
+  await page.goto('/#G2+0/disk');
+  await expect(page.getByRole('checkbox')).toBeDisabled();
+  expect(errors).toEqual([]);
+});

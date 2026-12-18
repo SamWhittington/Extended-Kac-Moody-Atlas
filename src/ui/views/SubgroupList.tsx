@@ -17,11 +17,15 @@ export function SubgroupList({
   selected: number;
   onSelect: (index: number) => void;
 }) {
+  // From n = 2 on, a group using the newest tail root spans a plane that g^{+(n−1)} lacks.
+  const newest =
+    info.kind === 'lorentzian' && info.labels.at(-1) !== '-1' ? info.labels.length - 1 : -1;
   return (
     <div className={styles.list} role="listbox" aria-label="Reflection subgroups">
       {groups.map((g, k) => (
         <button
           key={k}
+          ref={k === selected ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
           type="button"
           role="option"
           aria-selected={k === selected}
@@ -33,6 +37,14 @@ export function SubgroupList({
             <span className={styles.name}>
               {coxeterSymbol(g.coxeter) ?? 'Coxeter simplex'}
               {g.standard && <span className={styles.tag}>parabolic</span>}
+              {newest >= 0 && g.roots.some((r) => r[newest] !== 0) && (
+                <span
+                  className={styles.tag}
+                  title="Uses the newest tail root: a plane the previous algebra lacks"
+                >
+                  new at n = {info.labels.at(-1)!.slice(1)}
+                </span>
+              )}
             </span>
             <span className={styles.meta}>
               {GEOMETRY[g.geometry]}

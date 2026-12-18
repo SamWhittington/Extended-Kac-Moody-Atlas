@@ -17,6 +17,9 @@ export interface RootsOptions {
 export interface DiskOptions {
   group: number;
   mode: 'mirrors' | 'tiling';
+  /** Draw every mirror of the whole Weyl group that crosses the plane, within this depth. */
+  all: boolean;
+  depth: number;
 }
 
 export interface BallOptions {
@@ -44,7 +47,7 @@ const DEFAULT_STATE: AppState = {
     signed: true,
     prune: true,
   },
-  disk: { group: 0, mode: 'mirrors' },
+  disk: { group: 0, mode: 'mirrors', all: false, depth: 12 },
   ball: { group: 0, depth: 14 },
 };
 

@@ -1,4 +1,4 @@
-import type { AlgebraSpec, BallQuery, Engine, RootQuery } from '../engine/api';
+import type { AlgebraSpec, BallQuery, Engine, RootQuery, SliceQuery } from '../engine/api';
 
 /** Arguments of each engine method as sent to the worker (progress is reported by message). */
 export interface Calls {
@@ -6,6 +6,7 @@ export interface Calls {
   rootScene: [AlgebraSpec, RootQuery];
   subgroups: [AlgebraSpec, 3 | 4];
   diskScene: [AlgebraSpec, number[][]];
+  sliceMirrors: [AlgebraSpec, number[][], SliceQuery];
   ballScene: [AlgebraSpec, number[][], BallQuery];
 }
 
