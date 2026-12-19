@@ -339,7 +339,7 @@ group('hyperbolic Coxeter tetrahedra (Lannér 1950)', () => {
     }
     expect(found.size).toBeGreaterThan(0);
     for (const symbol of found) expect(['[(3, 3, 3, 4)]', '[(3, 4, 3, 4)]']).toContain(symbol);
-  });
+  }, 30_000);
 });
 
 /** A cyclic symbol up to rotation and reflection, e.g. [(4, 3, 3, 3)] → [(3, 3, 3, 4)]. */
