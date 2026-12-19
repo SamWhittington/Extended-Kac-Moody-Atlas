@@ -15,13 +15,13 @@ export const ABOUT = {
   disk: (
     <>
       <p>
-        Three roots generate a reflection group of the plane (a slice), drawn in the
-        Poincaré disk when the plane is hyperbolic. The list holds one slice of each kind, named by
-        the angles π/m between its mirrors (∞: parallel, ‖: they never meet).
+        Three roots generate a reflection group of the plane (a slice), drawn in the Poincaré disk
+        when the plane is hyperbolic. The list holds one slice of each kind, named by the angles π/m
+        between its mirrors (∞: parallel, ‖: they never meet).
       </p>
       <p>
-        Pictures: the mirrors, the tiling, or the graph of one orbit of roots. The Coxeter
-        axis is the line along which w moves by log λ.
+        Pictures: the mirrors, the tiling, or the graph of one orbit of roots. The Coxeter axis is
+        the line along which w moves by log λ.
       </p>
     </>
   ),
@@ -41,8 +41,8 @@ export const ABOUT = {
   ball: (
     <>
       <p>
-        Four roots generate a reflection group of hyperbolic 3-space, drawn in the
-        Poincaré ball. Each mirror is drawn as the circle where it meets the sphere at infinity.
+        Four roots generate a reflection group of hyperbolic 3-space, drawn in the Poincaré ball.
+        Each mirror is drawn as the circle where it meets the sphere at infinity.
       </p>
       <p>The Coxeter axis is the line along which w moves by log λ while turning by θ.</p>
     </>
