@@ -170,7 +170,7 @@ export function DiskPanel({
         disabled={!hyperbolic}
         title={
           hyperbolic
-            ? 'The axis of the Coxeter element w of this group, which it moves by log λ, and the mirrors of the Coxeter orbit wᵏβ crossing it (Sect. 6.5)'
+            ? 'The axis of the Coxeter element w of this group, which it moves by log λ, and the mirrors of the Coxeter orbit wᵏβ crossing it'
             : 'Only a hyperbolic group has a Coxeter element of spectral radius above 1, with an axis'
         }
         onChange={(axis) => onChange({ axis })}
@@ -192,7 +192,7 @@ export function DiskPanel({
           disabled={!hyperbolic}
           title={
             hyperbolic
-              ? 'A ball bouncing in the chamber, and its unfolding: one geodesic across the chambers (Sect. 10). In the chamber of AE₃ this is gravity near a singularity.'
+              ? 'A ball bouncing in the chamber, and its unfolding: one geodesic across the chambers. In the chamber of AE₃ this is gravity near a singularity.'
               : 'The billiard is drawn for hyperbolic groups'
           }
           onChange={(billiard) => onChange({ billiard })}

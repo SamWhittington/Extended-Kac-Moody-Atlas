@@ -86,7 +86,7 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
           <Toggle
             label="Coxeter axis"
             checked={options.axis}
-            title="The axis of the Coxeter element w of this group, which it moves by log λ while turning about it, and the mirrors of the Coxeter orbit wᵏβ (Sect. 6.5)"
+            title="The axis of the Coxeter element w of this group, which it moves by log λ while turning about it, and the mirrors of the Coxeter orbit wᵏβ"
             onChange={(on) => set({ axis: on })}
           />
           {options.axis && group && (

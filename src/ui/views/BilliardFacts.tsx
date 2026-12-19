@@ -84,7 +84,7 @@ function physics(spec: AlgebraSpec, r: number): Fact | null {
       title: 'A twisted over-extension',
       body:
         'the billiard of a theory whose symmetry algebra is not split: the Coxeter element has the ' +
-        'spectrum of the untwisted partner, the walls and the lattice differ (Sect. 9)',
+        'spectrum of the untwisted partner, the walls and the lattice differ',
     };
   if (twist) return null;
   if (family === 'E' && spec.rank === 8 && ext === 1)

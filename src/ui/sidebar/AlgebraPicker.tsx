@@ -93,7 +93,7 @@ export function AlgebraPicker({
               title:
                 k === 1
                   ? 'The algebras built on g: g itself, its affinisation ĝ = g⁽¹⁾ and the towers g⁺ⁿ'
-                  : `Kac’s twisted affine algebras ${spec.family}${subscript('N')}${superscript(`(${k})`)}, folded by a diagram symmetry of order ${k}, and their towers: the Coxeter spectra are those of untwisted towers (Sect. 9)`,
+                  : `Kac’s twisted affine algebras ${spec.family}${subscript('N')}${superscript(`(${k})`)}, folded by a diagram symmetry of order ${k}, and their towers: the Coxeter spectra are those of untwisted towers`,
             }))}
             value={spec.twist ?? 1}
             onChange={(k) => choose(spec.family, k === 1 ? undefined : (k as 2 | 3))}
