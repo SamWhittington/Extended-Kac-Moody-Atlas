@@ -176,7 +176,7 @@ group('slices (Sect. 8 of the paper)', () => {
 
   it('is fast enough to run on every change of algebra', () => {
     // Shared CI runners are several times slower than a laptop, so the budget is set locally.
-    const budget = process.env.CI ? 2000 : 400;
+    const budget = import.meta.env.CI ? 2000 : 400;
     for (const name of ['E8+3', 'C4+3', 'G2+4']) {
       for (const size of [3, 4] as const) {
         const t = performance.now();
