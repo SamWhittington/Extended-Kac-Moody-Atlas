@@ -114,6 +114,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         spec: action.spec,
+        roots: followDefaults(state.roots, state.spec, action.spec),
         disk: { ...state.disk, group: 0, base: 0 },
         billiard: { ...state.billiard, group: 0, base: 0 },
         ball: { ...state.ball, group: 0, base: 0 },
@@ -143,24 +144,46 @@ export function rootLayouts(info: AlgebraInfo): RootLayout[] {
 }
 
 /** The edges that suit a layout: polytope or Coxeter orbits in projections, none in the levels. */
-export function defaultEdges(layout: RootLayout, info: AlgebraInfo): EdgeMode {
+export function defaultEdges(layout: RootLayout, finite: boolean): EdgeMode {
   if (layout === 'force' || layout === 'force2d') return 'reflections';
   if (layout === 'affine3d') return 'none';
-  return info.kind === 'finite' ? 'nearest' : 'coxeter';
+  return finite ? 'nearest' : 'coxeter';
 }
 
-/** The root options made valid for the algebra (layout available, plane in range, edges allowed). */
+/** The default root options for an algebra: the edges depend on whether it is finite. */
+function rootDefaults(spec: AlgebraSpec): RootsOptions {
+  const roots = DEFAULT_STATE.roots;
+  return { ...roots, edges: defaultEdges(roots.layout, spec.ext === null) };
+}
+
+/** Edges left at the default for one algebra move to the default for the next. */
+function followDefaults(o: RootsOptions, from: AlgebraSpec, to: AlgebraSpec): RootsOptions {
+  const was = defaultEdges(o.layout, from.ext === null);
+  return o.edges === was ? { ...o, edges: defaultEdges(o.layout, to.ext === null) } : o;
+}
+
+/**
+ * The root options made valid for the algebra (layout available, plane in range). When the layout
+ * is not available, edges left at its default move to the default of the one shown instead.
+ */
 export function validRoots(o: RootsOptions, info: AlgebraInfo): RootsOptions {
   const layouts = rootLayouts(info);
+  const finite = info.kind === 'finite';
   const layout = layouts.includes(o.layout) ? o.layout : layouts[0];
-  const planes = Math.max(1, info.coxeter.planeAngles.length);
   const edges =
-    o.edges !== 'nearest' || info.kind === 'finite'
-      ? o.edges
-      : layout === 'coxeter'
-        ? 'coxeter'
-        : 'reflections';
+    layout !== o.layout && o.edges === defaultEdges(o.layout, finite)
+      ? defaultEdges(layout, finite)
+      : o.edges;
+  const planes = Math.max(1, info.coxeter.planeAngles.length);
   return { ...o, layout, plane: Math.min(o.plane, planes - 1), edges };
+}
+
+/** The default options of the view for the algebra. */
+function viewDefaults(spec: AlgebraSpec, view: View): Record<string, unknown> {
+  return (view === 'roots' ? rootDefaults(spec) : DEFAULT_STATE[view]) as unknown as Record<
+    string,
+    unknown
+  >;
 }
 
 const VIEWS: View[] = ['roots', 'disk', 'billiard', 'ball', 'spectrum'];
@@ -179,7 +202,7 @@ const CHOICES: Record<string, readonly string[]> = {
 export function toHash(s: AppState): string {
   const params = new URLSearchParams();
   const options = s[s.view] as unknown as Record<string, unknown>;
-  const defaults = DEFAULT_STATE[s.view] as unknown as Record<string, unknown>;
+  const defaults = viewDefaults(s.spec, s.view);
   for (const [k, v] of Object.entries(options)) if (v !== defaults[k]) params.set(k, String(v));
   const query = params.toString();
   return `#${specName(s.spec)}/${s.view}${query ? `?${query}` : ''}`;
@@ -190,9 +213,9 @@ export function fromHash(hash: string): AppState {
   const spec = m && parseSpec(decodeURIComponent(m[1]));
   if (!m || !spec) return DEFAULT_STATE;
   const view = VIEWS.includes(m[2] as View) ? (m[2] as View) : 'roots';
-  const state: AppState = { ...DEFAULT_STATE, spec, view };
+  const state: AppState = { ...DEFAULT_STATE, spec, view, roots: rootDefaults(spec) };
   const params = new URLSearchParams(m[3] ?? '');
-  const defaults = DEFAULT_STATE[view] as unknown as Record<string, unknown>;
+  const defaults = viewDefaults(spec, view);
   const patch: Record<string, unknown> = {};
   for (const [k, v] of params) {
     if (!(k in defaults)) continue;

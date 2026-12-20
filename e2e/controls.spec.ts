@@ -142,6 +142,35 @@ test('the root system view: every layout, plane, edge mode and toggle', async ({
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
+test('nearest edges beyond finite type: chosen, kept in the URL, and not carried over', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto('/#E8/roots');
+  const controls = panel(page);
+  const nearest = controls.getByRole('button', { name: 'Nearest', exact: true });
+  await expect(page.getByText('240 roots · 6,720 edges')).toBeVisible();
+  // The polytope is the default of the finite type only: E10 opens on its orbit circles.
+  await sidebar(page).getByRole('button', { name: 'Extended', exact: true }).click();
+  await expect(page.getByText(/^304 roots · \d+ orbit circles/)).toBeVisible();
+  await expect(page).toHaveURL(/#E8\+1\/roots$/);
+  await nearest.click();
+  await expect(page.getByText('304 roots · 10,536 edges')).toBeVisible();
+  await expect(page).toHaveURL(/#E8\+1\/roots\?edges=nearest$/);
+  await page.reload();
+  await expect(page.getByText('304 roots · 10,536 edges')).toBeVisible();
+  await expect(nearest).toHaveAttribute('aria-pressed', 'true');
+  // AE3 has no rotation plane: the graph stands in, and the choice still holds.
+  await page.goto('/#A1+1/roots');
+  await expect(page.getByText(/^724 roots · 985 edges/)).toBeVisible();
+  await nearest.click();
+  await expect(page.getByText(/^724 roots · 588 edges/)).toBeVisible();
+  // Many roots: the depth is held back, as for every layout with a budget.
+  await page.goto('/#A4+2/roots?depth=60&edges=nearest');
+  await expect(controls.getByText(/\(limit\)/)).toBeVisible({ timeout: 15_000 });
+  expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
+});
+
 test('the disk view: every subgroup, picture and option', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#G2+1/disk');

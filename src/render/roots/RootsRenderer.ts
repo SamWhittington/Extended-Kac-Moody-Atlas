@@ -23,6 +23,7 @@ import { BACKGROUND } from '../../theme';
 import { Stage } from '../stage';
 import { cellGeometry } from './cells';
 import { rootColours, rootSizes, type Colouring } from './colours';
+import { edgeOpacity } from './exposure';
 import { edgeMaterial, orbitMaterial, pointMaterial, ringMaterial } from './materials';
 import { nearestOnScreen } from './pick';
 
@@ -115,10 +116,7 @@ export class RootsRenderer {
     this.cells.geometry = cellGeometry(data);
     // Opaque enough to read in the plane; translucent in space, where cells overlap.
     this.cells.material.opacity = data.dims === 3 ? 0.4 : 0.78;
-    this.lines.material.opacity = Math.min(
-      0.6,
-      Math.max(0.05, 9 / Math.sqrt(Math.max(data.edges.length / 2, 1))),
-    );
+    this.lines.material.opacity = edgeOpacity(data.positions, data.edges);
     this.lines.visible = data.edges.length > 0;
     this.orbits.geometry.dispose();
     this.orbits.geometry = circleGeometry(data.rings);

@@ -59,7 +59,7 @@ export function RootsPanel({
           value={o.layout}
           // Projections read best with ±roots; graphs, as in the paper, with positive roots.
           onChange={(layout) =>
-            onChange({ layout, edges: defaultEdges(layout, info), signed: !isGraph(layout) })
+            onChange({ layout, edges: defaultEdges(layout, finite), signed: !isGraph(layout) })
           }
         />
       </Field>
@@ -103,15 +103,15 @@ export function RootsPanel({
             {
               value: 'nearest',
               label: 'Nearest',
-              disabled: !finite,
               title: finite
                 ? 'Join the pairs of roots at the smallest distance: the edges of the root polytope'
-                : 'Only finite root systems have a nearest-neighbour polytope',
+                : 'Join the pairs of roots at the smallest positive distance in the invariant form, which is indefinite here',
             },
             { value: 'none', label: 'None', title: 'Draw the roots without edges' },
           ]}
           value={o.edges}
-          onChange={(edges) => onChange({ edges })}
+          // With the layout shown, which may stand in for one the algebra lacks.
+          onChange={(edges) => onChange({ edges, layout: o.layout })}
         />
       </Field>
       <Field label="Colour">

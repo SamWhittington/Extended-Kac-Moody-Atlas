@@ -22,17 +22,32 @@ const ROOT_BUDGET: Record<RootLayout, number> = {
   force: 4_000,
 };
 
+/** Positive roots kept for 'nearest' edges, which compare every pair of roots. */
+const NEAREST_BUDGET = 3_000;
+/** Nearest edges kept beyond finite type: more only burn the picture to white. */
+const NEAREST_EDGES = 60_000;
+
 export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): RootScene {
   const finite = alg.spec.ext === null;
-  let set = positiveRoots(alg.cartan, alg.orbits, {
-    depth: finite ? Infinity : q.depth,
-    maxRoots: ROOT_BUDGET[q.layout],
-  });
-  if (q.prune && !finite) set = prune(set);
-  if (q.signed) set = withNegatives(set);
   // In the Coxeter plane of an infinite type, w rotates each orbit about its own circle by an
   // angle that is not a rational multiple of π: draw the circles, not the chords between them.
   const circles = q.layout === 'coxeter' && q.edges === 'coxeter' && !finite;
+  const nearest = q.edges === 'nearest';
+  let [set, found] = rootSet(
+    alg,
+    q,
+    nearest ? Math.min(NEAREST_BUDGET, ROOT_BUDGET[q.layout]) : ROOT_BUDGET[q.layout],
+  );
+  let edges = circles ? new Uint32Array() : edgeList(alg, set, q);
+  // Nearest edges grow as the square of the roots: keep the share of the roots whose edges fit.
+  while (nearest && !finite && edges.length / 2 > NEAREST_EDGES && set.depthReached > 0) {
+    [set, found] = rootSet(
+      alg,
+      q,
+      Math.floor(found * Math.sqrt(NEAREST_EDGES / (edges.length / 2))),
+    );
+    edges = edgeList(alg, set, q);
+  }
 
   let positions: Float32Array;
   if (q.layout === 'force' || q.layout === 'force2d') {
@@ -49,7 +64,6 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     }
   }
 
-  const edges = circles ? new Uint32Array() : edgeList(alg, set, q);
   const edgeGen =
     q.edges === 'reflections' ? set.edgeGen : new Uint8Array(edges.length / 2).fill(255);
 
@@ -79,6 +93,16 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
   };
 }
 
+/** The positive roots within budget, pruned and signed as asked, and how many were found. */
+function rootSet(alg: Algebra, q: RootQuery, maxRoots: number): [RootSet, number] {
+  const finite = alg.spec.ext === null;
+  let set = positiveRoots(alg.cartan, alg.orbits, { depth: finite ? Infinity : q.depth, maxRoots });
+  const found = set.count;
+  if (q.prune && !finite) set = prune(set);
+  if (q.signed) set = withNegatives(set);
+  return [set, found];
+}
+
 /** The distinct distances of the points from the origin, merged within float precision. */
 function radii(X: Float32Array): Float32Array {
   const r = Float64Array.from({ length: X.length / 3 }, (_, i) =>
@@ -94,7 +118,6 @@ function edgeList(alg: Algebra, set: RootSet, q: RootQuery): Uint32Array {
     case 'reflections':
       return set.edges;
     case 'nearest':
-      if (alg.spec.ext !== null) throw new RangeError('nearest-neighbour edges need a finite type');
       return nearestEdges(set.coords, set.count, alg.gram);
     case 'coxeter':
       return coxeterEdges(set, coxeterMatrix(alg.cartan, coxeterOrder(alg.cartan).order));

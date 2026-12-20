@@ -38,6 +38,17 @@ Coxeter plane of $g$ and the level $m$ as height.
 by stress majorisation (SGD, with a sparse pivot model for large graphs). Each Weyl orbit is a
 separate component.
 
+## Nearest edges
+
+_Nearest_ joins the pairs of roots at the smallest distance $|\beta - \gamma|^2$ in the
+invariant form. For finite types the form is positive definite and these are the edges of the
+root polytope. Beyond finite type the form is indefinite, so pairs whose difference is null or
+imaginary ($|\beta - \gamma|^2 \le 0$) are skipped and the smallest positive distance is used.
+It is the norm of a short root, as in the finite case, and for hyperbolic types the difference
+is then a short real root (Kac, Prop. 5.10). Nearest edges grow as the square of the number of
+roots. When there would be more than 60,000 of them, the depth is held back and the slider shows
+_(limit)_.
+
 ## Cells, cycles and blocks (Sect. 4.3)
 
 - **Cells (Prop. 4.1).** The orbits of a dihedral group $\langle s_i, s_j \rangle$ are polygons

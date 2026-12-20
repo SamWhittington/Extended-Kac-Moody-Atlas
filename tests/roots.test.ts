@@ -139,10 +139,45 @@ group('root scenes', () => {
 
   it('rejects layouts the algebra does not have', () => {
     expect(() => engine.rootScene(spec('A1+1'), query({}))).toThrow(/rotation plane/);
-    expect(() =>
-      engine.rootScene(spec('A1+1'), query({ edges: 'nearest', layout: 'force' })),
-    ).toThrow();
   });
+
+  it('nearest edges beyond finite type join roots differing by the norm of a short root', () => {
+    for (const [name, layout] of [
+      ['G2+1', 'coxeter'],
+      ['E8+1', 'coxeter'],
+      ['C3+1', 'coxeter'],
+      ['A1+1', 'force2d'],
+      ['G2+0', 'affine3d'],
+    ] as const) {
+      const a = buildAlgebra(spec(name));
+      const s = engine.rootScene(spec(name), query({ layout, signed: true, edges: 'nearest' }));
+      const N = s.size;
+      const norm = (v: number[]) => pairing(a.gram, v, v);
+      const short = Math.min(...a.gram.map((_, i) => a.gram[i][i]));
+      const roots = new Set<string>();
+      for (let v = 0; v < s.count; v++) roots.add(s.coords.subarray(v * N, v * N + N).join());
+      expect(s.edges.length).toBeGreaterThan(0);
+      for (let e = 0; e < s.edges.length; e += 2) {
+        const [u, v] = [s.edges[e], s.edges[e + 1]];
+        const diff = [...s.coords.subarray(u * N, u * N + N)].map(
+          (x, i) => x - s.coords[v * N + i],
+        );
+        expect(norm(diff)).toBe(short);
+      }
+    }
+  });
+
+  it('nearest edges keep the picture readable: the depth is held back when they crowd', () => {
+    for (const name of ['A4+2', 'E8+10', 'G2+1']) {
+      const s = engine.rootScene(spec(name), query({ depth: 60, signed: true, edges: 'nearest' }));
+      expect(s.truncated).toBe(true);
+      expect(s.edges.length / 2).toBeLessThanOrEqual(60_000);
+    }
+    // Finite types are drawn whole: the 4_21 polytope of E8.
+    expect(engine.rootScene(spec('E8'), query({ signed: true, edges: 'nearest' })).truncated).toBe(
+      false,
+    );
+  }, 30_000);
 });
 
 group('Fig. 2b: the reflection graph in the plane', () => {
