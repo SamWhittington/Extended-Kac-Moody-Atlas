@@ -16,6 +16,11 @@ export interface RootsOptions {
   cells: boolean;
   /** The tree of blocks, for the A1 towers in graph layouts. */
   blocks: boolean;
+  /**
+   * Nearest edges in the Coxeter plane of an extended algebra: the orbits of the simple roots
+   * under the Coxeter element, in place of the roots within the reflection depth.
+   */
+  orbits: boolean;
 }
 
 /** DiskOptions.base for the free sheet's root, after the three generators. */
@@ -90,6 +95,7 @@ const DEFAULT_STATE: AppState = {
     prune: true,
     cells: true,
     blocks: false,
+    orbits: true,
   },
   disk: DEFAULT_DISK,
   billiard: { ...DEFAULT_DISK, billiard: true },
@@ -148,6 +154,20 @@ export function defaultEdges(layout: RootLayout, finite: boolean): EdgeMode {
   if (layout === 'force' || layout === 'force2d') return 'reflections';
   if (layout === 'affine3d') return 'none';
   return finite ? 'nearest' : 'coxeter';
+}
+
+/**
+ * Whether the picture is of the orbits of the Coxeter element rather than of the roots within
+ * the reflection depth: by choice, for the nearest edges of an extended algebra in a Coxeter
+ * plane.
+ */
+export function orbitsChosen(o: RootsOptions, spec: AlgebraSpec): boolean {
+  return orbitsOffered(o, spec) && o.orbits;
+}
+
+/** Where that choice is offered. */
+export function orbitsOffered(o: RootsOptions, spec: AlgebraSpec): boolean {
+  return o.layout === 'coxeter' && o.edges === 'nearest' && (spec.ext ?? 0) > 0;
 }
 
 /** The default root options for an algebra: the edges depend on whether it is finite. */

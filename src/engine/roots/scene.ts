@@ -5,7 +5,8 @@ import { stressLayout } from '../layout/stress';
 import { positiveRoots, type RootSet } from './enumerate';
 import { prune, withNegatives } from './graph';
 import { coxeterMatrix, coxeterOrder } from '../algebra/coxeter';
-import { coxeterEdges, nearestEdges } from './edges';
+import { coxeterEdges, lengthWeights, nearestEdges } from './edges';
+import { coxeterOrbits, MAX_STEPS, MIN_STEPS, type OrbitSet } from './orbits';
 import {
   affineProjection3d,
   coxeterProjection,
@@ -33,14 +34,28 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
   // angle that is not a rational multiple of π: draw the circles, not the chords between them.
   const circles = q.layout === 'coxeter' && q.edges === 'coxeter' && !finite;
   const nearest = q.edges === 'nearest';
-  let [set, found] = rootSet(
-    alg,
-    q,
-    nearest ? Math.min(NEAREST_BUDGET, ROOT_BUDGET[q.layout]) : ROOT_BUDGET[q.layout],
-  );
-  let edges = circles ? new Uint32Array() : edgeList(alg, set, q);
+  // Nearest edges of an extended algebra in its Coxeter plane: whole orbits of w, as a finite
+  // root system is made of, where they can be drawn.
+  const orbits =
+    nearest && q.orbits && q.layout === 'coxeter' && (alg.spec.ext ?? 0) > 0
+      ? orbitsWithEdges(alg, q)
+      : null;
+  let [set, found]: [RootSet, number] = orbits
+    ? [orbits.set, orbits.set.count]
+    : rootSet(
+        alg,
+        q,
+        nearest ? Math.min(NEAREST_BUDGET, ROOT_BUDGET[q.layout]) : ROOT_BUDGET[q.layout],
+      );
+  let edges = orbits ? orbits.edges : circles ? new Uint32Array() : edgeList(alg, set, q);
   // Nearest edges grow as the square of the roots: keep the share of the roots whose edges fit.
-  while (nearest && !finite && edges.length / 2 > NEAREST_EDGES && set.depthReached > 0) {
+  while (
+    nearest &&
+    !orbits &&
+    !finite &&
+    edges.length / 2 > NEAREST_EDGES &&
+    set.depthReached > 0
+  ) {
     [set, found] = rootSet(
       alg,
       q,
@@ -56,7 +71,7 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
   } else {
     positions = project(set, projection(alg, q));
     // Every circle in view; otherwise the outermost few roots may leave it.
-    fit(positions, finite || circles ? 1 : 0.95, false);
+    fit(positions, finite || circles || orbits ? 1 : 0.95, false);
     // Stretched to a tall stack, then fitted again to fill the view.
     if (q.layout === 'affine3d') {
       stretchHeight(positions, 1.2);
@@ -82,15 +97,60 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     orbit: set.orbit,
     edges,
     edgeGen,
+    // Orbits that close up into polygons are drawn like those of a finite type.
+    edgeWeights:
+      nearest && !finite && q.layout === 'coxeter' && !orbits?.set.period
+        ? lengthWeights(positions, edges)
+        : new Float32Array(),
     rings: circles ? radii(positions) : new Float32Array(),
     depthReached: set.depthReached,
     truncated: set.truncated,
+    steps: orbits?.set.steps ?? 0,
     cells: q.cells
       ? rank2Cells(set.count, set.edges, set.edgeGen, alg.size, (i, j) =>
           coxeterM(alg.cartan, i, j),
         )
       : NO_CELLS,
   };
+}
+
+/**
+ * The orbits of the simple roots under w with their nearest edges, for fewer steps while the
+ * edges are over budget; null where the orbits cannot be drawn.
+ */
+function orbitsWithEdges(alg: Algebra, q: RootQuery): { set: OrbitSet; edges: Uint32Array } | null {
+  for (let max = MAX_STEPS; ;) {
+    const set = coxeterOrbits(alg, q.plane, q.signed, max);
+    if (!set) return null;
+    const edges = wholeLaps(set, nearestEdges(set.coords, set.count, alg.gram));
+    if (edges.length / 2 <= NEAREST_EDGES || set.steps <= MIN_STEPS) return { set, edges };
+    max = set.steps - 1;
+  }
+}
+
+/**
+ * Where the orbits close up after m steps, the edges that go all the way round.
+ *
+ * Whether w^a β and w^b γ are a nearest pair depends on b − a alone, as w preserves the form: the
+ * pairs with the same strands and difference are the images of one another under w, and over a
+ * lap they form a figure with the m-fold symmetry of the points. A stretch ends, though, and the
+ * pairs that reach across more than it has to spare make only part of a lap: a few stray chords.
+ * Those are left out.
+ */
+function wholeLaps(set: OrbitSet, edges: Uint32Array): Uint32Array {
+  if (!set.period) return edges;
+  const key = (e: number) => {
+    let [u, v] = [edges[e], edges[e + 1]];
+    if (set.strand[u] > set.strand[v]) [u, v] = [v, u];
+    const by = set.step[v] - set.step[u];
+    return `${set.strand[u]} ${set.strand[v]} ${set.strand[u] === set.strand[v] ? Math.abs(by) : by}`;
+  };
+  const members = new Map<string, number>();
+  for (let e = 0; e < edges.length; e += 2) members.set(key(e), (members.get(key(e)) ?? 0) + 1);
+  const kept: number[] = [];
+  for (let e = 0; e < edges.length; e += 2)
+    if (members.get(key(e))! >= set.period) kept.push(edges[e], edges[e + 1]);
+  return Uint32Array.from(kept);
 }
 
 /** The positive roots within budget, pruned and signed as asked, and how many were found. */

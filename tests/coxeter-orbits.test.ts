@@ -1,0 +1,281 @@
+import { describe as group, expect, it } from 'vitest';
+import type { AlgebraSpec, RootQuery, RootScene } from '../src/engine/api';
+import { buildAlgebra, pairing } from '../src/engine/algebra/algebra';
+import { coxeterMatrix, coxeterOrder } from '../src/engine/algebra/coxeter';
+import { createEngine } from '../src/engine';
+import { positiveRoots } from '../src/engine/roots/enumerate';
+import {
+  coxeterOrbits,
+  descent,
+  evenness,
+  MAX_STEPS,
+  MIN_STEPS,
+  orbitSteps,
+  period,
+} from '../src/engine/roots/orbits';
+import { parseSpec } from '../src/spec';
+
+const engine = createEngine();
+const spec = (name: string): AlgebraSpec => parseSpec(name)!;
+/** The picture the app opens on for the nearest edges of an extended algebra. */
+const query = (q: Partial<RootQuery> = {}): RootQuery => ({
+  depth: 14,
+  signed: true,
+  prune: true,
+  layout: 'coxeter',
+  plane: 0,
+  edges: 'nearest',
+  orbits: true,
+  ...q,
+});
+
+const root = (s: { coords: Int32Array; size: number }, v: number) =>
+  s.coords.subarray(v * s.size, (v + 1) * s.size);
+const radius = (s: RootScene, v: number) => Math.hypot(s.positions[3 * v], s.positions[3 * v + 1]);
+
+/** The distinct segments drawn, as pairs of points of the picture. */
+function segments(s: RootScene, turn = 0): Set<string> {
+  const at = (v: number) => {
+    const [x, y] = [s.positions[3 * v], s.positions[3 * v + 1]];
+    const p = [Math.cos(turn) * x - Math.sin(turn) * y, Math.sin(turn) * x + Math.cos(turn) * y];
+    // Rounded, and without a negative zero.
+    return p.map((c) => (Math.round(c * 2000) / 2000 + 0).toFixed(3)).join(',');
+  };
+  const out = new Set<string>();
+  for (let e = 0; e < s.edges.length; e += 2)
+    out.add([at(s.edges[e]), at(s.edges[e + 1])].sort().join('|'));
+  return out;
+}
+
+group('how much of an orbit to draw', () => {
+  it('a rotation by 2π p/m has period m, and one by an irrational angle none', () => {
+    expect(period((2 * Math.PI) / 3)).toBe(3);
+    expect(period(Math.PI / 2)).toBe(4);
+    expect(period((2 * Math.PI * 7) / 30)).toBe(30);
+    expect(period(0.34897 * Math.PI)).toBe(0);
+    // The angles of the app itself.
+    const angle = (name: string) => engine.describe(spec(name)).coxeter.planeAngles[0];
+    expect(period(angle('A2+2'))).toBe(3);
+    expect(period(angle('E8+4'))).toBe(8);
+    expect(period(angle('E8+1'))).toBe(0);
+  });
+
+  it('evenness is 1 for a regular polygon and 0 when two roots share a point', () => {
+    // Seven steps of a seventh of a turn, and their negatives: a regular 14-gon.
+    expect(evenness((2 * Math.PI) / 7, 7)).toBeCloseTo(1, 9);
+    // An eighth step returns to the first point.
+    expect(evenness((2 * Math.PI) / 7, 8)).toBeCloseTo(0, 9);
+    for (let n = MIN_STEPS; n <= MAX_STEPS; n++) {
+      const e = evenness(0.34897 * Math.PI, n);
+      expect(e).toBeGreaterThan(0);
+      expect(e).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('closed orbits are drawn for whole laps, open ones where they lie most evenly', () => {
+    // m = 3: four laps make the dozen; m = 8: two laps; m = 30 fits once.
+    expect(orbitSteps((2 * Math.PI) / 3, 24)).toBe(12);
+    expect(orbitSteps(Math.PI / 4, 24)).toBe(16);
+    expect(orbitSteps((2 * Math.PI) / 30, 12, 40)).toBe(30);
+    // The laps may pass `max`, up to `most`: the roots of a lap share its points.
+    expect(orbitSteps(Math.PI / 6, 17, 40)).toBe(24);
+    // E10: 20 roots and their negatives, the most even of all up to 24.
+    const theta = engine.describe(spec('E8+1')).coxeter.planeAngles[0];
+    const steps = orbitSteps(theta, 24);
+    expect(steps).toBe(20);
+    for (let n = MIN_STEPS; n <= 24; n++)
+      expect(evenness(theta, n)).toBeLessThanOrEqual(evenness(theta, steps));
+    // G2++ nearly closes after 11 steps: 22 points evenly, where 40 would bunch in threes.
+    const g2 = engine.describe(spec('G2+1')).coxeter.planeAngles[0];
+    expect(orbitSteps(g2, 40)).toBe(11);
+    expect(evenness(g2, 11)).toBeGreaterThan(0.8);
+    expect(evenness(g2, 40)).toBeLessThan(0.4);
+    // A further step is worth a little: E7+++ takes 21 at 0.60 over 8 at 0.73.
+    const e7 = engine.describe(spec('E7+2')).coxeter.planeAngles[0];
+    expect(orbitSteps(e7, 24)).toBe(21);
+    expect(evenness(e7, 8)).toBeGreaterThan(evenness(e7, 21));
+    // With little room, the best of what there is.
+    expect(orbitSteps(theta, 9)).toBeLessThanOrEqual(9);
+    expect(orbitSteps(theta, 9)).toBeGreaterThanOrEqual(MIN_STEPS);
+  });
+});
+
+group('the reflection depth of a root by descent', () => {
+  it('agrees with the breadth-first enumeration, and finds the Weyl orbit', () => {
+    for (const name of ['G2+1', 'E8+1', 'C3+1', 'A4(2)+1']) {
+      const a = buildAlgebra(spec(name));
+      const set = positiveRoots(a.cartan, a.orbits, { depth: 9, maxRoots: 1e6 });
+      for (let v = 0; v < set.count; v++) {
+        const d = descent(a.cartan, root(set, v));
+        expect(d.steps).toBe(set.depth[v]);
+        expect(a.orbits[d.simple]).toBe(set.orbit[v]);
+        // A root and its negative are as deep.
+        expect(
+          descent(
+            a.cartan,
+            Array.from(root(set, v), (c) => -c),
+          ).steps,
+        ).toBe(set.depth[v]);
+      }
+    }
+  });
+
+  it('refuses a vector that is not a real root', () => {
+    const affine = buildAlgebra(spec('A1+0'));
+    // δ = α_0 + α_1 is imaginary; 2α_1 and α_0 − α_1 are not roots at all.
+    for (const v of [
+      [1, 1],
+      [2, 0],
+      [1, -1],
+      [0, 0],
+    ])
+      expect(() => descent(affine.cartan, v)).toThrow(/not a real root/);
+  });
+});
+
+group('the orbits of the Coxeter element (nearest edges of an extended algebra)', () => {
+  it('E10: 20 roots of the orbit of each simple root and their negatives, on 10 circles', () => {
+    const s = engine.rootScene(spec('E8+1'), query());
+    expect(s.steps).toBe(20);
+    expect(s.count).toBe(400);
+    expect(s.edges.length / 2).toBe(18_382);
+    expect(s.truncated).toBe(false);
+    // Ten circles of 40: the orbit of a simple root and that of its negative share one.
+    const rings = new Map<string, number>();
+    for (let v = 0; v < s.count; v++) {
+      const r = radius(s, v).toFixed(3);
+      rings.set(r, (rings.get(r) ?? 0) + 1);
+    }
+    expect([...rings.values()]).toEqual(Array(10).fill(40));
+    // The picture is fitted to the outermost circle, as that of a finite type is.
+    expect(Math.max(...[...rings.keys()].map(Number))).toBeCloseTo(1, 3);
+    // The simple roots are there, and nothing else has depth 0.
+    const simple = Array.from({ length: s.count }, (_, v) => v).filter((v) => s.depth[v] === 0);
+    expect(simple.length).toBe(20);
+    for (const v of simple) expect(root(s, v).reduce((n, c) => n + Math.abs(c), 0)).toBe(1);
+  });
+
+  it('each stretch is an orbit: w takes a root to the next, round one circle', () => {
+    for (const name of ['E8+1', 'G2+2', 'D4+2', 'A1+3', 'A2+2', 'E8+4', 'A4(2)+1']) {
+      const a = buildAlgebra(spec(name));
+      const w = coxeterMatrix(a.cartan, coxeterOrder(a.cartan).order);
+      const set = coxeterOrbits(a, 0, true)!;
+      const s = engine.rootScene(spec(name), query());
+      expect(s.steps).toBe(set.steps);
+      expect(s.count).toBe(set.count);
+      const index = new Map(
+        Array.from({ length: set.count }, (_, v) => [root(set, v).join(), v] as const),
+      );
+      let pairs = 0;
+      for (let v = 0; v < set.count; v++) {
+        const image = w.map((row) => row.reduce((sum, x, j) => sum + x * root(set, v)[j], 0));
+        const u = index.get(image.join());
+        // The stretch ends somewhere: the image of its last root is not drawn.
+        if (u === undefined || set.strand[u] !== set.strand[v]) continue;
+        expect(set.step[u]).toBe(set.step[v] + 1);
+        expect(radius(s, u)).toBeCloseTo(radius(s, v), 4);
+        pairs++;
+      }
+      // All but the last root of each stretch.
+      const strands = new Set(set.strand).size;
+      expect(pairs).toBe(set.count - strands);
+      expect(set.count).toBe(strands * set.steps);
+    }
+  });
+
+  it('every algebra and plane: real roots, with their negatives, joined at the least distance', () => {
+    for (const name of [
+      'A1+2',
+      'A2+1',
+      'A3+3',
+      'A12+1',
+      'B2+1',
+      'B4+2',
+      'C3+1',
+      'C3+2',
+      'D4+1',
+      'D12+1',
+      'E6+1',
+      'E7+3',
+      'E8+2',
+      'E8+10',
+      'F4+1',
+      'G2+1',
+      'G2+10',
+      'A4(2)+1',
+      'D4(3)+2',
+    ]) {
+      const a = buildAlgebra(spec(name));
+      const info = engine.describe(spec(name));
+      const short = Math.min(...a.gram.map((_, i) => a.gram[i][i]));
+      for (let plane = 0; plane < info.coxeter.planeAngles.length; plane++) {
+        const s = engine.rootScene(spec(name), query({ plane }));
+        expect(s.steps).toBeGreaterThanOrEqual(MIN_STEPS);
+        expect(s.steps).toBeLessThanOrEqual(MAX_STEPS);
+        const keys = new Set(Array.from({ length: s.count }, (_, v) => root(s, v).join()));
+        expect(keys.size).toBe(s.count);
+        for (let v = 0; v < s.count; v++) {
+          const c = root(s, v);
+          expect(keys.has(Array.from(c, (x) => -x).join())).toBe(true);
+          // A real root: it descends to a simple root, of its Weyl orbit and norm, in `depth` steps.
+          const d = descent(a.cartan, c);
+          expect(d.steps).toBe(s.depth[v]);
+          expect(a.orbits[d.simple]).toBe(s.orbit[v]);
+          expect(pairing(a.gram, c, c)).toBe(a.gram[d.simple][d.simple]);
+        }
+        expect(s.depthReached).toBe(s.depth.reduce((m, d) => Math.max(m, d), 0));
+        expect(s.edges.length).toBeGreaterThan(0);
+        expect(s.edges.length / 2).toBeLessThanOrEqual(60_000);
+        for (let e = 0; e < s.edges.length; e += 2) {
+          const diff = Array.from(root(s, s.edges[e]), (x, i) => x - root(s, s.edges[e + 1])[i]);
+          expect(pairing(a.gram, diff, diff)).toBe(short);
+        }
+      }
+    }
+  }, 60_000);
+
+  it('where the orbits close up, the picture has the symmetry of the rotation', () => {
+    for (const name of ['A2+2', 'C3+2', 'B4+2', 'E6+4', 'E8+4', 'D12+1']) {
+      const theta = engine.describe(spec(name)).coxeter.planeAngles[0];
+      const m = period(theta);
+      expect(m).toBeGreaterThan(0);
+      const s = engine.rootScene(spec(name), query());
+      // Whole laps, two at least, and every edge drawn alike, as for a finite type.
+      expect(s.steps % m).toBe(0);
+      expect(s.steps / m).toBeGreaterThanOrEqual(2);
+      expect(s.edgeWeights.length).toBe(0);
+      expect(segments(s, theta)).toEqual(segments(s));
+      expect(segments(s, Math.PI)).toEqual(segments(s));
+    }
+    // The orbits of E10 never close: its edges are weighted by their length in the picture.
+    const open = engine.rootScene(spec('E8+1'), query());
+    expect(open.edgeWeights.length).toBe(open.edges.length / 2);
+  });
+
+  it('without the negative roots, the positive half of the same picture', () => {
+    const both = engine.rootScene(spec('E8+1'), query());
+    const positive = engine.rootScene(spec('E8+1'), query({ signed: false }));
+    expect(positive.steps).toBe(both.steps);
+    expect(positive.count).toBe(both.count / 2);
+    for (let v = 0; v < positive.count; v++)
+      expect(root(positive, v).every((c) => c >= 0)).toBe(true);
+  });
+
+  it('is for the nearest edges of an extended algebra in a Coxeter plane, and by choice', () => {
+    // Not asked for: the roots within the reflection depth, as before.
+    const within = engine.rootScene(spec('E8+1'), query({ orbits: false }));
+    expect(within.steps).toBe(0);
+    expect(within.count).toBe(304);
+    expect(within.edges.length / 2).toBe(10_536);
+    expect(engine.rootScene(spec('E8+1'), { ...query(), orbits: undefined }).steps).toBe(0);
+    // Finite and affine types, other edges and other layouts are as they were.
+    const e8 = engine.rootScene(spec('E8'), query());
+    expect([e8.steps, e8.count, e8.edges.length / 2]).toEqual([0, 240, 6720]);
+    expect(engine.rootScene(spec('E8+0'), query()).steps).toBe(0);
+    expect(engine.rootScene(spec('E8+1'), query({ edges: 'coxeter' })).steps).toBe(0);
+    expect(engine.rootScene(spec('E8+1'), query({ edges: 'reflections' })).steps).toBe(0);
+    expect(engine.rootScene(spec('E8+1'), query({ layout: 'force2d', depth: 6 })).steps).toBe(0);
+    // AE3 has no plane in which w rotates.
+    expect(() => engine.rootScene(spec('A1+1'), query())).toThrow(/rotation plane/);
+  });
+});

@@ -45,9 +45,64 @@ invariant form. For finite types the form is positive definite and these are the
 root polytope. Beyond finite type the form is indefinite, so pairs whose difference is null or
 imaginary ($|\beta - \gamma|^2 \le 0$) are skipped and the smallest positive distance is used.
 It is the norm of a short root, as in the finite case, and for hyperbolic types the difference
-is then a short real root (Kac, Prop. 5.10). Nearest edges grow as the square of the number of
+is then a short real root (Kac, Prop. 5.10).
+
+### Extended algebras: the orbits of the Coxeter element
+
+The picture of $E_8$ is clear because the root system is a union of whole orbits of $w$: 8 rings
+of 30, evenly spaced. The roots within a reflection depth are not such a union. They sit here and
+there on their circles, and their picture has no symmetry. So for the nearest edges of an
+extended algebra $g^{+n}$, $n \ge 1$, in a Coxeter plane, the app draws instead the **orbits of
+the simple roots under $w$**: for each simple root $\alpha_i$ a stretch of $q$ consecutive roots
+$w^k \alpha_i$ about it, and their negatives. _Coxeter orbits_ in the panel switches this off, and
+the roots within the reflection depth return with their slider.
+
+An orbit is infinite here, so $q$ has to be chosen:
+
+- If $\theta$ is not a rational multiple of $\pi$ the orbit never closes. $q$ is the number of
+  steps, from 5 up to a budget of about 480 roots in all, at which the roots $w^k\alpha_i$ and
+  their negatives lie most evenly round the circle. Evenness is the smallest gap between
+  neighbours over the largest. A circle needs about a dozen roots and their negatives to read as
+  one, so a stretch of fewer counts for proportionally less, and each step beyond the fifth for
+  2% more. $E_{10}$ has $\theta = 0.349\pi$ and $q = 20$: 10 rings
+  of 40. Where $\theta$ is close to a rational multiple of $\pi$ no stretch is very even: the
+  roots of one lap fall just beside those of the last.
+- If $\theta = 2\pi p/m$ the orbit closes up in the plane after $m$ steps, and each further lap
+  falls on the same $m$ points. Whole laps are drawn, two at least: $A_2^{+2}$ has $m = 3$ and
+  $E_8^{+4}$ has $m = 8$.
+
+The coefficients of $w^k\alpha_i$ grow like the $k$-th power of the spectral radius, and the
+stretch is cut short where they would pass $10^6$, so that all arithmetic stays exact. Each root
+is checked to lie on the circle of its simple root. Its reflection depth, shown on hover and by
+the depth colouring, is found by descent: a simple reflection $s_j$ with
+$\langle \beta, \alpha_j^\vee \rangle > 0$ lowers the depth of a positive root by one (Brink
+and Howlett), so any such descent reaches a simple root in exactly as many steps as the root is
+deep. Whether $w^a\beta$ and $w^b\gamma$ are a nearest pair depends on $b - a$ alone, since $w$
+preserves the form, so the edges repeat round the picture as the roots do.
+
+Where the orbits close up, the pairs that reach further than the stretch has laps to spare make
+only part of a lap. They are left out, and the picture then has exactly the $m$-fold symmetry of
+the rotation, and that of $\beta \mapsto -\beta$.
+
+Affine algebras are drawn as before, from the roots within the reflection depth. They have a
+layout of their own, _Levels_.
+
+### Edges by their length in the picture
+
+In the Coxeter plane of a finite type a nearest pair differs by a root, so no edge is longer than
+the radius of the outermost ring. Beyond finite type the difference of a nearest pair can be long
+across the plane, and such chords bury the picture. There each edge is drawn with weight
+$1/(1 + (l/l_0)^3)$ for its length $l$ in the picture, where $l_0$ is 0.55 of the median length:
+the pairs that are also close in the plane stand out, and the rest remain faintly. A picture of
+few edges has nothing to bury, so the weight is raised to a power that is 0 up to 1,500 edges
+(every edge in full) and rises to 1 at 6,000. Orbits that close up into polygons are drawn like
+those of a finite type, every edge alike.
+
+### Budget
+
+With the roots within a reflection depth, nearest edges grow as the square of the number of
 roots. When there would be more than 60,000 of them, the depth is held back and the slider shows
-_(limit)_.
+_(limit)_. The orbits of $w$ stay within the same budget by taking fewer steps.
 
 ## Cells, cycles and blocks (Sect. 4.3)
 

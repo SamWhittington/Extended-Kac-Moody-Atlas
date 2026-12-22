@@ -55,16 +55,21 @@ export function fans(
 /**
  * Quads along each segment (straight in the Klein model, so a geodesic), cut into pieces that
  * are projected exactly at their ends and widened in screen space by the vertex shader.
+ *
+ * `reach` places segment k along a run, at the point p of it: the ribbon is drawn in full up to
+ * the material's uReach and faintly beyond it, so that a trajectory lights up as it is travelled.
  */
 export function ribbons(
   segments: number[][][],
   tint: (k: number) => number[],
   samples = SAMPLES,
+  reach?: (k: number, p: number[]) => number,
 ): BufferGeometry {
   const from: number[] = [];
   const to: number[] = [];
   const corner: number[] = [];
   const tints: number[] = [];
+  const reaches: number[] = [];
   const index: number[] = [];
   segments.forEach(([a, b], k) => {
     const c = tint(k);
@@ -81,6 +86,7 @@ export function ribbons(
         to.push(...q);
         corner.push(side, end);
         tints.push(...c);
+        if (reach) reaches.push(reach(k, end ? q : p));
       }
       index.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
     }
@@ -90,6 +96,14 @@ export function ribbons(
   g.setAttribute('end', new BufferAttribute(Float32Array.from(to), 3));
   g.setAttribute('corner', new BufferAttribute(Float32Array.from(corner), 2));
   g.setAttribute('tint', new BufferAttribute(Float32Array.from(tints), 4));
+  // Without a run every vertex is at 0, which any reach has passed.
+  g.setAttribute(
+    'reach',
+    new BufferAttribute(
+      reach ? Float32Array.from(reaches) : new Float32Array(corner.length / 2),
+      1,
+    ),
+  );
   // Three.js wants a position attribute to know the vertex count.
   g.setAttribute('position', new BufferAttribute(new Float32Array(from.length), 3));
   g.setIndex(index);
@@ -144,10 +158,16 @@ export function fillMaterial(uniforms: Uniforms): ShaderMaterial {
   });
 }
 
-/** Ribbons of the given half-width in CSS pixels, coloured by their tint. */
+/** Opacity of the part of a run that lies beyond the material's reach. */
+const AHEAD = 0.2;
+
+/**
+ * Ribbons of the given half-width in CSS pixels, coloured by their tint. Those placed along a
+ * run are faint beyond uReach (which starts at infinity: everything in full).
+ */
 export function edgeMaterial(uniforms: Uniforms, halfWidth: number): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { ...uniforms, uHalfWidth: { value: halfWidth } },
+    uniforms: { ...uniforms, uHalfWidth: { value: halfWidth }, uReach: { value: Infinity } },
     vertexShader: /* glsl */ `
       ${projectionChunk}
       uniform float uDpr;
@@ -156,11 +176,14 @@ export function edgeMaterial(uniforms: Uniforms, halfWidth: number): ShaderMater
       attribute vec3 end;
       attribute vec2 corner;
       attribute vec4 tint;
+      attribute float reach;
       varying float vVisible;
       varying vec4 vTint;
+      varying float vReach;
       void main() {
         float va;
         float vb;
+        vReach = reach;
         vec2 a = screen(start, va);
         vec2 b = screen(end, vb);
         vec2 d = b - a;
@@ -170,10 +193,13 @@ export function edgeMaterial(uniforms: Uniforms, halfWidth: number): ShaderMater
         vTint = tint;
       }`,
     fragmentShader: /* glsl */ `
+      uniform float uReach;
       varying float vVisible;
       varying vec4 vTint;
+      varying float vReach;
       void main() {
-        gl_FragColor = vec4(vTint.rgb, vTint.a * vVisible);
+        float travelled = vReach <= uReach ? 1.0 : ${AHEAD.toFixed(2)};
+        gl_FragColor = vec4(vTint.rgb, vTint.a * vVisible * travelled);
       }`,
     transparent: true,
     depthTest: false,

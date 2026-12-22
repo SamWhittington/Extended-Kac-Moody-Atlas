@@ -155,18 +155,43 @@ test('nearest edges beyond finite type: chosen, kept in the URL, and not carried
   await expect(page.getByText(/^304 roots · \d+ orbit circles/)).toBeVisible();
   await expect(page).toHaveURL(/#E8\+1\/roots$/);
   await nearest.click();
-  await expect(page.getByText('304 roots · 10,536 edges')).toBeVisible();
+  // The nearest edges of an extended algebra join the orbits of its simple roots under w, which
+  // have no depth to cut: 20 roots of each of the 20 orbits of E10.
+  const orbits = controls.getByRole('checkbox', { name: 'Coxeter orbits' });
+  const depth = controls.getByRole('slider', { name: 'Reflection depth' });
+  await expect(page.getByText('400 roots · 18,382 edges')).toBeVisible();
+  await expect(
+    page.getByText(/orbits of the simple roots under .* 20 roots of each/),
+  ).toBeVisible();
+  await expect(orbits).toBeChecked();
+  await expect(depth).toHaveCount(0);
+  await expect(controls.getByText('Prune loose ends')).toHaveCount(0);
   await expect(page).toHaveURL(/#E8\+1\/roots\?edges=nearest$/);
   await page.reload();
-  await expect(page.getByText('304 roots · 10,536 edges')).toBeVisible();
+  await expect(page.getByText('400 roots · 18,382 edges')).toBeVisible();
   await expect(nearest).toHaveAttribute('aria-pressed', 'true');
+  // Declined, the roots within the reflection depth come back, with their slider.
+  await controls.getByText('Coxeter orbits').click();
+  await expect(page.getByText('304 roots · 10,536 edges')).toBeVisible();
+  await expect(page).toHaveURL(/#E8\+1\/roots\?edges=nearest&orbits=false$/);
+  await expect(depth).toBeVisible();
+  await expect(controls.getByText('Prune loose ends')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('304 roots · 10,536 edges')).toBeVisible();
+  await expect(orbits).not.toBeChecked();
+  // The choice is for these edges alone.
+  await controls.getByRole('button', { name: 'Coxeter', exact: true }).click();
+  await expect(orbits).toHaveCount(0);
+  await expect(depth).toBeVisible();
+  await nearest.click();
+  await expect(orbits).not.toBeChecked();
   // AE3 has no rotation plane: the graph stands in, and the choice still holds.
   await page.goto('/#A1+1/roots');
   await expect(page.getByText(/^724 roots · 985 edges/)).toBeVisible();
   await nearest.click();
   await expect(page.getByText(/^724 roots · 588 edges/)).toBeVisible();
   // Many roots: the depth is held back, as for every layout with a budget.
-  await page.goto('/#A4+2/roots?depth=60&edges=nearest');
+  await page.goto('/#A4+2/roots?depth=60&edges=nearest&orbits=false');
   await expect(controls.getByText(/\(limit\)/)).toBeVisible({ timeout: 15_000 });
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });

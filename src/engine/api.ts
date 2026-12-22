@@ -91,6 +91,12 @@ export interface RootQuery {
   edges: EdgeMode;
   /** Also find the rank-2 cells of the reflection graph. */
   cells?: boolean;
+  /**
+   * Nearest edges in the Coxeter plane of an extended algebra: draw the orbits of the simple
+   * roots under the Coxeter element, evenly round their circles, in place of the roots within
+   * the reflection depth.
+   */
+  orbits?: boolean;
 }
 
 export interface RootScene {
@@ -113,9 +119,20 @@ export interface RootScene {
   rings: Float32Array;
   /** Simple reflection of each edge; 255 for 'nearest' and 'coxeter' edges. */
   edgeGen: Uint8Array;
+  /**
+   * Nearest edges in the Coxeter plane beyond finite type, where they are many and the orbits of
+   * the Coxeter element do not close up into polygons: how strongly each is drawn, in (0, 1],
+   * less the longer it is in the picture; else empty, and every edge is drawn alike.
+   */
+  edgeWeights: Float32Array;
   depthReached: number;
   /** True when the depth was reduced to respect the vertex budget. */
   truncated: boolean;
+  /**
+   * The roots are the orbits of the simple roots under the Coxeter element: how many consecutive
+   * roots of each orbit; 0 when they are the roots within the reflection depth.
+   */
+  steps: number;
   /** The rank-2 cells (Prop. 4.1 of the paper), when asked for; else empty. */
   cells: Cells;
 }

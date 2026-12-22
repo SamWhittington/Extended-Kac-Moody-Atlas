@@ -1,7 +1,14 @@
 import { describe as group, expect, it } from 'vitest';
 import { createEngine } from '../src/engine';
 import { parseSpec } from '../src/spec';
-import { fromHash, reducer, toHash, validRoots } from '../src/ui/state';
+import {
+  fromHash,
+  orbitsChosen,
+  orbitsOffered,
+  reducer,
+  toHash,
+  validRoots,
+} from '../src/ui/state';
 
 const engine = createEngine();
 const spec = (name: string) => parseSpec(name)!;
@@ -40,5 +47,29 @@ group('root edges in the URL and across algebras', () => {
       layout: 'force2d',
       edges: 'nearest',
     });
+  });
+});
+
+group('the orbits of the Coxeter element as the roots drawn', () => {
+  it('are the choice by default, and kept in the URL when declined', () => {
+    expect(fromHash('#E8+1/roots?edges=nearest').roots.orbits).toBe(true);
+    expect(fromHash('#E8+1/roots?edges=nearest&orbits=false').roots.orbits).toBe(false);
+    for (const hash of ['#E8+1/roots?edges=nearest', '#E8+1/roots?edges=nearest&orbits=false'])
+      expect(toHash(fromHash(hash))).toBe(hash);
+  });
+
+  it('are offered for the nearest edges of an extended algebra in a Coxeter plane only', () => {
+    const at = (hash: string) => {
+      const state = fromHash(hash);
+      return [orbitsOffered(state.roots, state.spec), orbitsChosen(state.roots, state.spec)];
+    };
+    expect(at('#E8+1/roots?edges=nearest')).toEqual([true, true]);
+    expect(at('#E8+1/roots?edges=nearest&orbits=false')).toEqual([true, false]);
+    // The default edges of an extended algebra are its orbit circles (Fig. 7), within the depth.
+    expect(at('#E8+1/roots')).toEqual([false, false]);
+    expect(at('#E8+1/roots?edges=nearest&layout=force2d')).toEqual([false, false]);
+    // Finite and affine types are drawn as before.
+    expect(at('#E8/roots')).toEqual([false, false]);
+    expect(at('#E8+0/roots?edges=nearest')).toEqual([false, false]);
   });
 });

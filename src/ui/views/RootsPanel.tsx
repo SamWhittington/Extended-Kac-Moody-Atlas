@@ -1,9 +1,16 @@
-import type { AlgebraInfo, EdgeMode, RootLayout, RootScene } from '../../engine/api';
+import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout, RootScene } from '../../engine/api';
 import { Field } from '../controls/Field';
 import { Segmented } from '../controls/Segmented';
 import { Slider } from '../controls/Slider';
 import { Toggle } from '../controls/Toggle';
-import { defaultEdges, rootLayouts, type Colouring, type RootsOptions } from '../state';
+import {
+  defaultEdges,
+  orbitsChosen,
+  orbitsOffered,
+  rootLayouts,
+  type Colouring,
+  type RootsOptions,
+} from '../state';
 import { Panel } from './Chrome';
 import { ABOUT } from './about';
 
@@ -29,6 +36,7 @@ const isGraph = (layout: RootLayout) => layout === 'force' || layout === 'force2
 export const MAX_DEPTH = 60;
 
 export function RootsPanel({
+  spec,
   info,
   options: o,
   scene,
@@ -36,6 +44,7 @@ export function RootsPanel({
   onSpin,
   onChange,
 }: {
+  spec: AlgebraSpec;
   info: AlgebraInfo;
   options: RootsOptions;
   scene: RootScene | null;
@@ -44,6 +53,9 @@ export function RootsPanel({
   onChange: (patch: Partial<RootsOptions>) => void;
 }) {
   const finite = info.kind === 'finite';
+  // The orbits of w have no depth to cut and no loose ends; where they cannot be drawn the scene
+  // says so (no steps) and the roots within the depth stand in.
+  const orbits = orbitsChosen(o, spec) && scene?.steps !== 0;
   const angles = info.coxeter.planeAngles;
   const h = info.finite?.coxeterNumber;
   const angle = angles[o.plane] ?? 0;
@@ -75,7 +87,7 @@ export function RootsPanel({
           />
         </Field>
       )}
-      {!finite && (
+      {!finite && !orbits && (
         <Field
           label="Reflection depth"
           value={scene && scene.truncated ? `${scene.depthReached} (limit)` : o.depth}
@@ -139,7 +151,15 @@ export function RootsPanel({
         checked={o.signed}
         onChange={(signed) => onChange({ signed })}
       />
-      {!finite && (
+      {orbitsOffered(o, spec) && (
+        <Toggle
+          label="Coxeter orbits"
+          title="Draw the orbits of the simple roots under the Coxeter element w, which lie evenly round their circles as the roots of a finite algebra do, in place of the roots within the reflection depth"
+          checked={o.orbits}
+          onChange={(orbits) => onChange({ orbits })}
+        />
+      )}
+      {!finite && !orbits && (
         <Toggle
           label="Prune loose ends"
           title="Remove the roots left dangling by the depth cut, so that every cell closes"

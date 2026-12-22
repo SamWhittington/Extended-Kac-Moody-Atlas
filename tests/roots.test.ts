@@ -167,6 +167,37 @@ group('root scenes', () => {
     }
   });
 
+  it('nearest edges in a Coxeter plane beyond finite type weigh less the longer they are', () => {
+    const s = engine.rootScene(
+      spec('E8+1'),
+      query({ depth: 14, signed: true, prune: true, edges: 'nearest' }),
+    );
+    const E = s.edges.length / 2;
+    expect(s.edgeWeights.length).toBe(E);
+    const length = (e: number) => {
+      const [a, b] = [3 * s.edges[2 * e], 3 * s.edges[2 * e + 1]];
+      return Math.hypot(s.positions[a] - s.positions[b], s.positions[a + 1] - s.positions[b + 1]);
+    };
+    const byLength = Array.from({ length: E }, (_, e) => e).sort((a, b) => length(a) - length(b));
+    for (let k = 0; k < E; k++) {
+      const w = s.edgeWeights[byLength[k]];
+      expect(w).toBeGreaterThan(0);
+      expect(w).toBeLessThanOrEqual(1);
+      if (k) expect(w).toBeLessThanOrEqual(s.edgeWeights[byLength[k - 1]] + 1e-6);
+    }
+    // The shortest edges are drawn nearly in full, the longest hardly at all.
+    expect(s.edgeWeights[byLength[0]]).toBeGreaterThan(0.9);
+    expect(s.edgeWeights[byLength[E - 1]]).toBeLessThan(0.05);
+    // Finite types, where a nearest pair differs by a root of the picture, and other edges and
+    // layouts are drawn alike.
+    for (const [name, q] of [
+      ['E8', { signed: true, edges: 'nearest' }],
+      ['E8+1', { edges: 'reflections' }],
+      ['A1+1', { layout: 'force2d', edges: 'nearest' }],
+    ] as const)
+      expect(engine.rootScene(spec(name), query(q)).edgeWeights.length).toBe(0);
+  });
+
   it('nearest edges keep the picture readable: the depth is held back when they crowd', () => {
     for (const name of ['A4+2', 'E8+10', 'G2+1']) {
       const s = engine.rootScene(spec(name), query({ depth: 60, signed: true, edges: 'nearest' }));

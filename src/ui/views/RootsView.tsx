@@ -4,7 +4,7 @@ import { RootsRenderer, type Hover } from '../../render/roots/RootsRenderer';
 import { specName } from '../../spec';
 import { useEngine } from '../engine';
 import { alpha, count, normLabel, rootString } from '../format';
-import { validRoots, type RootsOptions } from '../state';
+import { validRoots, type RootsOptions, orbitsChosen } from '../state';
 import { Hints, Notice, Progress, Status } from './Chrome';
 import { DepthLegend, OrbitLegend } from './Legend';
 import { BlockTreeCard } from './BlockTreeCard';
@@ -26,6 +26,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
     plane: o.plane,
     edges: o.edges,
     cells: o.cells && (o.layout === 'force' || o.layout === 'force2d'),
+    orbits: orbitsChosen(o, spec),
   };
   const scene = useEngine('scene', 'rootScene', info ? [spec, query] : null);
   const graphLayout = o.layout === 'force' || o.layout === 'force2d';
@@ -73,6 +74,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
       <Progress active={scene.loading} fraction={scene.progress} />
       {info && (
         <RootsPanel
+          spec={spec}
           info={info}
           options={o}
           scene={scene.current ? data : null}
@@ -95,6 +97,11 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
               : `${count(data.edges.length / 2)} edges`}
             {scene.elapsed !== null && ` · ${Math.round(scene.elapsed)} ms`}
           </span>
+          {data.steps > 0 && (
+            <span>
+              The orbits of the simple roots under the Coxeter element w, {data.steps} roots of each
+            </span>
+          )}
           {winding && <span>Vermilion: the winding cycle (Prop. 4.3), which no polygons fill</span>}
         </Status>
       )}

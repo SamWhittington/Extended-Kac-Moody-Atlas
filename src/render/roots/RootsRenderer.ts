@@ -101,9 +101,10 @@ export class RootsRenderer {
   show(data: RootScene, refit: boolean): void {
     const dimsChanged = this.data?.dims !== data.dims;
     this.data = data;
+    const colours = rootColours(data, this.colouring);
     const attributes = {
       position: new BufferAttribute(data.positions, 3),
-      color: new BufferAttribute(rootColours(data, this.colouring), 3),
+      color: new BufferAttribute(colours, 3),
       size: new BufferAttribute(rootSizes(data), 1),
     };
     for (const g of [this.points.geometry, this.lines.geometry]) {
@@ -111,12 +112,20 @@ export class RootsRenderer {
       for (const [name, a] of Object.entries(attributes)) g.setAttribute(name, a);
       g.computeBoundingSphere();
     }
-    this.lines.geometry.setIndex(new BufferAttribute(data.edges, 1));
+    if (data.edgeWeights.length) {
+      // Weighted edges have ends of their own, which carry the weight as alpha.
+      const ends = new Float32Array(3 * data.edges.length);
+      data.edges.forEach((v, k) => ends.set(data.positions.subarray(3 * v, 3 * v + 3), 3 * k));
+      this.lines.geometry.setIndex(null);
+      this.lines.geometry.setAttribute('position', new BufferAttribute(ends, 3));
+      this.lines.geometry.setAttribute('color', new BufferAttribute(edgeColours(data, colours), 4));
+      this.lines.geometry.deleteAttribute('size');
+    } else this.lines.geometry.setIndex(new BufferAttribute(data.edges, 1));
     this.cells.geometry.dispose();
     this.cells.geometry = cellGeometry(data);
     // Opaque enough to read in the plane; translucent in space, where cells overlap.
     this.cells.material.opacity = data.dims === 3 ? 0.4 : 0.78;
-    this.lines.material.opacity = edgeOpacity(data.positions, data.edges);
+    this.lines.material.opacity = edgeOpacity(data.positions, data.edges, data.edgeWeights);
     this.lines.visible = data.edges.length > 0;
     this.orbits.geometry.dispose();
     this.orbits.geometry = circleGeometry(data.rings);
@@ -150,6 +159,11 @@ export class RootsRenderer {
     const colours = this.points.geometry.getAttribute('color') as BufferAttribute;
     (colours.array as Float32Array).set(rootColours(this.data, colouring));
     colours.needsUpdate = true;
+    if (this.data.edgeWeights.length) {
+      const ends = this.lines.geometry.getAttribute('color') as BufferAttribute;
+      (ends.array as Float32Array).set(edgeColours(this.data, colours.array as Float32Array));
+      ends.needsUpdate = true;
+    }
     this.stage.invalidate();
   }
 
@@ -326,6 +340,16 @@ export class RootsRenderer {
     });
     this.stage.invalidate();
   }
+}
+
+/** RGBA at both ends of each weighted edge: the colour of the root there, the weight as alpha. */
+function edgeColours(data: RootScene, colours: Float32Array): Float32Array {
+  const out = new Float32Array(4 * data.edges.length);
+  data.edges.forEach((v, k) => {
+    out.set(colours.subarray(3 * v, 3 * v + 3), 4 * k);
+    out[4 * k + 3] = data.edgeWeights[k >> 1];
+  });
+  return out;
 }
 
 /** Circles about the origin of the plane, as line segments. */

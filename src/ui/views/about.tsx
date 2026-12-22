@@ -7,8 +7,10 @@ export const ABOUT = {
         depth. Colours are Weyl orbits.
       </p>
       <p>
-        Coxeter plane: the roots seen in a plane where the Coxeter element w rotates them. Graph:
-        each root joined to its reflections sᵢβ, with the small polygons they make filled.
+        Coxeter plane: the roots seen in a plane where the Coxeter element w rotates them. With
+        nearest edges an extended algebra shows the orbits of its simple roots under w, evenly round
+        their circles. Graph: each root joined to its reflections sᵢβ, with the small polygons they
+        make filled.
       </p>
     </>
   ),

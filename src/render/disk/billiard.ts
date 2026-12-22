@@ -39,7 +39,7 @@ export class BilliardOverlay {
   constructor(scene: Scene, uniforms: Uniforms) {
     this.chamber = new Mesh(new BufferGeometry(), fillMaterial(uniforms));
     this.line = new Mesh(new BufferGeometry(), edgeMaterial(uniforms, 0.7));
-    this.paths = new Mesh(new BufferGeometry(), edgeMaterial(uniforms, 1.1));
+    this.paths = new Mesh(new BufferGeometry(), edgeMaterial(uniforms, 1.5));
     this.balls = new Points(new BufferGeometry(), pointMaterial(uniforms));
     [this.chamber, this.line, this.paths, this.balls].forEach((o, k) => {
       o.renderOrder = 20 + k;
@@ -61,7 +61,7 @@ export class BilliardOverlay {
     const n = b.walls.length;
     const start = Array.from(b.start);
     const ends = [0, 1].map((k) => klein(at(b.ends, k), false)!);
-    this.line.geometry = ribbons([ends], () => [...WHITE, 0.5], CHORD);
+    this.line.geometry = ribbons([ends], () => [...WHITE, 0.4], CHORD);
     // The table: the chamber the ball bounces in, faintly lit.
     const corners = Array.from({ length: b.chamber.length / 3 }, (_, k) =>
       klein(at(b.chamber, k), false)!,
@@ -73,18 +73,35 @@ export class BilliardOverlay {
     const centres = Array.from({ length: n + 1 }, (_, k) => at(b.chambers, k));
     const pairs = (points: number[][]) =>
       points.slice(1).map((p, k) => [klein(points[k], false)!, klein(p, false)!]);
+    const lengths = unfolded
+      .slice(1)
+      .map((p, k) => Math.acosh(Math.max(1, -lorentz(unfolded[k], p))));
+    // Distance travelled at each corner: at the start, then at bounce k.
+    const travelled = [0];
+    for (const d of lengths) travelled.push(travelled.at(-1)! + d);
+    // A leg lights up as the ball runs along it; a step between chambers or roots at its bounce.
+    const leg = (corners: number[][], tint: number[]) =>
+      pairs(corners).map((s, k) => ({
+        s,
+        tint,
+        reach: (p: number[]) => travelled[k] + distance(corners[k], p),
+      }));
+    const steps = (points: number[][], tint: number[]) =>
+      pairs(points).map((s, k) => ({ s, tint, reach: () => travelled[Math.min(k + 1, n)] }));
     const segments = [
-      ...pairs(centres).map((s) => ({ s, tint: [...GOLD, 0.75] })),
-      ...pairs(folded).map((s) => ({ s, tint: [...CORAL, 0.95] })),
-      ...pairs(walk).map((s) => ({ s, tint: [...TEAL, 0.95] })),
+      ...steps(centres, [...GOLD, 0.8]),
+      ...leg(unfolded, [...WHITE, 0.95]),
+      ...leg(folded, [...CORAL, 1]),
+      ...steps(walk, [...TEAL, 0.95]),
     ];
     this.paths.geometry = ribbons(
       segments.map((x) => x.s),
       (i) => segments[i].tint,
+      undefined,
+      (i, p) => segments[i].reach(p),
     );
-    const lengths = unfolded
-      .slice(1)
-      .map((p, k) => Math.acosh(Math.max(1, -lorentz(unfolded[k], p))));
+    // Whole until the balls run (they do not when motion is reduced).
+    this.paths.material.uniforms.uReach.value = Infinity;
     this.run = { unfolded, folded, lengths };
     this.clock = 0;
     this.place(0);
@@ -98,6 +115,7 @@ export class BilliardOverlay {
       this.clock = 0;
       this.place(0);
     }
+    this.paths.material.uniforms.uReach.value = this.clock;
     return true;
   }
 
@@ -118,8 +136,8 @@ export class BilliardOverlay {
     const ball = geodesicPoint(unfolded[k], unfolded[k + 1], lengths[k], t);
     if (ball[0] > HORIZON) return false;
     const g = dots([
-      { at: ball, size: 11, tint: WHITE },
-      { at: geodesicPoint(folded[k], folded[k + 1], lengths[k], t), size: 11, tint: CORAL },
+      { at: ball, size: 13, tint: WHITE },
+      { at: geodesicPoint(folded[k], folded[k + 1], lengths[k], t), size: 13, tint: CORAL },
     ]);
     this.balls.geometry.dispose();
     this.balls.geometry = g;
@@ -128,6 +146,12 @@ export class BilliardOverlay {
 }
 
 const lorentz = (x: number[], y: number[]) => -x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
+
+/** Hyperbolic distance from a point of the hyperboloid to the point with Klein coordinates p. */
+function distance(a: number[], p: number[]): number {
+  const norm = Math.sqrt(Math.max(-lorentz(p, p), 1e-300));
+  return Math.acosh(Math.max(1, -lorentz(a, p) / norm));
+}
 
 /** The point a fraction t of the way from a to b (points of the hyperboloid, d apart). */
 function geodesicPoint(a: number[], b: number[], d: number, t: number): number[] {
