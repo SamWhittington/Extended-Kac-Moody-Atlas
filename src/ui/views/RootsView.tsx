@@ -27,6 +27,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
     edges: o.edges,
     cells: o.cells && (o.layout === 'force' || o.layout === 'force2d'),
     orbits: orbitsChosen(o, spec),
+    orbitDepth: o.orbitDepth,
   };
   const scene = useEngine('scene', 'rootScene', info ? [spec, query] : null);
   const graphLayout = o.layout === 'force' || o.layout === 'force2d';
@@ -99,7 +100,11 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
           </span>
           {data.steps > 0 && (
             <span>
-              The orbits of the simple roots under the Coxeter element w, {data.steps} roots of each
+              The orbits under the Coxeter element w of{' '}
+              {data.orbitDepth
+                ? `the roots within reflection depth ${data.orbitDepth}`
+                : 'the simple roots'}
+              , {data.steps} roots of each
             </span>
           )}
           {winding && <span>Vermilion: the winding cycle (Prop. 4.3), which no polygons fill</span>}

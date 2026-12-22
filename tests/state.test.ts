@@ -58,6 +58,16 @@ group('the orbits of the Coxeter element as the roots drawn', () => {
       expect(toHash(fromHash(hash))).toBe(hash);
   });
 
+  it('have a reflection depth of their own: the simple roots alone unless more is asked', () => {
+    expect(fromHash('#E8+1/roots?edges=nearest').roots.orbitDepth).toBe(0);
+    const deeper = fromHash('#E8+1/roots?edges=nearest&orbitDepth=4');
+    expect(deeper.roots.orbitDepth).toBe(4);
+    // The depth of the roots drawn without the orbits is another: it keeps its default.
+    expect(deeper.roots.depth).toBe(fromHash('#E8+1/roots').roots.depth);
+    expect(toHash(deeper)).toBe('#E8+1/roots?edges=nearest&orbitDepth=4');
+    expect(fromHash('#E8+1/roots?edges=nearest&orbitDepth=-3').roots.orbitDepth).toBe(0);
+  });
+
   it('are offered for the nearest edges of an extended algebra in a Coxeter plane only', () => {
     const at = (hash: string) => {
       const state = fromHash(hash);

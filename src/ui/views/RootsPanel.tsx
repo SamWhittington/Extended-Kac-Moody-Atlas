@@ -34,6 +34,8 @@ const LAYOUT: Record<RootLayout, { label: string; title: string }> = {
 const isGraph = (layout: RootLayout) => layout === 'force' || layout === 'force2d';
 
 export const MAX_DEPTH = 60;
+/** The orbits of deeper roots soon fill the picture: the engine holds the depth back sooner. */
+export const MAX_ORBIT_DEPTH = 12;
 
 export function RootsPanel({
   spec,
@@ -53,8 +55,8 @@ export function RootsPanel({
   onChange: (patch: Partial<RootsOptions>) => void;
 }) {
   const finite = info.kind === 'finite';
-  // The orbits of w have no depth to cut and no loose ends; where they cannot be drawn the scene
-  // says so (no steps) and the roots within the depth stand in.
+  // The orbits of w have a depth of their own and no loose ends; where they cannot be drawn the
+  // scene says so (no steps) and the roots within the depth stand in.
   const orbits = orbitsChosen(o, spec) && scene?.steps !== 0;
   const angles = info.coxeter.planeAngles;
   const h = info.finite?.coxeterNumber;
@@ -84,6 +86,21 @@ export function RootsPanel({
             min={0}
             max={angles.length - 1}
             onChange={(plane) => onChange({ plane })}
+          />
+        </Field>
+      )}
+      {orbits && (
+        <Field
+          label="Reflection depth"
+          value={scene && scene.truncated ? `${scene.orbitDepth} (limit)` : o.orbitDepth}
+        >
+          <Slider
+            label="Reflection depth"
+            title="Draw the orbits of the roots reached from a simple root by at most this many reflections: 0 for the simple roots alone"
+            value={o.orbitDepth}
+            min={0}
+            max={MAX_ORBIT_DEPTH}
+            onChange={(orbitDepth) => onChange({ orbitDepth })}
           />
         </Field>
       )}
@@ -154,7 +171,7 @@ export function RootsPanel({
       {orbitsOffered(o, spec) && (
         <Toggle
           label="Coxeter orbits"
-          title="Draw the orbits of the simple roots under the Coxeter element w, which lie evenly round their circles as the roots of a finite algebra do, in place of the roots within the reflection depth"
+          title="Draw whole orbits under the Coxeter element w, of the simple roots and of the roots within the reflection depth: they lie evenly round their circles, as the roots of a finite algebra do. Off: only the roots within the reflection depth"
           checked={o.orbits}
           onChange={(orbits) => onChange({ orbits })}
         />

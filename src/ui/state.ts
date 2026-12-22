@@ -21,6 +21,8 @@ export interface RootsOptions {
    * under the Coxeter element, in place of the roots within the reflection depth.
    */
   orbits: boolean;
+  /** With those orbits: also the orbits of the roots within this reflection depth. */
+  orbitDepth: number;
 }
 
 /** DiskOptions.base for the free sheet's root, after the three generators. */
@@ -96,6 +98,7 @@ const DEFAULT_STATE: AppState = {
     cells: true,
     blocks: false,
     orbits: true,
+    orbitDepth: 0,
   },
   disk: DEFAULT_DISK,
   billiard: { ...DEFAULT_DISK, billiard: true },

@@ -97,6 +97,11 @@ export interface RootQuery {
    * the reflection depth.
    */
   orbits?: boolean;
+  /**
+   * With `orbits`: also the orbits of the roots within this reflection depth of a simple root
+   * (default 0, the simple roots alone).
+   */
+  orbitDepth?: number;
 }
 
 export interface RootScene {
@@ -129,10 +134,15 @@ export interface RootScene {
   /** True when the depth was reduced to respect the vertex budget. */
   truncated: boolean;
   /**
-   * The roots are the orbits of the simple roots under the Coxeter element: how many consecutive
-   * roots of each orbit; 0 when they are the roots within the reflection depth.
+   * The roots are orbits under the Coxeter element: how many consecutive roots of each orbit; 0
+   * when they are the roots within the reflection depth.
    */
   steps: number;
+  /**
+   * Those orbits are of the roots within this reflection depth of a simple root: the depth asked
+   * for, or less when `truncated`.
+   */
+  orbitDepth: number;
   /** The rank-2 cells (Prop. 4.1 of the paper), when asked for; else empty. */
   cells: Cells;
 }

@@ -106,6 +106,7 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     depthReached: set.depthReached,
     truncated: set.truncated,
     steps: orbits?.set.steps ?? 0,
+    orbitDepth: orbits?.set.seedDepth ?? 0,
     cells: q.cells
       ? rank2Cells(set.count, set.edges, set.edgeGen, alg.size, (i, j) =>
           coxeterM(alg.cartan, i, j),
@@ -115,16 +116,34 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
 }
 
 /**
- * The orbits of the simple roots under w with their nearest edges, for fewer steps while the
- * edges are over budget; null where the orbits cannot be drawn.
+ * The orbits under w with their nearest edges; null where the orbits cannot be drawn.
+ *
+ * The simple roots settle how many steps of each orbit, fewer while their edges are over budget.
+ * The orbits of the roots within the depth asked for are added to those, the depth held back
+ * while the edges of all are over budget.
  */
 function orbitsWithEdges(alg: Algebra, q: RootQuery): { set: OrbitSet; edges: Uint32Array } | null {
+  const draw = (maxSteps: number, depth: number) => {
+    const set = coxeterOrbits(alg, q.plane, q.signed, { maxSteps, depth });
+    return set && { set, edges: wholeLaps(set, nearestEdges(set.coords, set.count, alg.gram)) };
+  };
+  const within = (edges: Uint32Array) => edges.length / 2 <= NEAREST_EDGES;
+  const asked = Math.max(0, Math.floor(q.orbitDepth ?? 0));
   for (let max = MAX_STEPS; ;) {
-    const set = coxeterOrbits(alg, q.plane, q.signed, max);
-    if (!set) return null;
-    const edges = wholeLaps(set, nearestEdges(set.coords, set.count, alg.gram));
-    if (edges.length / 2 <= NEAREST_EDGES || set.steps <= MIN_STEPS) return { set, edges };
-    max = set.steps - 1;
+    const simple = draw(max, 0);
+    if (!simple) return null;
+    if (!within(simple.edges) && simple.set.steps > MIN_STEPS) {
+      max = simple.set.steps - 1;
+      continue;
+    }
+    for (let depth = asked; depth > 0;) {
+      const deeper = draw(max, depth)!;
+      const reached = deeper.set.seedDepth;
+      if (reached > 0 && within(deeper.edges))
+        return { set: { ...deeper.set, truncated: reached < asked }, edges: deeper.edges };
+      depth = reached - 1;
+    }
+    return { set: { ...simple.set, truncated: asked > 0 }, edges: simple.edges };
   }
 }
 

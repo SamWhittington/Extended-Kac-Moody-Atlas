@@ -155,26 +155,37 @@ test('nearest edges beyond finite type: chosen, kept in the URL, and not carried
   await expect(page.getByText(/^304 roots · \d+ orbit circles/)).toBeVisible();
   await expect(page).toHaveURL(/#E8\+1\/roots$/);
   await nearest.click();
-  // The nearest edges of an extended algebra join the orbits of its simple roots under w, which
-  // have no depth to cut: 20 roots of each of the 20 orbits of E10.
+  // The nearest edges of an extended algebra join orbits under w: at depth 0 those of its simple
+  // roots, 20 roots of each of the 20 orbits of E10.
   const orbits = controls.getByRole('checkbox', { name: 'Coxeter orbits' });
   const depth = controls.getByRole('slider', { name: 'Reflection depth' });
   await expect(page.getByText('400 roots · 18,382 edges')).toBeVisible();
   await expect(
-    page.getByText(/orbits of the simple roots under .* 20 roots of each/),
+    page.getByText(/orbits under .* of the simple roots, 20 roots of each/),
   ).toBeVisible();
   await expect(orbits).toBeChecked();
-  await expect(depth).toHaveCount(0);
+  await expect(depth).toHaveValue('0');
   await expect(controls.getByText('Prune loose ends')).toHaveCount(0);
   await expect(page).toHaveURL(/#E8\+1\/roots\?edges=nearest$/);
   await page.reload();
   await expect(page.getByText('400 roots · 18,382 edges')).toBeVisible();
   await expect(nearest).toHaveAttribute('aria-pressed', 'true');
-  // Declined, the roots within the reflection depth come back, with their slider.
+  // A depth of reflections adds the orbits of the roots within it: one more at depth 4.
+  await depth.fill('4');
+  await expect(page.getByText('440 roots · 22,118 edges')).toBeVisible();
+  await expect(
+    page.getByText(/of the roots within reflection depth 4, 20 roots of each/),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/#E8\+1\/roots\?edges=nearest&orbitDepth=4$/);
+  await page.reload();
+  await expect(page.getByText('440 roots · 22,118 edges')).toBeVisible();
+  await depth.fill('0');
+  await expect(page.getByText('400 roots · 18,382 edges')).toBeVisible();
+  // Declined, the roots within the reflection depth come back, with a depth of their own.
   await controls.getByText('Coxeter orbits').click();
   await expect(page.getByText('304 roots · 10,536 edges')).toBeVisible();
   await expect(page).toHaveURL(/#E8\+1\/roots\?edges=nearest&orbits=false$/);
-  await expect(depth).toBeVisible();
+  await expect(depth).toHaveValue('14');
   await expect(controls.getByText('Prune loose ends')).toBeVisible();
   await page.reload();
   await expect(page.getByText('304 roots · 10,536 edges')).toBeVisible();
@@ -193,6 +204,9 @@ test('nearest edges beyond finite type: chosen, kept in the URL, and not carried
   // Many roots: the depth is held back, as for every layout with a budget.
   await page.goto('/#A4+2/roots?depth=60&edges=nearest&orbits=false');
   await expect(controls.getByText(/\(limit\)/)).toBeVisible({ timeout: 15_000 });
+  // The orbits too: the deeper ones of A1++++ outgrow exact arithmetic.
+  await page.goto('/#A1+3/roots?edges=nearest&orbitDepth=12');
+  await expect(controls.getByText(/^\d+ \(limit\)$/)).toBeVisible({ timeout: 15_000 });
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 

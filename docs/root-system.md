@@ -57,6 +57,14 @@ the simple roots under $w$**: for each simple root $\alpha_i$ a stretch of $q$ c
 $w^k \alpha_i$ about it, and their negatives. _Coxeter orbits_ in the panel switches this off, and
 the roots within the reflection depth return with their slider.
 
+The orbits have a _Reflection depth_ of their own, 0 at first. At depth $d$ the picture holds the
+orbit of every root within $d$ reflections of a simple root, each drawn for the same $q$ steps
+about the shallowest of its roots. So each depth holds the one before, every circle is as even as
+the others, and the picture keeps its symmetry as it grows. A root within the depth that lies on
+an orbit already drawn adds nothing: for $E_{10}$ the roots within depth 3 all lie on the orbits
+of the simple roots, and depth 4 brings an eleventh circle. The number of steps $q$ is settled by
+the simple roots alone and does not change with the depth.
+
 An orbit is infinite here, so $q$ has to be chosen:
 
 - If $\theta$ is not a rational multiple of $\pi$ the orbit never closes. $q$ is the number of
@@ -102,7 +110,10 @@ those of a finite type, every edge alike.
 
 With the roots within a reflection depth, nearest edges grow as the square of the number of
 roots. When there would be more than 60,000 of them, the depth is held back and the slider shows
-_(limit)_. The orbits of $w$ stay within the same budget by taking fewer steps.
+_(limit)_. The orbits of the simple roots stay within the same budget by taking fewer steps. The
+orbits of deeper roots are added a whole depth at a time, and the depth is held back in the same
+way where they would pass 3,000 roots or 60,000 edges, or where their coefficients would pass
+$10^6$.
 
 ## Cells, cycles and blocks (Sect. 4.3)
 

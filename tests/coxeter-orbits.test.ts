@@ -171,7 +171,9 @@ group('the orbits of the Coxeter element (nearest edges of an extended algebra)'
         const image = w.map((row) => row.reduce((sum, x, j) => sum + x * root(set, v)[j], 0));
         const u = index.get(image.join());
         // The stretch ends somewhere: the image of its last root is not drawn.
-        if (u === undefined || set.strand[u] !== set.strand[v]) continue;
+        if (u === undefined) continue;
+        // An orbit is drawn once: the image is never on another stretch.
+        expect(set.strand[u]).toBe(set.strand[v]);
         expect(set.step[u]).toBe(set.step[v] + 1);
         expect(radius(s, u)).toBeCloseTo(radius(s, v), 4);
         pairs++;
@@ -277,5 +279,107 @@ group('the orbits of the Coxeter element (nearest edges of an extended algebra)'
     expect(engine.rootScene(spec('E8+1'), query({ layout: 'force2d', depth: 6 })).steps).toBe(0);
     // AE3 has no plane in which w rotates.
     expect(() => engine.rootScene(spec('A1+1'), query())).toThrow(/rotation plane/);
+  });
+});
+
+group('the orbits of the roots within a reflection depth', () => {
+  const keys = (s: RootScene) =>
+    new Set(Array.from({ length: s.count }, (_, v) => root(s, v).join()));
+  const rings = (s: RootScene) =>
+    new Set(Array.from({ length: s.count }, (_, v) => radius(s, v).toFixed(3))).size;
+
+  it('E10: the roots within depth 3 lie on the orbits of the simple roots; depth 4 adds one', () => {
+    const at = (orbitDepth: number) => engine.rootScene(spec('E8+1'), query({ orbitDepth }));
+    const simple = at(0);
+    for (const d of [1, 2, 3]) {
+      const s = at(d);
+      expect([s.orbitDepth, s.count, s.edges.length / 2]).toEqual([d, 400, 18_382]);
+      expect(s.truncated).toBe(false);
+    }
+    // One more orbit and that of its negatives: 40 roots on an eleventh circle.
+    const four = at(4);
+    expect([four.steps, four.orbitDepth, four.count]).toEqual([20, 4, 440]);
+    expect(four.edges.length / 2).toBe(22_118);
+    expect(rings(four)).toBe(11);
+    expect(four.truncated).toBe(false);
+    for (const k of keys(simple)) expect(keys(four).has(k)).toBe(true);
+  });
+
+  it('each depth holds the one before, with as many roots of every orbit', () => {
+    for (const name of ['E8+2', 'G2+1', 'F4+2', 'C3+1', 'A2+2', 'E8+4', 'A4(2)+1']) {
+      const a = buildAlgebra(spec(name));
+      const w = coxeterMatrix(a.cartan, coxeterOrder(a.cartan).order);
+      let before: Set<string> | null = null;
+      const steps = engine.rootScene(spec(name), query()).steps;
+      for (const depth of [0, 2, 4, 6]) {
+        const s = engine.rootScene(spec(name), query({ orbitDepth: depth }));
+        const set = coxeterOrbits(a, 0, true, { depth })!;
+        expect(s.steps).toBe(steps);
+        expect(s.orbitDepth).toBe(depth);
+        expect(s.count).toBe(set.count);
+        if (before) for (const k of before) expect(keys(s).has(k)).toBe(true);
+        before = keys(s);
+        // Whole stretches, each an orbit drawn once.
+        const strands = new Set(set.strand).size;
+        expect(set.count).toBe(strands * steps);
+        const index = new Map(
+          Array.from({ length: set.count }, (_, v) => [root(set, v).join(), v] as const),
+        );
+        for (let v = 0; v < set.count; v++) {
+          const image = w.map((row) => row.reduce((sum, x, j) => sum + x * root(set, v)[j], 0));
+          const u = index.get(image.join());
+          if (u !== undefined) expect(set.strand[u]).toBe(set.strand[v]);
+        }
+        // Every root within the depth is drawn or lies further along a drawn orbit: the simple
+        // roots and those of depth up to `depth` that the picture holds are as deep as they say.
+        for (let v = 0; v < s.count; v++) {
+          const d = descent(a.cartan, root(s, v));
+          expect(d.steps).toBe(s.depth[v]);
+          expect(a.orbits[d.simple]).toBe(s.orbit[v]);
+          expect(keys(s).has(Array.from(root(s, v), (c) => -c).join())).toBe(true);
+        }
+      }
+    }
+  }, 60_000);
+
+  it('where the orbits close up, the symmetry of the rotation holds at every depth', () => {
+    for (const [name, depth] of [
+      ['A2+2', 4],
+      ['E8+4', 6],
+      ['C3+2', 3],
+    ] as const) {
+      const theta = engine.describe(spec(name)).coxeter.planeAngles[0];
+      const s = engine.rootScene(spec(name), query({ orbitDepth: depth }));
+      expect(s.orbitDepth).toBe(depth);
+      expect(segments(s, theta)).toEqual(segments(s));
+      expect(segments(s, Math.PI)).toEqual(segments(s));
+    }
+  });
+
+  it('is held back, whole depths at a time, where the roots or their edges outgrow the budget', () => {
+    // The coefficients of the deeper orbits of A1++++ soon pass exact arithmetic.
+    const a1 = engine.rootScene(spec('A1+3'), query({ orbitDepth: 12 }));
+    expect(a1.truncated).toBe(true);
+    expect(a1.orbitDepth).toBeLessThan(12);
+    expect(a1.orbitDepth).toBeGreaterThan(0);
+    // The picture is that of the depth it reached.
+    const reached = engine.rootScene(spec('A1+3'), query({ orbitDepth: a1.orbitDepth }));
+    expect(reached.truncated).toBe(false);
+    expect(keys(reached)).toEqual(keys(a1));
+    // The edges of D4+++ pass 60,000.
+    const d4 = engine.rootScene(spec('D4+2'), query({ orbitDepth: 12 }));
+    expect(d4.truncated).toBe(true);
+    expect(d4.edges.length / 2).toBeLessThanOrEqual(60_000);
+    expect(d4.orbitDepth).toBeGreaterThan(0);
+    // E10 reaches depth 12 whole.
+    const e10 = engine.rootScene(spec('E8+1'), query({ orbitDepth: 12 }));
+    expect([e10.truncated, e10.orbitDepth, e10.count, rings(e10)]).toEqual([false, 12, 560, 14]);
+  });
+
+  it('without the negative roots, the positive half at every depth', () => {
+    const both = engine.rootScene(spec('G2+1'), query({ orbitDepth: 6 }));
+    const positive = engine.rootScene(spec('G2+1'), query({ orbitDepth: 6, signed: false }));
+    expect(positive.count).toBe(both.count / 2);
+    expect(positive.orbitDepth).toBe(6);
   });
 });

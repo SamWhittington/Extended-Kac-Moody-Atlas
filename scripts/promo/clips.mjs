@@ -172,6 +172,29 @@ const CLIPS = {
     },
   },
 
+  // The same pictures growing with the reflection depth: the orbits of the roots within it.
+  ...Object.fromEntries(
+    [
+      ['e10', 'E', 8, 1],
+      ['e11', 'E', 8, 2],
+      ['e7', 'E', 7, 2],
+      ['g2-1', 'G', 2, 1],
+      ['g2-2', 'G', 2, 2],
+      ['f4', 'F', 4, 2],
+      ['c3', 'C', 3, 1],
+      ['d4', 'D', 4, 2],
+      ['a2', 'A', 2, 2],
+    ].map(([key, family, rank, n]) => [
+      `roots-depth-${key}`,
+      {
+        hash: `#${family}${rank}+${n}/roots?edges=nearest`,
+        ...DENSE,
+        scene: (s) =>
+          depths(s, `#${family}${rank}+${n}/roots?edges=nearest`, extended(family, rank, n)),
+      },
+    ]),
+  ),
+
   // The cosmological billiard of AE3: the ball in the chamber, and its unfolding, a geodesic.
   'billiard-ae3': {
     hash: '#A1+1/billiard?angle=62',
@@ -251,6 +274,34 @@ async function ballGrowth(s, hash, name, maxDepth, turn = 110) {
 }
 
 const ORBITS = 'orbits of the simple roots under the Coxeter element';
+
+/** The deepest the panel's slider goes. */
+const MAX_ORBIT_DEPTH = 12;
+
+/**
+ * A root diagram at each reflection depth that adds to it. A depth whose roots all lie on orbits
+ * already drawn, or that the app holds back, leaves the picture as it was and is passed over.
+ */
+async function depths(s, hash, name) {
+  await s.wheel(60);
+  await s.page.mouse.move(3, 3);
+  let roots = '';
+  let shown = 0;
+  for (let depth = 0; depth <= MAX_ORBIT_DEPTH; depth++) {
+    await s.hash(depth ? `${hash}&orbitDepth=${depth}` : hash);
+    await s.settle(500);
+    const now = await s.page.evaluate(() => /([\d,]+) roots/.exec(document.body.innerText)?.[1]);
+    if (!now || now === roots) continue;
+    roots = now;
+    shown++;
+    await s.caption(
+      `${name} · orbits of the roots within reflection depth ${depth} · ${now} roots`,
+    );
+    await s.frame(depth ? 26 : 40);
+  }
+  if (shown < 2) throw new Error(`${name} does not grow with the depth`);
+  await s.frame(40);
+}
 
 /** g^{+n} as the app writes it. */
 const extended = (family, rank, n) => `${family}${sub(rank)}${sup(`+${n}`)}`;
