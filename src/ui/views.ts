@@ -1,4 +1,5 @@
 import type { View } from './state';
+import cluster from './assets/cluster.jpg';
 import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
 import lightcone from './assets/lightcone.jpg';
@@ -99,5 +100,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'Waves of the affine Toda field theory of the algebra',
     icon: 'M12 10.5a1.5 1.5 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 3a9 9 0 1 0 .01 0',
     picture: toda,
+  },
+  {
+    view: 'cluster',
+    label: 'Cluster fans',
+    title: 'The fan of the cluster algebra of the Cartan matrix',
+    icon: 'M12 3L3 19h18zM12 3l-2.5 10L3 19M9.5 13l11.5 6M9.5 13l5-3.5',
+    picture: cluster,
   },
 ];

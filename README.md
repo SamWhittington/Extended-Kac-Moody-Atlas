@@ -41,6 +41,7 @@ Further views are in the gallery (_More views_):
 - **The light cone.** Real, null and imaginary roots with their multiplicities in Minkowski space.
 - **Modular forms.** The theta function of the root lattice, drawn in colour.
 - **Toda waves.** Waves of the affine Toda field theory of the algebra.
+- **Cluster fans.** The fan of the cluster algebra of the Cartan matrix.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
@@ -102,7 +103,7 @@ it:
 - The gallery: [Quantum billiard](docs/quantum.md), [Inside the honeycomb](docs/honeycomb.md),
   [Marble packings](docs/marbles.md), [Stained glass](docs/glass.md),
   [The light cone](docs/lightcone.md), [Modular forms](docs/modular.md),
-  [Toda waves](docs/toda.md),
+  [Toda waves](docs/toda.md), [Cluster fans](docs/cluster.md)
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

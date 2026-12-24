@@ -1,5 +1,6 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
+import { CLUSTER, CLUSTER_CHOICES, type ClusterOptions } from './options/cluster';
 import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
 import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
 import { LIGHTCONE, LIGHTCONE_CHOICES, type LightconeOptions } from './options/lightcone';
@@ -17,6 +18,7 @@ interface MoreOptions {
   lightcone: LightconeOptions;
   modular: ModularOptions;
   toda: TodaOptions;
+  cluster: ClusterOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -115,6 +117,7 @@ const MORE: MoreOptions = {
   lightcone: LIGHTCONE,
   modular: MODULAR,
   toda: TODA,
+  cluster: CLUSTER,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -184,7 +187,9 @@ export function reducer(state: AppState, action: Action): AppState {
 /** The further views back on the first subgroup of their list, for an algebra with another list. */
 function firstGroup(state: AppState): Partial<AppState> {
   const views = (Object.keys(MORE) as MoreView[]).filter((v) => 'group' in MORE[v]);
-  return Object.fromEntries(views.map((v) => [v, { ...state[v], group: 0 }]));
+  // The cluster picked out belongs to the list too.
+  const seed = (v: MoreView) => ('seed' in MORE[v] ? { seed: 0 } : {});
+  return Object.fromEntries(views.map((v) => [v, { ...state[v], group: 0, ...seed(v) }]));
 }
 
 /** Root layouts the algebra supports, in display order. */
@@ -281,6 +286,7 @@ const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   lightcone: LIGHTCONE_CHOICES,
   modular: MODULAR_CHOICES,
   toda: TODA_CHOICES,
+  cluster: CLUSTER_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

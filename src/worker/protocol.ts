@@ -11,6 +11,7 @@ import type {
   SliceQuery,
   ConeQuery,
   DrumQuery,
+  FanQuery,
   PackingQuery,
 } from '../engine/api';
 
@@ -36,6 +37,7 @@ export interface Calls {
   rootCone: [AlgebraSpec, number[][], ConeQuery];
   theta: [AlgebraSpec];
   toda: [AlgebraSpec];
+  clusterFan: [AlgebraSpec, number[][], FanQuery];
 }
 
 export type Method = keyof Calls;

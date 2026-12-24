@@ -20,6 +20,7 @@ import { automaton } from './geometry/automaton';
 import { rootCone } from './roots/cone';
 import { theta } from './algebra/theta';
 import { toda } from './algebra/toda';
+import { clusterFan } from './algebra/cluster';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -54,6 +55,7 @@ export function createEngine(): Engine {
     rootCone: (spec, roots, query) => rootCone(rootGram(get(spec), roots), get(spec).den, query),
     theta: (spec) => theta(get(spec)),
     toda: (spec) => toda(get(spec)),
+    clusterFan: (spec, roots, query) => clusterFan(rootGram(get(spec), roots), query),
   };
 }
 

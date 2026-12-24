@@ -784,6 +784,56 @@ export interface TodaModel {
   runaway: number | null;
 }
 
+/* -------- Cluster fans -------- */
+
+export interface FanQuery {
+  /**
+   * The orientation of the diagram: bit 0 reverses the arrow β₁ → β₂, bit 1 β₁ → β₃ and bit 2
+   * β₂ → β₃. It must have no directed cycle.
+   */
+  orientation: number;
+  /** The largest cones are found first, up to this many. */
+  maxCones: number;
+}
+
+/**
+ * The g-vector fan of the cluster algebra whose exchange matrix is the Cartan matrix of a rank-3
+ * slice with signs from an orientation. A cone is a cluster: its rays are the g-vectors of three
+ * cluster variables, and crossing one of its walls exchanges one of them.
+ *
+ * The fan lies in the space of weights, in the coordinates (x0, x1, x2) of the slice's DiskScene
+ * with x0 rescaled so that the chamber is of a middling size. Cone 0 is the chamber, and every
+ * wall lies on a mirror.
+ */
+export interface ClusterFan {
+  count: number;
+  /** count × 9: the three rays, unit vectors. */
+  rays: Float32Array;
+  /** count × 9: the unit normals of the walls opposite to them, pointing inwards. */
+  walls: Float32Array;
+  /** count × 9: the g-vectors, in the fundamental weights. */
+  gVectors: Int32Array;
+  /** count × 9: the denominators of the cluster variables in β₁, β₂, β₃; −β_i for the first. */
+  denominators: Int32Array;
+  /** count × 9: the exchange matrix, by rows. */
+  exchange: Int32Array;
+  /** count × 3: the cone across each wall, −1 where the search ended. */
+  neighbours: Int32Array;
+  /** How many mutations away from cone 0. */
+  steps: Uint16Array;
+  /** Every wall has a cone on both sides: the cluster algebra is of finite type. */
+  complete: boolean;
+  /** Where to look: the middle of what the cones leave uncovered, or beside the chamber. */
+  focus: Float64Array;
+  /**
+   * q in x0² = q (x1² + x2²), the boundary of the Tits cone (the union of the chambers) and of its
+   * negative; 0 for affine slices, where it is a plane, and null for finite ones, which have none.
+   */
+  boundary: number | null;
+  /** The Coxeter element of the orientation: the order in which its reflections are taken. */
+  coxeter: number[];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -807,4 +857,5 @@ export interface Engine {
   rootCone(spec: AlgebraSpec, generators: number[][], query: ConeQuery): RootCone;
   theta(spec: AlgebraSpec): ThetaTables;
   toda(spec: AlgebraSpec): TodaModel;
+  clusterFan(spec: AlgebraSpec, generators: number[][], query: FanQuery): ClusterFan;
 }

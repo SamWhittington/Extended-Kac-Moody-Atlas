@@ -1,0 +1,115 @@
+.arrows {
+  display: flex;
+  gap: 6px;
+}
+
+.arrows button {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-solid);
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.arrows button:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.arrows button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.seed {
+  width: 220px;
+  padding: 10px 12px;
+}
+
+/* Between the sidebar and the panel there is no room for it. */
+@media (max-width: 1100px) {
+  .seed {
+    display: none;
+  }
+}
+
+.seed h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.seed p {
+  margin: 1px 0 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.seed svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.node {
+  cursor: pointer;
+  outline: none;
+}
+
+.node circle {
+  fill: var(--panel-solid);
+  stroke: var(--text);
+  stroke-width: 1.4;
+  transition: fill 0.15s;
+}
+
+.node:hover circle,
+.node:focus-visible circle {
+  fill: var(--accent);
+}
+
+.node text {
+  fill: var(--text);
+  font: 600 12px var(--font);
+  text-anchor: middle;
+}
+
+.node[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.arrow {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  fill: none;
+}
+
+.weight {
+  fill: var(--muted);
+  font: 500 10.5px var(--mono);
+  text-anchor: middle;
+}
+
+.variables {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+.variables dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.variables dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
