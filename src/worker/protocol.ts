@@ -34,6 +34,7 @@ export interface Calls {
   packing: [AlgebraSpec, number[][], PackingQuery];
   automaton: [AlgebraSpec, number[][]];
   rootCone: [AlgebraSpec, number[][], ConeQuery];
+  theta: [AlgebraSpec];
 }
 
 export type Method = keyof Calls;

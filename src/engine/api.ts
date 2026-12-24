@@ -687,6 +687,64 @@ export interface RootCone {
   shells: { norm: number; orbits: number[] }[];
 }
 
+/* -------- Modular forms -------- */
+
+/**
+ * The theta functions of the cosets of a root lattice M of type A, D or E, as a machine that a
+ * point of the upper half plane is folded through. With Θ_μ(τ) = Σ q^{(v, v)/2} over v ∈ μ + M,
+ * μ ∈ M^∗/M, and k half the rank,
+ *
+ *   Θ_μ(τ + 1) = e((μ, μ)/2) Θ_μ(τ),   Θ_μ(−1/τ) = (τ/i)^k |M^∗/M|^{−1/2} Σ_ν e(−(μ, ν)) Θ_ν(τ),
+ *
+ * where e(x) = e^{2πix}. So Θ_0 at any τ is a phase, the powers of τ/i, and a combination
+ * Σ_μ row_μ Θ_μ at a point of the fundamental domain. Only finitely many rows occur up to a
+ * phase: they are the states of the machine, and state 0 is Θ_0 itself.
+ */
+export interface ThetaFactor {
+  /** The type of M: 'E8', 'A1'. */
+  type: string;
+  rank: number;
+  /** Θ_0(scale · τ)^power is what enters the product. */
+  power: number;
+  scale: number;
+  /** The least N with N (μ, μ)/2 integral for every μ; T^N acts trivially. */
+  level: number;
+  states: number;
+  /**
+   * states × (level + 1) × 2: the next state and the phase gained, in turns, under τ = τ′ + n
+   * for n = 0 … level − 1, and last under τ = −1/τ′ (besides the power of τ′/i).
+   */
+  moves: Float64Array;
+  /** The length of the longest series below. */
+  terms: number;
+  /**
+   * states × terms × 3: the series Σ a q^x of each state, as (Re a, Im a, x), padded with zeros;
+   * exact to about a part in a million for Im τ ≥ √3/2.
+   */
+  series: Float64Array;
+}
+
+/**
+ * The theta function Θ(τ) = Σ q^{(v, v)/2} of the positive definite part of the root lattice
+ * (Sect. 3 of the paper): Q(g), and Q(g) ⊕ A_{n−1} for g^{+n}. The form is multiplied by the least
+ * number that makes it even, so that Θ is a series in whole powers of q. It is the product of the
+ * factors.
+ */
+export interface ThetaTables {
+  factors: ThetaFactor[];
+  /** The rank of the lattice, twice the weight of Θ. */
+  rank: number;
+  /** What the form was multiplied by: 2 over the norm of a short root of g. */
+  scale: number;
+  /** Θ is a modular form for Γ_0(level), with a character. */
+  level: number;
+  /** The number of zeros of Θ on X_0(level), cusps included, with multiplicity: weight · index/12. */
+  zeros: number;
+  /** The first coefficients of Θ and of Θ/η^rank (which begins at q^{−rank/24}). */
+  theta: number[];
+  character: number[];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -708,4 +766,5 @@ export interface Engine {
   packing(spec: AlgebraSpec, generators: number[][], query: PackingQuery): Packing;
   automaton(spec: AlgebraSpec, generators: number[][]): Automaton;
   rootCone(spec: AlgebraSpec, generators: number[][], query: ConeQuery): RootCone;
+  theta(spec: AlgebraSpec): ThetaTables;
 }

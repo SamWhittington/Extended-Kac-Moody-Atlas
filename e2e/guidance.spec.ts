@@ -12,6 +12,7 @@ const VIEWS = [
   'marbles',
   'glass',
   'lightcone',
+  'modular',
 ];
 
 // Software GL in the test browser can keep the page busy for seconds after a costly picture.
@@ -48,6 +49,7 @@ for (const url of [
   'E8/marbles',
   'A1+1/glass',
   'A1+1/lightcone',
+  'E8+2/modular',
 ]) {
   test(`${url}: every visible control has a hover description`, async ({ page }) => {
     test.slow();

@@ -18,6 +18,7 @@ const HoneycombView = lazy(() => import('./views/honeycomb/HoneycombView'));
 const MarblesView = lazy(() => import('./views/marbles/MarblesView'));
 const GlassView = lazy(() => import('./views/glass/GlassView'));
 const LightconeView = lazy(() => import('./views/lightcone/LightconeView'));
+const ModularView = lazy(() => import('./views/modular/ModularView'));
 
 export function App() {
   const [initialHash] = useState(() => window.location.hash);
@@ -75,6 +76,7 @@ export function App() {
               {state.view === 'marbles' && <MarblesView {...view} options={state.marbles} />}
               {state.view === 'glass' && <GlassView {...view} options={state.glass} />}
               {state.view === 'lightcone' && <LightconeView {...view} options={state.lightcone} />}
+              {state.view === 'modular' && <ModularView {...view} options={state.modular} />}
             </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}

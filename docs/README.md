@@ -14,6 +14,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Marble packings](marbles.md)              | Boyd–Maxwell packings and sections of the root lattice                    |
 | [Stained glass](glass.md)                  | Small roots, the automaton of the Weyl group and its states               |
 | [The light cone](lightcone.md)             | Imaginary roots, their multiplicities, Lorentz boosts                     |
+| [Modular forms](modular.md)                | Theta functions of root lattices and how they are computed                |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                  |
 
 Section, proposition, table and figure numbers refer to the paper _Weyl orbits, Coxeter-Salem

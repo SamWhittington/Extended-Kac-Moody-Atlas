@@ -3,6 +3,7 @@ import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
 import lightcone from './assets/lightcone.jpg';
 import marbles from './assets/marbles.jpg';
+import modular from './assets/modular.jpg';
 import quantum from './assets/quantum.jpg';
 
 export interface ViewEntry {
@@ -83,5 +84,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'Real, null and imaginary roots in Minkowski space',
     icon: 'M4 4l16 16M20 4L4 20M4 4c4 2 12 2 16 0M4 20c4-2 12-2 16 0',
     picture: lightcone,
+  },
+  {
+    view: 'modular',
+    label: 'Modular forms',
+    title: 'The theta function of the root lattice, drawn in colour',
+    icon: 'M12 12c0-5 2-8 0-9c-2 1 0 4 0 9c4.3-2.5 6-5.5 8-4.5c.2 2.2-3.7 2-8 4.5c4.3 2.5 7.8 2.3 8 4.5c-2 1-3.7-2-8-4.5c0 5 2 8 0 9c-2-1 0-4 0-9',
+    picture: modular,
   },
 ];

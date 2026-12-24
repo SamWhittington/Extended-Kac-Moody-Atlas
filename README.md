@@ -39,6 +39,7 @@ Further views are in the gallery (_More views_):
 - **Marble packings.** The orbit of a fundamental weight as a fractal packing of balls.
 - **Stained glass.** The chambers coloured by the states of the automaton of the Weyl group.
 - **The light cone.** Real, null and imaginary roots with their multiplicities in Minkowski space.
+- **Modular forms.** The theta function of the root lattice, drawn in colour.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
@@ -99,7 +100,7 @@ it:
 - [Spectrum](docs/spectrum.md)
 - The gallery: [Quantum billiard](docs/quantum.md), [Inside the honeycomb](docs/honeycomb.md),
   [Marble packings](docs/marbles.md), [Stained glass](docs/glass.md),
-  [The light cone](docs/lightcone.md),
+  [The light cone](docs/lightcone.md), [Modular forms](docs/modular.md),
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

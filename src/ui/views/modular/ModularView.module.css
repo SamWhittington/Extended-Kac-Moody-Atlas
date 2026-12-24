@@ -1,0 +1,16 @@
+.tooltip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The monospaced theta reads as a zero. */
+.tooltip b,
+.prose {
+  font-family: var(--font);
+}
+
+.prose sup {
+  font-size: 0.78em;
+  line-height: 0;
+}

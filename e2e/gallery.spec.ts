@@ -7,6 +7,7 @@ const VIEWS = [
   ['marbles', 'Marble packings'],
   ['glass', 'Stained glass'],
   ['lightcone', 'The light cone'],
+  ['modular', 'Modular forms'],
 ] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });

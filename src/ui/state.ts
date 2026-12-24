@@ -4,6 +4,7 @@ import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
 import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
 import { LIGHTCONE, LIGHTCONE_CHOICES, type LightconeOptions } from './options/lightcone';
 import { MARBLES, MARBLES_CHOICES, type MarblesOptions } from './options/marbles';
+import { MODULAR, MODULAR_CHOICES, type ModularOptions } from './options/modular';
 import { QUANTUM, QUANTUM_CHOICES, type QuantumOptions } from './options/quantum';
 
 /** The options of the views in modules of their own (src/ui/options), by view. */
@@ -13,6 +14,7 @@ interface MoreOptions {
   marbles: MarblesOptions;
   glass: GlassOptions;
   lightcone: LightconeOptions;
+  modular: ModularOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -109,6 +111,7 @@ const MORE: MoreOptions = {
   marbles: MARBLES,
   glass: GLASS,
   lightcone: LIGHTCONE,
+  modular: MODULAR,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -273,6 +276,7 @@ const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   marbles: MARBLES_CHOICES,
   glass: GLASS_CHOICES,
   lightcone: LIGHTCONE_CHOICES,
+  modular: MODULAR_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */
