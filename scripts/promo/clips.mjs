@@ -195,6 +195,56 @@ const CLIPS = {
     ]),
   ),
 
+  // Mirrors drawing themselves depth by depth, as the ball is turned: groups unlike those above.
+  ...Object.fromEntries(
+    [
+      // The compact tetrahedron of C3++: no cusps, an even web in two colours.
+      ['c3-compact', 'C3+1', 0, 14, extended('C', 3, 1)],
+      // Three Weyl orbits meeting in the cusps of B2+++.
+      ['b2-cusps', 'B2+2', 1, 16, extended('B', 2, 2)],
+      ['b2-web', 'B2+2', 5, 12, extended('B', 2, 2)],
+      // Groups of infinite volume: the mirrors leave discs of the sphere empty.
+      ['a2-gasket', 'A2+2', 5, 15, extended('A', 2, 2)],
+      ['a1-gasket', 'A1+3', 1, 24, extended('A', 1, 3)],
+      ['c2-gasket', 'C2+2', 9, 18, extended('C', 2, 2)],
+      ['g2-lattice', 'G2+1', 7, 11, extended('G', 2, 1)],
+    ].map(([key, algebra, group, depth, name]) => [
+      `ball-grow-${key}`,
+      {
+        ...TURNING,
+        hash: `#${algebra}/ball?group=${group}&depth=1`,
+        scene: (s) => ballGrow(s, `#${algebra}/ball?group=${group}`, name, depth),
+      },
+    ]),
+  ),
+
+  // The same pictures growing without a break: from the simple roots, along their orbits, then
+  // the orbits of each reflection depth, every edge reaching across as its roots appear.
+  ...Object.fromEntries(
+    [
+      ['e10', 'E', 8, 1],
+      ['e11', 'E', 8, 2],
+      ['e7', 'E', 7, 2],
+      ['e6', 'E', 6, 2],
+      ['g2-1', 'G', 2, 1],
+      ['g2-2', 'G', 2, 2],
+      ['f4-1', 'F', 4, 1],
+      ['f4-2', 'F', 4, 2],
+      ['c3', 'C', 3, 1],
+      ['b3', 'B', 3, 2],
+      ['d4', 'D', 4, 2],
+      ['a2', 'A', 2, 2],
+    ].map(([key, family, rank, n]) => [
+      `roots-grow-${key}`,
+      {
+        hash: `#${family}${rank}+${n}/roots?edges=nearest`,
+        ...DENSE,
+        scene: (s) =>
+          rootsGrow(s, `#${family}${rank}+${n}/roots?edges=nearest`, extended(family, rank, n)),
+      },
+    ]),
+  ),
+
   // The cosmological billiard of AE3: the ball in the chamber, and its unfolding, a geodesic.
   'billiard-ae3': {
     hash: '#A1+1/billiard?angle=62',
@@ -273,6 +323,39 @@ async function ballGrowth(s, hash, name, maxDepth, turn = 110) {
   for (let f = 0; f < turn; f++) await s.frame(1, SPIN_MS);
 }
 
+/** The app's pace while a ball grows, as BallRenderer has it: a depth starts every DEPTH_MS. */
+const DEPTH_MS = 420;
+const DRAW_DEPTHS = 2.4;
+
+/**
+ * The mirrors of a ball drawing themselves up to `depth`, over `seconds`, while one long drag
+ * turns the ball: the app's own damping makes the turn even. Then the whole picture, still
+ * turning.
+ */
+async function ballGrow(s, hash, name, depth, seconds = 13, after = 110) {
+  for (let k = 0; k < 4; k++) await s.wheel(-100);
+  await s.hash(`${hash}&depth=${depth}`);
+  await s.settle(600);
+  // The app holds the depth back when the mirrors run past its budget, and says so.
+  const limit = await s.page.evaluate(() => /(\d+) \(limit\)/.exec(document.body.innerText)?.[1]);
+  const deepest = Number(limit ?? depth);
+  // Switching the growth on starts it.
+  await s.hash(`${hash}&depth=${depth}&grow=true`);
+  const frames = Math.round(seconds * s.fps);
+  const ms = ((deepest + DRAW_DEPTHS) * DEPTH_MS) / frames;
+  const total = frames + after;
+  const [from, to, y] = [0.1 * s.size, 0.9 * s.size, 0.56 * s.size];
+  await s.page.mouse.move(from, y);
+  await s.page.mouse.down();
+  for (let f = 0; f < total; f++) {
+    await s.page.mouse.move(from + ((to - from) * (f + 1)) / total, y - (40 * f) / total);
+    const now = Math.min(deepest, Math.floor((f * ms) / DEPTH_MS));
+    await s.caption(`${name} · Poincaré ball · reflection depth ${now}`);
+    await s.frame(1, f < frames ? ms : 1000 / s.fps);
+  }
+  await s.page.mouse.up();
+}
+
 const ORBITS = 'orbits of the simple roots under the Coxeter element';
 
 /** The deepest the panel's slider goes. */
@@ -303,8 +386,56 @@ async function depths(s, hash, name) {
   await s.frame(40);
 }
 
+/** The app's pace while a root diagram grows, as its renderer has it. */
+const LEVEL_MS = 1100;
+/** … and how long after the last level its last edges are drawn, in levels. */
+const REACH = 0.3;
+
+/**
+ * A root diagram growing from its simple roots to the deepest the app draws, `seconds` for each
+ * depth that adds to it, then held.
+ */
+async function rootsGrow(s, hash, name, seconds = 1.7) {
+  await s.wheel(60);
+  await s.page.mouse.move(3, 3);
+  // The depths that add roots: the app passes over the others, and holds back those too many.
+  const stages = [];
+  for (let depth = 0; depth <= MAX_ORBIT_DEPTH; depth++) {
+    await s.hash(depth ? `${hash}&orbitDepth=${depth}` : hash);
+    await s.settle(400);
+    const roots = await s.page.evaluate(() => /([\d,]+) roots/.exec(document.body.innerText)?.[1]);
+    if (roots && roots !== stages.at(-1)?.roots) stages.push({ depth, roots });
+  }
+  if (stages.length < 2) throw new Error(`${name} does not grow with the depth`);
+  const deepest = stages.at(-1);
+  await s.hash(`${hash}&orbitDepth=${deepest.depth}`);
+  await s.settle(600);
+  // Switching the growth on starts it.
+  await s.hash(`${hash}&orbitDepth=${deepest.depth}&grow=true`);
+  const each = Math.round(seconds * s.fps);
+  // Time in levels. It starts slowly, for the simple roots to be seen alone, and gathers pace.
+  for (let f = 0, t = 0; t < stages.length + REACH; f++) {
+    const { depth } = stages[Math.min(stages.length - 1, Math.floor(t))];
+    await s.caption(
+      depth
+        ? `${name} · orbits of the roots within reflection depth ${depth}`
+        : `${name} · ${ORBITS}`,
+    );
+    const pace = (0.3 + 0.7 * ease(Math.min(1, f / 75))) / each;
+    await s.frame(1, LEVEL_MS * pace);
+    t += pace;
+  }
+  await s.caption(
+    `${name} · orbits of the roots within reflection depth ${deepest.depth} · ${deepest.roots} roots`,
+  );
+  await s.frame(1, LEVEL_MS);
+  await s.frame(75);
+}
+
 /** g^{+n} as the app writes it. */
-const extended = (family, rank, n) => `${family}${sub(rank)}${sup(`+${n}`)}`;
+function extended(family, rank, n) {
+  return `${family}${sub(rank)}${sup(`+${n}`)}`;
+}
 
 /** One root diagram after another, each held for `frames`. */
 async function gallery(s, pictures, what, frames) {

@@ -13,6 +13,8 @@ import {
   orbitSteps,
   period,
 } from '../src/engine/roots/orbits';
+import { edgeOpacity } from '../src/render/roots/exposure';
+import { Growth } from '../src/render/roots/growth';
 import { parseSpec } from '../src/spec';
 
 const engine = createEngine();
@@ -381,5 +383,94 @@ group('the orbits of the roots within a reflection depth', () => {
     const positive = engine.rootScene(spec('G2+1'), query({ orbitDepth: 6, signed: false }));
     expect(positive.count).toBe(both.count / 2);
     expect(positive.orbitDepth).toBe(6);
+  });
+});
+
+group('a picture of orbits that grows from the simple roots', () => {
+  const NAMES = ['E8+1', 'G2+1', 'F4+2', 'C3+1', 'A2+2', 'D4+2'];
+  const edgeKeys = (s: RootScene, first = s.edges.length / 2) =>
+    Array.from({ length: first }, (_, e) =>
+      [root(s, s.edges[2 * e]).join(), root(s, s.edges[2 * e + 1]).join()].sort().join('|'),
+    ).sort();
+
+  it('the simple roots are born first, then each depth in turn, within its own level', () => {
+    for (const name of NAMES) {
+      const s = engine.rootScene(spec(name), query({ orbitDepth: 12 }));
+      expect(s.birth).toHaveLength(s.count);
+      for (let v = 0; v < s.count; v++) {
+        const simple = root(s, v).reduce((sum, c) => sum + Math.abs(c), 0) === 1;
+        if (simple) expect(s.birth[v]).toBe(0);
+        expect(s.birth[v]).toBeLessThan(s.orbitDepth + 1);
+        // The roots of an orbit lie on one circle, and none is born before its seed.
+        expect(s.birth[v] % 1 === 0 || s.birth[v] % 1 >= 0.25).toBe(true);
+      }
+    }
+    // Not for the roots within a reflection depth, which are no orbits.
+    expect(engine.rootScene(spec('E8+1'), query({ orbits: false })).birth).toHaveLength(0);
+  });
+
+  it('what is born by the end of a level is the picture of that depth, roots and edges', () => {
+    for (const name of NAMES) {
+      const whole = engine.rootScene(spec(name), query({ orbitDepth: 12 }));
+      const born = (v: number) => whole.birth[v];
+      for (let depth = 0; depth <= whole.orbitDepth; depth++) {
+        const part = engine.rootScene(spec(name), query({ orbitDepth: depth }));
+        const roots = Array.from({ length: whole.count }, (_, v) => v)
+          .filter((v) => born(v) < depth + 1)
+          .map((v) => root(whole, v).join())
+          .sort();
+        expect(roots).toEqual(
+          Array.from({ length: part.count }, (_, v) => root(part, v).join()).sort(),
+        );
+        const edges = edgeKeys(whole).length;
+        const within = Array.from({ length: edges }, (_, e) => e).filter(
+          (e) => Math.max(born(whole.edges[2 * e]), born(whole.edges[2 * e + 1])) < depth + 1,
+        );
+        expect(within).toHaveLength(part.edges.length / 2);
+      }
+    }
+  });
+
+  it('ends as the picture drawn without growing, having filled the view all the way', () => {
+    for (const name of NAMES) {
+      const s = engine.rootScene(spec(name), query({ orbitDepth: 12 }));
+      const growth = new Growth(s);
+      expect(edgeKeys({ ...s, edges: growth.edges })).toEqual(edgeKeys(s));
+      // Levels are the depths that add roots, one after another.
+      const levels = new Set(Array.from(growth.birth, Math.floor));
+      expect([...levels].sort((a, b) => a - b)).toEqual([...levels].map((_, k) => k));
+      expect(growth.end).toBeCloseTo(levels.size + 0.3, 5);
+      // Nothing is drawn of an edge before its younger root is born; in the end, all of each.
+      growth.advance(0);
+      for (let e = 0; e < growth.edges.length; e += 2)
+        expect(Array.from(growth.ends.subarray(3 * e, 3 * e + 3))).toEqual(
+          Array.from(growth.ends.subarray(3 * e + 3, 3 * e + 6)),
+        );
+      let last = Infinity;
+      for (let t = 0; t <= growth.end + 0.01; t += 0.25) {
+        growth.advance(t);
+        const by = growth.magnification(t);
+        expect(by).toBeGreaterThanOrEqual(1 - 1e-9);
+        expect(by).toBeLessThanOrEqual(last + 1e-9);
+        last = by;
+        // The roots born so far are in view.
+        for (let v = 0; v < s.count; v++)
+          if (growth.birth[v] <= t) expect(by * radius(s, v)).toBeLessThanOrEqual(1 + 1e-5);
+        expect(growth.size(t)).toBeGreaterThanOrEqual(1 - 1e-9);
+        expect(growth.opacity(t)).toBeGreaterThan(0);
+      }
+      growth.advance(growth.end);
+      growth.edges.forEach((v, k) =>
+        expect(Array.from(growth.ends.subarray(3 * k, 3 * k + 3))).toEqual(
+          Array.from(s.positions.subarray(3 * v, 3 * v + 3)),
+        ),
+      );
+      expect(growth.magnification(growth.end)).toBeCloseTo(1, 9);
+      expect(growth.size(growth.end)).toBeCloseTo(1, 9);
+      expect(growth.opacity(growth.end)).toBeCloseTo(
+        edgeOpacity(s.positions, s.edges, s.edgeWeights),
+        4,
+      );
+    }
   });
 });

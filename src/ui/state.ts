@@ -23,6 +23,8 @@ export interface RootsOptions {
   orbits: boolean;
   /** With those orbits: also the orbits of the roots within this reflection depth. */
   orbitDepth: number;
+  /** With those orbits: draw the picture growing from the simple roots, depth by depth. */
+  grow: boolean;
 }
 
 /** DiskOptions.base for the free sheet's root, after the three generators. */
@@ -51,6 +53,8 @@ export interface BallOptions {
   /** Draw the axis of the Coxeter element and the Coxeter orbit of generator `base`. */
   axis: boolean;
   base: number;
+  /** Draw the mirrors one reflection depth after another. */
+  grow: boolean;
 }
 
 export interface SpectrumOptions {
@@ -99,10 +103,11 @@ const DEFAULT_STATE: AppState = {
     blocks: false,
     orbits: true,
     orbitDepth: 0,
+    grow: false,
   },
   disk: DEFAULT_DISK,
   billiard: { ...DEFAULT_DISK, billiard: true },
-  ball: { group: 0, depth: 14, axis: false, base: 0 },
+  ball: { group: 0, depth: 14, axis: false, base: 0, grow: false },
   spectrum: { order: 'default', upTo: 10 },
 };
 

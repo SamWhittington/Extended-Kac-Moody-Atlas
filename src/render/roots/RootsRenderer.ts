@@ -24,7 +24,8 @@ import { Stage } from '../stage';
 import { cellGeometry } from './cells';
 import { rootColours, rootSizes, type Colouring } from './colours';
 import { edgeOpacity } from './exposure';
-import { edgeMaterial, orbitMaterial, pointMaterial, ringMaterial } from './materials';
+import { Growth, LEVEL_MS } from './growth';
+import { edgeMaterial, GROWN, orbitMaterial, pointMaterial, ringMaterial } from './materials';
 import { nearestOnScreen } from './pick';
 
 export interface Hover {
@@ -65,6 +66,12 @@ export class RootsRenderer {
   private pointer: { x: number; y: number } | null = null;
   private spin = false;
   private colouring: Colouring = 'orbit';
+  /** A picture of Coxeter orbits growing from its simple roots, and when it began. */
+  private growth: Growth | null = null;
+  private grownFrom = 0;
+  /** The edges as drawn: those of the scene, or in the order a growing picture draws them. */
+  private edges: Uint32Array = new Uint32Array();
+  private weights: Float32Array = new Float32Array();
   /** A closed walk picked out in the graph (the winding cycle), drawn over it. */
   private readonly path = new LineSegments2(
     new LineSegmentsGeometry(),
@@ -97,29 +104,45 @@ export class RootsRenderer {
     canvas.addEventListener('dblclick', this.fit);
   }
 
-  /** Show a scene; `refit` resets the camera (new algebra or layout). */
-  show(data: RootScene, refit: boolean): void {
+  /**
+   * Show a scene; `refit` resets the camera (new algebra or layout). With `grow`, a picture of
+   * Coxeter orbits grows from its simple roots, level by level.
+   */
+  show(data: RootScene, refit: boolean, grow = false): void {
     const dimsChanged = this.data?.dims !== data.dims;
     this.data = data;
+    this.growth = grow && data.birth.length ? new Growth(data) : null;
+    this.grownFrom = performance.now();
+    this.points.scale.setScalar(1);
+    this.lines.scale.setScalar(1);
+    const edges = (this.edges = this.growth?.edges ?? data.edges);
+    const weights = (this.weights = this.growth?.weights ?? data.edgeWeights);
     const colours = rootColours(data, this.colouring);
     const attributes = {
       position: new BufferAttribute(data.positions, 3),
       color: new BufferAttribute(colours, 3),
       size: new BufferAttribute(rootSizes(data), 1),
+      birth: new BufferAttribute(this.growth?.birth ?? new Float32Array(data.count), 1),
     };
     for (const g of [this.points.geometry, this.lines.geometry]) {
       g.dispose(); // releases the GPU buffers of the previous scene
       for (const [name, a] of Object.entries(attributes)) g.setAttribute(name, a);
       g.computeBoundingSphere();
     }
-    if (data.edgeWeights.length) {
-      // Weighted edges have ends of their own, which carry the weight as alpha.
-      const ends = new Float32Array(3 * data.edges.length);
-      data.edges.forEach((v, k) => ends.set(data.positions.subarray(3 * v, 3 * v + 3), 3 * k));
+    if (weights.length || this.growth) {
+      // Weighted edges have ends of their own, which carry the weight as alpha; so have growing
+      // edges, whose ends move.
+      const ends = this.growth?.ends ?? new Float32Array(3 * edges.length);
+      if (!this.growth)
+        edges.forEach((v, k) => ends.set(data.positions.subarray(3 * v, 3 * v + 3), 3 * k));
       this.lines.geometry.setIndex(null);
       this.lines.geometry.setAttribute('position', new BufferAttribute(ends, 3));
-      this.lines.geometry.setAttribute('color', new BufferAttribute(edgeColours(data, colours), 4));
+      this.lines.geometry.setAttribute(
+        'color',
+        new BufferAttribute(edgeColours(edges, weights, colours), 4),
+      );
       this.lines.geometry.deleteAttribute('size');
+      this.lines.geometry.deleteAttribute('birth');
     } else this.lines.geometry.setIndex(new BufferAttribute(data.edges, 1));
     this.cells.geometry.dispose();
     this.cells.geometry = cellGeometry(data);
@@ -159,9 +182,11 @@ export class RootsRenderer {
     const colours = this.points.geometry.getAttribute('color') as BufferAttribute;
     (colours.array as Float32Array).set(rootColours(this.data, colouring));
     colours.needsUpdate = true;
-    if (this.data.edgeWeights.length) {
+    const { edges, weights } = this;
+    // Edges with ends of their own have colours of their own.
+    if (!this.lines.geometry.index) {
       const ends = this.lines.geometry.getAttribute('color') as BufferAttribute;
-      (ends.array as Float32Array).set(edgeColours(this.data, colours.array as Float32Array));
+      (ends.array as Float32Array).set(edgeColours(edges, weights, colours.array as Float32Array));
       ends.needsUpdate = true;
     }
     this.stage.invalidate();
@@ -290,9 +315,32 @@ export class RootsRenderer {
     this.scene.fog = this.data?.dims === 3 ? this.fog : null;
     // Planar views: points grow gently when zooming in, so that dense regions open up.
     material.uniforms.scale.value = this.data?.dims === 3 ? 1 : Math.pow(this.ortho.zoom, 0.35);
+    const growing = this.grow();
     this.stage.renderer.render(this.scene, this.camera);
     if (this.pointer && moving) this.pick();
-    return moving;
+    return moving || growing;
+  }
+
+  /** Bring a growing picture to the present; true while it has further to grow. */
+  private grow(): boolean {
+    const growth = this.growth;
+    const material = this.points.material;
+    if (!growth) {
+      material.uniforms.time.value = GROWN;
+      return false;
+    }
+    const t = (performance.now() - this.grownFrom) / LEVEL_MS;
+    growth.advance(t);
+    this.lines.geometry.getAttribute('position').needsUpdate = true;
+    this.lines.material.opacity = growth.opacity(t);
+    material.uniforms.time.value = t;
+    material.uniforms.scale.value *= growth.size(t);
+    const by = growth.magnification(t);
+    this.points.scale.setScalar(by);
+    this.lines.scale.setScalar(by);
+    // Whole: from here on it is the picture as it is drawn without growing.
+    if (t >= growth.end) this.growth = null;
+    return true;
   }
 
   private move = (e: PointerEvent): void => {
@@ -310,7 +358,8 @@ export class RootsRenderer {
   /** The root drawn nearest to the pointer. */
   private pick(): void {
     const p = this.pointer;
-    if (!this.data || !p) return;
+    // Not while the picture grows: its roots are not all there, nor where they will be.
+    if (!this.data || !p || this.growth) return;
     const camera = this.camera;
     camera.updateMatrixWorld();
     const m = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -343,11 +392,11 @@ export class RootsRenderer {
 }
 
 /** RGBA at both ends of each weighted edge: the colour of the root there, the weight as alpha. */
-function edgeColours(data: RootScene, colours: Float32Array): Float32Array {
-  const out = new Float32Array(4 * data.edges.length);
-  data.edges.forEach((v, k) => {
+function edgeColours(edges: Uint32Array, weights: Float32Array, colours: Float32Array) {
+  const out = new Float32Array(4 * edges.length);
+  edges.forEach((v, k) => {
     out.set(colours.subarray(3 * v, 3 * v + 3), 4 * k);
-    out[4 * k + 3] = data.edgeWeights[k >> 1];
+    out[4 * k + 3] = weights.length ? weights[k >> 1] : 1;
   });
   return out;
 }

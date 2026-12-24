@@ -28,6 +28,8 @@ export interface OrbitSet extends RootSet {
   /** The stretch each root belongs to (a simple root or its negative), and its place k in it. */
   strand: Uint16Array;
   step: Int16Array;
+  /** The reflection depth at which the stretch of each root was added: that of its seed. */
+  level: Uint16Array;
 }
 
 /** An orbit is drawn for at least this many steps, and at most `MAX_STEPS`. */
@@ -141,7 +143,10 @@ export function coxeterOrbits(
   for (let max = maxSteps; max >= MIN_STEPS;) {
     const steps = orbitSteps(theta, Math.min(max, cap), max);
     const drawn = new Stretches(N, w, inverse, steps, radius);
-    const simple = drawn.level(Array.from({ length: N }, (_, i) => unit(N, i)));
+    const simple = drawn.add(
+      Array.from({ length: N }, (_, i) => unit(N, i)),
+      0,
+    );
     if (simple === 'off the circle') return null;
     if (simple === 'drawn') {
       const reached = deepen(alg, drawn, depth);
@@ -171,7 +176,7 @@ function deepen(alg: Algebra, drawn: Stretches, depth: number): number {
     const level = Array.from({ length: to - from }, (_, k) =>
       seeds.coords.slice((from + k) * N, (from + k + 1) * N),
     );
-    if (drawn.level(level) !== 'drawn' || drawn.table.count > DEEP_ROOTS) {
+    if (drawn.add(level, d) !== 'drawn' || drawn.table.count > DEEP_ROOTS) {
       drawn.undo();
       break;
     }
@@ -189,7 +194,10 @@ class Stretches {
   readonly table: VectorTable;
   readonly strand: number[] = [];
   readonly step: number[] = [];
+  readonly level: number[] = [];
   private strands = 0;
+  /** The reflection depth of the seeds being added. */
+  private depth = 0;
   /** The roots and strands before the last level, to undo it. */
   private before = { roots: 0, strands: 0 };
 
@@ -203,9 +211,13 @@ class Stretches {
     this.table = new VectorTable(N);
   }
 
-  /** Add the stretches of these seeds, all or none: not drawn if one of them cannot be. */
-  level(seeds: Int32Array[]): 'drawn' | 'too large' | 'off the circle' {
+  /**
+   * Add the stretches of these seeds, of one reflection depth, all or none: not drawn if one of
+   * them cannot be.
+   */
+  add(seeds: Int32Array[], depth: number): 'drawn' | 'too large' | 'off the circle' {
     this.before = { roots: this.table.count, strands: this.strands };
+    this.depth = depth;
     for (const seed of seeds) {
       if (this.met(seed)) continue;
       const outcome = this.stretch(seed);
@@ -220,7 +232,7 @@ class Stretches {
   /** Take the last level back. */
   undo(): void {
     this.table.truncate(this.before.roots);
-    this.strand.length = this.step.length = this.before.roots;
+    this.strand.length = this.step.length = this.level.length = this.before.roots;
     this.strands = this.before.strands;
   }
 
@@ -260,18 +272,19 @@ class Stretches {
           v = Int32Array.from(next);
         }
         if (Math.abs(this.radius(v) - r) > ON_CIRCLE * Math.max(r, 1)) return 'off the circle';
-        this.add(v, id, way * k);
+        this.root(v, id, way * k);
         for (let j = 0; j < this.N; j++) negative[j] = -v[j];
-        this.add(negative, id + 1, way * k);
+        this.root(negative, id + 1, way * k);
       }
     }
     return 'drawn';
   }
 
-  private add(v: Int32Array, strand: number, step: number): void {
+  private root(v: Int32Array, strand: number, step: number): void {
     if (!this.table.insert(v).added) return;
     this.strand.push(strand);
     this.step.push(step);
+    this.level.push(this.depth);
   }
 }
 
@@ -284,7 +297,7 @@ function unit(N: number, i: number): Int32Array {
 /** The roots found as a root set, with the reflection depth and Weyl orbit of each. */
 function orbitSet(
   alg: Algebra,
-  { table, strand, step }: Stretches,
+  { table, strand, step, level }: Stretches,
   steps: number,
   period: number,
   signed: boolean,
@@ -323,6 +336,7 @@ function orbitSet(
     period,
     strand: Uint16Array.from(keep, (v) => strand[v]),
     step: Int16Array.from(keep, (v) => step[v]),
+    level: Uint16Array.from(keep, (v) => level[v]),
   };
 }
 

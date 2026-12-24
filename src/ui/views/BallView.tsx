@@ -50,8 +50,8 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
   const shownAxis = options.axis && axis.current ? axis.data : null;
 
   useEffect(() => {
-    if (renderer && scene.data) renderer.show(scene.data);
-  }, [renderer, scene.data]);
+    if (renderer && scene.data) renderer.show(scene.data, options.grow);
+  }, [renderer, scene.data, options.grow]);
   useEffect(() => renderer?.showAxis(shownAxis), [renderer, shownAxis]);
   useEffect(() => renderer?.setSpin(spin), [renderer, spin]);
 
@@ -103,6 +103,12 @@ export default function BallView({ spec, info, options, dispatch }: ViewProps<Ba
               />
             </Field>
           )}
+          <Toggle
+            label="Grow"
+            title="Draw the mirrors one reflection depth after another, from the generators outwards; switch on again to replay"
+            checked={options.grow}
+            onChange={(on) => set({ grow: on })}
+          />
           <Toggle
             label="Rotate"
             title="Turn the ball slowly about the vertical axis"

@@ -31,6 +31,11 @@ export function rootColours(scene: RootScene, colouring: Colouring): Float32Arra
  * so that the generators stand out.
  */
 export function rootSizes(scene: RootScene): Float32Array {
-  const base = Math.min(11, Math.max(2.6, 70 / Math.sqrt(Math.max(scene.count, 1)) + 2));
+  const base = baseSize(scene.count);
   return Float32Array.from(scene.depth, (d) => (d === 0 ? base * 1.7 : base));
+}
+
+/** The size of a root in a picture of this many. */
+export function baseSize(count: number): number {
+  return Math.min(11, Math.max(2.6, 70 / Math.sqrt(Math.max(count, 1)) + 2));
 }

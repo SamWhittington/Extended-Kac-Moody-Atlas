@@ -143,6 +143,13 @@ export interface RootScene {
    * for, or less when `truncated`.
    */
   orbitDepth: number;
+  /**
+   * With those orbits, when each root joins a picture that grows from the simple roots: they at
+   * time 0, the rest of their orbits in order along them before time 1; then the roots of
+   * reflection depth d at time d, whose orbits are not yet drawn, and the rest of those orbits
+   * before d + 1. Else empty.
+   */
+  birth: Float32Array;
   /** The rank-2 cells (Prop. 4.1 of the paper), when asked for; else empty. */
   cells: Cells;
 }

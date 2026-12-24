@@ -1,18 +1,30 @@
 import { AdditiveBlending, LineBasicMaterial, NormalBlending, ShaderMaterial } from 'three';
 
+/** The `time` of a picture that does not grow, or has: every root is in place. */
+export const GROWN = 1e6;
+/** How long a root takes to swell into place, in the units of RootScene.birth. */
+const POP = 0.22;
+
 /**
  * Round point sprites shaded as small beads. `size` is in CSS pixels; perspective cameras shrink
  * distant points, orthographic ones keep them constant.
  */
 export function pointMaterial(): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { pixelRatio: { value: 1 }, perspective: { value: 0 }, scale: { value: 1 } },
+    uniforms: {
+      pixelRatio: { value: 1 },
+      perspective: { value: 0 },
+      scale: { value: 1 },
+      time: { value: GROWN },
+    },
     vertexShader: /* glsl */ `
       attribute float size;
       attribute vec3 color;
+      attribute float birth;
       uniform float pixelRatio;
       uniform float perspective;
       uniform float scale;
+      uniform float time;
       varying vec3 vColor;
       varying float vSize;
       varying float vFade;
@@ -21,10 +33,14 @@ export function pointMaterial(): ShaderMaterial {
         float attenuation = perspective > 0.5 ? 4.0 / -mv.z : 1.0;
         // Depth cue: points behind the centre of a 3D view dim towards the background.
         vFade = perspective > 0.5 ? clamp(1.0 - (-mv.z - 4.0) * 0.45, 0.35, 1.0) : 1.0;
-        vSize = size * scale * pixelRatio * attenuation;
+        // A picture that grows: a root swells into place from its birth on, a little past its size.
+        float age = clamp((time - birth) / ${POP.toFixed(3)}, 0.0, 1.0);
+        float grown = age * age * (3.0 - 2.0 * age) * (1.0 + 1.2 * age * (1.0 - age));
+        vSize = size * scale * pixelRatio * attenuation * grown;
         gl_PointSize = max(vSize, 1.5);
         vColor = color;
-        gl_Position = projectionMatrix * mv;
+        // Not yet born: outside the view.
+        gl_Position = time > birth ? projectionMatrix * mv : vec4(2.0, 2.0, 2.0, 1.0);
       }`,
     fragmentShader: /* glsl */ `
       varying vec3 vColor;

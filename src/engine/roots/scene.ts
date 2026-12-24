@@ -107,6 +107,7 @@ export function rootScene(alg: Algebra, q: RootQuery, progress?: Progress): Root
     truncated: set.truncated,
     steps: orbits?.set.steps ?? 0,
     orbitDepth: orbits?.set.seedDepth ?? 0,
+    birth: orbits ? births(orbits.set) : new Float32Array(),
     cells: q.cells
       ? rank2Cells(set.count, set.edges, set.edgeGen, alg.size, (i, j) =>
           coxeterM(alg.cartan, i, j),
@@ -145,6 +146,25 @@ function orbitsWithEdges(alg: Algebra, q: RootQuery): { set: OrbitSet; edges: Ui
     }
     return { set: { ...simple.set, truncated: asked > 0 }, edges: simple.edges };
   }
+}
+
+/** A seed's orbit starts this long after the seed, and has run its stretch by this long after. */
+const [ORBIT_FROM, ORBIT_TO] = [0.25, 0.85];
+
+/**
+ * RootScene.birth: the seeds of each reflection depth, then their orbits outwards from them. A
+ * simple root on the orbit of another is there from the start all the same.
+ */
+function births(set: OrbitSet): Float32Array {
+  const furthest = Math.max(
+    1,
+    set.step.reduce((m, k) => Math.max(m, Math.abs(k)), 0),
+  );
+  return Float32Array.from(set.step, (k, v) =>
+    k === 0 || set.depth[v] === 0
+      ? set.level[v]
+      : set.level[v] + ORBIT_FROM + ((ORBIT_TO - ORBIT_FROM) * (Math.abs(k) - 1)) / furthest,
+  );
 }
 
 /**

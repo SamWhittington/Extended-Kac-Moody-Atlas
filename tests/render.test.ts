@@ -90,7 +90,17 @@ group('ball circles', () => {
     const scene = engine.ballScene(spec('G2+1'), roots, { depth: 10, minAngle: 0.01 });
     const batches = circleBatches(scene);
     expect(batches).toHaveLength(4);
+    // For a ball that grows, the same segments in batches of one reflection depth each.
+    const deep = circleBatches(scene, true);
+    expect(new Set(deep.map((b) => b.depth))).toEqual(new Set(scene.depth));
+    const total = (bs: typeof batches) => bs.reduce((n, b) => n + b.sweep.length, 0);
+    expect(total(deep)).toBe(total(batches));
+    for (const b of deep) {
+      expect(b.positions).toHaveLength(6 * b.sweep.length);
+      expect(b.sweep.every((x) => x >= 0 && x <= 1)).toBe(true);
+    }
     for (const b of batches) {
+      expect(b.depth).toBe(-1);
       for (let k = 0; k < b.positions.length; k += 3) {
         expect(Math.hypot(b.positions[k], b.positions[k + 1], b.positions[k + 2])).toBeCloseTo(
           1.002,

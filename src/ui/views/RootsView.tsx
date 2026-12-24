@@ -60,9 +60,9 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
     scene.args && `${specName(scene.args[0])}/${scene.args[1].layout}/${scene.args[1].plane}`;
   useEffect(() => {
     if (!renderer || !scene.data || !frame) return;
-    renderer.show(scene.data, frame !== shown.current);
+    renderer.show(scene.data, frame !== shown.current, o.grow);
     shown.current = frame;
-  }, [renderer, scene.data, frame]);
+  }, [renderer, scene.data, frame, o.grow]);
   useEffect(() => renderer?.setColouring(o.colour), [renderer, o.colour]);
   useEffect(() => renderer?.showPath(winding), [renderer, winding]);
   useEffect(() => renderer?.setSpin(spin), [renderer, spin]);

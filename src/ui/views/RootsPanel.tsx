@@ -176,6 +176,14 @@ export function RootsPanel({
           onChange={(orbits) => onChange({ orbits })}
         />
       )}
+      {orbits && (
+        <Toggle
+          label="Grow"
+          title="Draw the picture growing from the simple roots: their orbits under w first, then those of the roots of each reflection depth in turn, each edge reaching across as its roots appear. Switch on again to replay"
+          checked={o.grow}
+          onChange={(grow) => onChange({ grow })}
+        />
+      )}
       {!finite && !orbits && (
         <Toggle
           label="Prune loose ends"

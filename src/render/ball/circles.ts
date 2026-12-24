@@ -10,6 +10,13 @@ export interface CircleBatch {
   /** Segment end points: x1 y1 z1 x2 y2 z2 … */
   positions: Float32Array;
   colors: Float32Array;
+  /**
+   * Where each segment lies on its circle, from 0 at one point of it to 1 at the opposite point:
+   * a circle is drawn up to a value of this, both ways round at once.
+   */
+  sweep: Float32Array;
+  /** The reflection depth of the mirrors, in batches of one depth each; else −1. */
+  depth: number;
 }
 
 const orbitRgb = ORBIT_COLOURS.map((c) => new Color(c));
@@ -20,23 +27,28 @@ const LIFT = 1.002;
  * Polylines of the mirror circles, grouped by line width. Large circles (mirrors near the centre
  * of the ball) are wider, brighter and finer-grained than small ones near the sphere.
  */
-export function circleBatches(scene: BallScene): CircleBatch[] {
+export function circleBatches(scene: BallScene, byDepth = false): CircleBatch[] {
   // First pass: the class and segment count of every circle, to allocate each batch once.
-  const cls = new Uint8Array(scene.count);
+  const W = WIDTHS.length;
+  const depths = byDepth ? scene.depth.reduce((m, d) => Math.max(m, d), 0) + 1 : 1;
+  const cls = new Uint16Array(scene.count);
   const segs = new Uint16Array(scene.count);
-  const totals = WIDTHS.map(() => 0);
+  const totals = new Uint32Array(depths * W);
   for (let k = 0; k < scene.count; k++) {
     const size = Math.sin(scene.circles[4 * k + 3]);
-    cls[k] = Math.min(WIDTHS.length - 1, Math.floor(Math.pow(size, 0.8) * WIDTHS.length * 1.15));
+    const width = Math.min(W - 1, Math.floor(Math.pow(size, 0.8) * W * 1.15));
+    cls[k] = (byDepth ? scene.depth[k] * W : 0) + width;
     segs[k] = Math.round(Math.min(160, Math.max(12, 8 + 170 * size)));
     totals[cls[k]] += segs[k];
   }
-  const batches = WIDTHS.map((width, i) => ({
-    width,
-    positions: new Float32Array(6 * totals[i]),
-    colors: new Float32Array(6 * totals[i]),
+  const batches = Array.from(totals, (total, i) => ({
+    width: WIDTHS[i % W],
+    positions: new Float32Array(6 * total),
+    colors: new Float32Array(6 * total),
+    sweep: new Float32Array(total),
+    depth: byDepth ? Math.floor(i / W) : -1,
   }));
-  const fill = WIDTHS.map(() => 0);
+  const fill = new Uint32Array(depths * W);
   const c = new Color();
   for (let k = 0; k < scene.count; k++) {
     const circle = scene.circles.subarray(4 * k, 4 * k + 4);
@@ -60,6 +72,8 @@ export function circleBatch(
     width,
     positions: new Float32Array(6 * n * circles.length),
     colors: new Float32Array(6 * n * circles.length),
+    sweep: new Float32Array(n * circles.length),
+    depth: -1,
   };
   circles.forEach((circle, k) => writeCircle(b, 2 * n * k, circle, n, colours[k]));
   return b;
@@ -73,6 +87,7 @@ function writeCircle(b: CircleBatch, at: number, circle: ArrayLike<number>, n: n
   basis(cx, cy, cz, e1, e2);
   const [cr, sr] = [LIFT * Math.cos(rho), LIFT * Math.sin(rho)];
   for (let s = 0; s < n; s++) {
+    b.sweep[at / 2] = Math.abs((2 * s + 1) / n - 1);
     for (let end = 0; end < 2; end++) {
       const t = (2 * Math.PI * (s + end)) / n;
       const [ct, st] = [Math.cos(t), Math.sin(t)];

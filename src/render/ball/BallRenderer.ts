@@ -2,6 +2,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  InstancedBufferAttribute,
   Mesh,
   PerspectiveCamera,
   Points,
@@ -24,6 +25,21 @@ const DISTANCE = 4.4;
 const WHITE = new Color('#f5f7ff');
 /** The Coxeter orbit runs from teal (k < 0) to gold (k > 0), the direction w moves. */
 const [FROM, TO] = [new Color('#2bb3c0'), new Color('#f2c94c')];
+/** Growing: each reflection depth starts this long after the one before (milliseconds) … */
+const DEPTH_MS = 420;
+/** … and its mirrors take this many depths to draw themselves, so that several are under way. */
+const DRAW_DEPTHS = 2.4;
+const [FAR, NEAR] = [0.16, 0.95];
+
+/** The mirrors of one reflection depth while the picture grows: how much of each is drawn. */
+interface Growing {
+  depth: number;
+  reveal: { value: number };
+  far: LineMaterial;
+  near: LineMaterial;
+}
+
+const ease = (t: number) => t * t * (3 - 2 * t);
 
 /**
  * Mirrors of a rank-4 hyperbolic group on the sphere at infinity of the Poincaré ball. Drawn in
@@ -36,6 +52,9 @@ export class BallRenderer {
   private readonly controls: OrbitControls;
   private readonly sphere = new Mesh(new SphereGeometry(1, 128, 96), sphereMaterial());
   private lines: LineSegments2[] = [];
+  /** The depths still to be drawn, and when their drawing began; none when the picture is whole. */
+  private growing: Growing[] = [];
+  private grownFrom = 0;
   /** The axis of the Coxeter element and its orbit, drawn over the mirrors. */
   private axisLines: LineSegments2[] = [];
   private readonly axisPoints = new Points(new BufferGeometry(), pointMaterial());
@@ -67,9 +86,16 @@ export class BallRenderer {
     this.reset();
   }
 
-  show(data: BallScene): void {
+  /**
+   * Show the mirrors. With `grow` they draw themselves, a reflection depth after another from
+   * the generators outwards, each circle from one of its points both ways round.
+   */
+  show(data: BallScene, grow = false): void {
     this.clear(this.lines);
-    this.lines = circleBatches(data).flatMap((batch) => this.circles(batch, 0));
+    this.growing = [];
+    this.grownFrom = performance.now();
+    this.lines = circleBatches(data, grow).flatMap((batch) => this.circles(batch, 0));
+    this.grow();
     this.resize();
     this.stage.invalidate();
   }
@@ -175,12 +201,36 @@ export class BallRenderer {
     const style = { linewidth: batch.width, vertexColors: true, transparent: true };
     const far = new LineSegments2(
       geometry,
-      new LineMaterial({ ...style, opacity: 0.16, depthTest: false }),
+      new LineMaterial({ ...style, opacity: FAR, depthTest: false }),
     );
-    const near = new LineSegments2(geometry, new LineMaterial({ ...style, opacity: 0.95 }));
+    const near = new LineSegments2(geometry, new LineMaterial({ ...style, opacity: NEAR }));
     [far.renderOrder, near.renderOrder] = [order, 2 + order];
+    if (batch.depth >= 0) {
+      geometry.setAttribute('sweep', new InstancedBufferAttribute(batch.sweep, 1));
+      const reveal = { value: 0 };
+      for (const m of [far.material, near.material]) drawnUpTo(m, reveal);
+      this.growing.push({ depth: batch.depth, reveal, far: far.material, near: near.material });
+    }
     this.scene.add(far, near);
     return [far, near];
+  }
+
+  /** Draw as much of each depth as is due by now; true while some are still to come. */
+  private grow(): boolean {
+    if (!this.growing.length) return false;
+    const t = (performance.now() - this.grownFrom) / DEPTH_MS;
+    let whole = true;
+    for (const g of this.growing) {
+      const p = Math.min(1, Math.max(0, (t - g.depth) / DRAW_DEPTHS));
+      g.reveal.value = p < 1 ? ease(p) : 2;
+      const shown = Math.min(1, 4 * p);
+      g.far.opacity = FAR * shown;
+      g.near.opacity = NEAR * shown;
+      g.far.visible = g.near.visible = p > 0;
+      whole &&= p >= 1;
+    }
+    if (whole) this.growing = [];
+    return !whole;
   }
 
   private clear(lines: LineSegments2[]): void {
@@ -206,7 +256,21 @@ export class BallRenderer {
 
   private draw(): boolean {
     const moving = this.controls.update();
+    const growing = this.grow();
     this.stage.renderer.render(this.scene, this.camera);
-    return moving || this.controls.autoRotate;
+    return moving || growing || this.controls.autoRotate;
   }
+}
+
+/** Make a line material draw only the segments whose `sweep` is at most the value of `reveal`. */
+function drawnUpTo(material: LineMaterial, reveal: { value: number }): void {
+  material.uniforms.reveal = reveal;
+  material.vertexShader = material.vertexShader.replace(
+    'void main() {',
+    'attribute float sweep;\nvarying float vSweep;\nvoid main() {\nvSweep = sweep;',
+  );
+  material.fragmentShader = material.fragmentShader.replace(
+    'void main() {',
+    'uniform float reveal;\nvarying float vSweep;\nvoid main() {\nif (vSweep > reveal) discard;',
+  );
 }
