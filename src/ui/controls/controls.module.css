@@ -72,6 +72,8 @@
 }
 
 .toggle {
+  /* Holds the hidden input: left to the panel it would scroll the stage when it takes the focus. */
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
