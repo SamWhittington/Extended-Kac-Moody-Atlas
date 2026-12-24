@@ -10,6 +10,7 @@ import type {
   RootQuery,
   SliceQuery,
   DrumQuery,
+  PackingQuery,
 } from '../engine/api';
 
 /** Arguments of each engine method as sent to the worker (progress is reported by message). */
@@ -28,6 +29,8 @@ export interface Calls {
   drum: [AlgebraSpec, number[][], DrumQuery];
   honeycombs: [AlgebraSpec];
   honeycomb: [AlgebraSpec, number[][]];
+  packings: [AlgebraSpec];
+  packing: [AlgebraSpec, number[][], PackingQuery];
 }
 
 export type Method = keyof Calls;

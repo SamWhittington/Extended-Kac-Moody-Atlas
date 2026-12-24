@@ -1,5 +1,6 @@
 import type { View } from './state';
 import honeycomb from './assets/honeycomb.jpg';
+import marbles from './assets/marbles.jpg';
 import quantum from './assets/quantum.jpg';
 
 export interface ViewEntry {
@@ -59,5 +60,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'Fly through the honeycomb of a reflection group of 3-space',
     icon: 'M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 12l7.8-4.5M12 12L4.2 7.5M12 12v9',
     picture: honeycomb,
+  },
+  {
+    view: 'marbles',
+    label: 'Marble packings',
+    title: 'A fractal packing of balls: the orbit of a fundamental weight',
+    icon: 'M10 4.5a5.5 5.5 0 1 0 .01 0M18 10a3.5 3.5 0 1 0 .01 0M15.5 17.6a2 2 0 1 0 .01 0',
+    picture: marbles,
   },
 ];

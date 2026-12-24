@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const VIEWS = [
   ['quantum', 'Quantum billiard'],
   ['honeycomb', 'Inside the honeycomb'],
+  ['marbles', 'Marble packings'],
 ] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });

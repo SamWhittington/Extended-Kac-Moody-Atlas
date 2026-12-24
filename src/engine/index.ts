@@ -15,6 +15,7 @@ import { blockTree } from './roots/blocks';
 import { rootScene } from './roots/scene';
 import { drum } from './geometry/drum';
 import { honeycombs, honeycomb } from './geometry/honeycomb';
+import { packings, packing } from './geometry/packing';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -43,6 +44,8 @@ export function createEngine(): Engine {
     drum: (spec, roots, query) => drum(rootGram(get(spec), roots), query),
     honeycombs: (spec) => honeycombs(get(spec)),
     honeycomb: (spec, roots) => honeycomb(rootGram(get(spec), roots)),
+    packings: (spec) => packings(get(spec)),
+    packing: (spec, roots, query) => packing(get(spec), roots, query),
   };
 }
 
