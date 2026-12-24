@@ -18,6 +18,7 @@ import {
 import type { ClusterFan } from '../../engine/api';
 import { Gestures, type Point } from '../disk/gestures';
 import { rgb } from '../lightcone/palette';
+import { FrameClock } from '../clock';
 import { Stage } from '../stage';
 import { coneTexture, fanMesh, WIDTH } from './mesh';
 import { STEP_COLOURS } from './palette';
@@ -91,7 +92,7 @@ export class ClusterRenderer {
   private growing: number | null = null;
   private spinning = false;
   private boundary = false;
-  private last = 0;
+  private readonly clock = new FrameClock();
   private pressed: (Point & { t: number }) | null = null;
 
   constructor(
@@ -246,10 +247,8 @@ export class ClusterRenderer {
   }
 
   private draw(): boolean {
-    const now = performance.now();
-    const dt = Math.min(now - this.last, 50);
-    this.last = now;
     if (!this.fan) return false;
+    const dt = this.clock.tick();
     const gliding = this.gestures.step();
     const flying = this.fly(dt);
     const turning = this.follow(dt);
@@ -266,7 +265,7 @@ export class ClusterRenderer {
     u.uLight.value.set(-0.45, 0.62, 0.65).normalize().applyQuaternion(this.camera.quaternion);
     u.uLook.value.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
     this.stage.renderer.render(this.scene, this.camera);
-    return gliding || flying || turning || growing || spin;
+    return this.clock.goesOn(gliding || flying || turning || growing || spin);
   }
 
   /** The camera for the place on the flight, the view and the zoom. */

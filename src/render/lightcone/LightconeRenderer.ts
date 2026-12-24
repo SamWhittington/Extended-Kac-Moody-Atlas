@@ -21,6 +21,7 @@ import type { Geometry, RootCone } from '../../engine/api';
 import { apply, identity, inverse3, type Mat, type Vec } from '../../math/forms';
 import { orbitColour } from '../../theme';
 import { Gestures, type Point } from '../disk/gestures';
+import { FrameClock } from '../clock';
 import { Stage } from '../stage';
 import { boost, clampBoost, dragDisk, rapidity, relax } from './motion';
 import { IMAGINARY_RAMP, NULL_COLOUR, rgb } from './palette';
@@ -114,7 +115,7 @@ export class LightconeRenderer {
   private pointed = false;
   /** The mirror drawn for each real root: its place among the lines, after the rim. */
   private lineOf = new Map<number, number>();
-  private last = 0;
+  private readonly clock = new FrameClock();
 
   constructor(
     host: HTMLElement,
@@ -397,14 +398,12 @@ export class LightconeRenderer {
 
   private draw(): boolean {
     const cone = this.cone;
-    const now = performance.now();
-    const dt = Math.min(now - this.last, 50);
-    this.last = now;
+    if (!cone) return false;
+    const dt = this.clock.tick();
     const gliding = this.gestures.step();
     const moving = this.follow(dt);
     const spin = this.spinning && !this.still && !this.pointed && this.wanted.flat === 0;
     if (spin) this.azimuth += (SPIN * dt) / 1000;
-    if (!cone) return false;
 
     const u = this.shared;
     const dpr = this.stage.pixelRatio;
@@ -446,7 +445,7 @@ export class LightconeRenderer {
     u.uPixels.value = (height * dpr) / 2 / HALF;
     u.uDepth.value.set(distance - 1.2, distance + 1.2);
     this.stage.renderer.render(this.scene, this.camera);
-    return gliding || moving || spin;
+    return this.clock.goesOn(gliding || moving || spin);
   }
 
   /** Ease towards what the controls ask for; true while there is some way to go. */

@@ -14,6 +14,7 @@ import type { Honeycomb, Wythoffian } from '../../engine/api';
 import { identity, mul, type Mat } from '../../math/forms';
 import { ORBIT_COLOURS, orbitColour } from '../../theme';
 import { Gestures, type Point } from '../disk/gestures';
+import { FrameClock } from '../clock';
 import { Stage } from '../stage';
 import { handedness, Space, turn } from './flight';
 import { fragmentShader, vertexShader } from './shader';
@@ -139,7 +140,7 @@ export class HoneycombRenderer {
   private speed = 1;
   private swaying = false;
   private swayed = 0;
-  private lastFrame: number | null = null;
+  private readonly clock = new FrameClock();
   /** Takes the values of a point on the walls back to the point. */
   private fromWalls = new Matrix4();
 
@@ -349,8 +350,7 @@ export class HoneycombRenderer {
 
   private draw(): boolean {
     if (!this.data || !this.space) return false;
-    const now = performance.now();
-    const ms = this.lastFrame === null ? 0 : Math.min(now - this.lastFrame, 60);
+    const ms = this.clock.tick();
     const turning = this.gestures.step();
     const moving = this.advance(ms);
     const u = this.material.uniforms;
@@ -364,9 +364,7 @@ export class HoneycombRenderer {
     const pose = swaying ? mul(this.pose, this.sway(this.swayed)) : this.pose;
     u.uCamera.value.set(...(this.space.fold(pose).flat() as Row16));
     this.stage.renderer.render(this.scene, this.camera);
-    const more = turning || moving || swaying;
-    this.lastFrame = more ? now : null;
-    return more;
+    return this.clock.goesOn(turning || moving || swaying);
   }
 
   private sway(t: number): Mat {

@@ -27,6 +27,7 @@ import type { LatticePacking, OrbitPacking, Packing } from '../../engine/api';
 import { apply, identity, mul, type Mat, type Vec } from '../../math/forms';
 import { DEPTH_RAMP, ORBIT_COLOURS } from '../../theme';
 import { Gestures, type Point } from '../disk/gestures';
+import { FrameClock } from '../clock';
 import { Stage } from '../stage';
 import { inverseTexture, latticeGeometry, orbitGeometry, squares } from './geometry';
 import {
@@ -191,7 +192,7 @@ export class MarblesRenderer {
   private spinning = false;
   private gliding = false;
   private slide = 0;
-  private lastFrame: number | null = null;
+  private readonly clock = new FrameClock();
   private pressed: Point | null = null;
 
   constructor(
@@ -629,7 +630,7 @@ export class MarblesRenderer {
   private draw(): boolean {
     if (!this.orbit && !this.lattice) return false;
     const now = performance.now();
-    const ms = this.lastFrame === null ? 0 : Math.min(now - this.lastFrame, 60);
+    const ms = this.clock.tick(now);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let moving = this.gestures.step();
     if (this.turnTo) {
@@ -645,10 +646,9 @@ export class MarblesRenderer {
       this.slide = (this.slide + (GLIDE * ms) / 1000 / this.lattice.period) % 1;
       this.on.slide(this.slide);
     }
-    this.lastFrame = moving ? now : null;
     this.place();
     this.render();
-    return moving;
+    return this.clock.goesOn(moving);
   }
 
   private advanceTurn(now: number, still: boolean): void {

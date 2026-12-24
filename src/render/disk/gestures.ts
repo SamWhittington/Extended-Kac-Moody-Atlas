@@ -1,3 +1,5 @@
+import { LONGEST_MS } from '../clock';
+
 export interface Point {
   x: number;
   y: number;
@@ -47,8 +49,10 @@ export class Gestures {
     const s = this.glide;
     if (!s) return false;
     const now = performance.now();
-    const dt = Math.min(now - s.t, 50);
-    const next = { x: s.x + s.vx * dt, y: s.y + s.vy * dt };
+    const dt = Math.min(now - s.t, LONGEST_MS);
+    // The whole way of a decaying speed, so that few long steps end where many short ones do.
+    const way = GLIDE_MS * (1 - Math.exp(-dt / GLIDE_MS));
+    const next = { x: s.x + s.vx * way, y: s.y + s.vy * way };
     this.target.drag(s, next);
     const decay = Math.exp(-dt / GLIDE_MS);
     this.glide = { ...next, vx: s.vx * decay, vy: s.vy * decay, t: now };
