@@ -648,6 +648,45 @@ export interface Automaton {
   conePositions: Float32Array;
 }
 
+/* -------- The light cone -------- */
+
+export interface ConeQuery {
+  /** Heights are added while there are at most this many positive roots. */
+  maxRoots: number;
+}
+
+/**
+ * The positive roots of the Kac–Moody algebra whose Cartan matrix is that of a rank-3 slice, in
+ * the three dimensions they span: real roots, null roots and imaginary roots with their
+ * multiplicities, by increasing height.
+ *
+ * A root β is the point P = (t, x, y) with (β, β) = −ηt² + x² + y², where η = 1 for a hyperbolic
+ * slice (Minkowski space), 0 for a Euclidean one and −1 for a spherical one. The t axis is the
+ * direction of the incentre of the chamber in the slice's DiskScene, pointed so that every
+ * positive root has t > 0. The mirror of β is the line x p₁ + y p₂ = t of the Klein disk, or of the
+ * plane, with coordinates p, or the great circle of the sphere orthogonal to P.
+ */
+export interface RootCone {
+  geometry: Geometry;
+  count: number;
+  /** count × 3: coefficients in the roots β₁, β₂, β₃ of the slice. */
+  coords: Int32Array;
+  /** count × 3. */
+  points: Float32Array;
+  /** (β, β): positive for real roots, zero for null roots, else negative. */
+  norms: Float32Array;
+  /** Dimension of the root space. */
+  mult: Float64Array;
+  /** Weyl orbit of a real root; 255 for the others. */
+  orbit: Uint8Array;
+  /** The largest t of the three simple roots: with equal lengths, t = step · height. */
+  step: number;
+  /** Every root with t ≤ complete · step is among them. */
+  complete: number;
+  /** The distinct norms of the real roots, decreasing, and the orbits with each norm. */
+  shells: { norm: number; orbits: number[] }[];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -668,4 +707,5 @@ export interface Engine {
   packings(spec: AlgebraSpec): Subgroup[];
   packing(spec: AlgebraSpec, generators: number[][], query: PackingQuery): Packing;
   automaton(spec: AlgebraSpec, generators: number[][]): Automaton;
+  rootCone(spec: AlgebraSpec, generators: number[][], query: ConeQuery): RootCone;
 }

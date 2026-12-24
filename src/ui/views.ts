@@ -1,6 +1,7 @@
 import type { View } from './state';
 import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
+import lightcone from './assets/lightcone.jpg';
 import marbles from './assets/marbles.jpg';
 import quantum from './assets/quantum.jpg';
 
@@ -75,5 +76,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'The chambers coloured by the states of a finite automaton',
     icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3l-5 9l5 9l5-9zM3 12h18',
     picture: glass,
+  },
+  {
+    view: 'lightcone',
+    label: 'The light cone',
+    title: 'Real, null and imaginary roots in Minkowski space',
+    icon: 'M4 4l16 16M20 4L4 20M4 4c4 2 12 2 16 0M4 20c4-2 12-2 16 0',
+    picture: lightcone,
   },
 ];

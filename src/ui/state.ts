@@ -2,6 +2,7 @@ import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/a
 import { parseSpec, specName } from '../spec';
 import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
 import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
+import { LIGHTCONE, LIGHTCONE_CHOICES, type LightconeOptions } from './options/lightcone';
 import { MARBLES, MARBLES_CHOICES, type MarblesOptions } from './options/marbles';
 import { QUANTUM, QUANTUM_CHOICES, type QuantumOptions } from './options/quantum';
 
@@ -11,6 +12,7 @@ interface MoreOptions {
   honeycomb: HoneycombOptions;
   marbles: MarblesOptions;
   glass: GlassOptions;
+  lightcone: LightconeOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -106,6 +108,7 @@ const MORE: MoreOptions = {
   honeycomb: HONEYCOMB,
   marbles: MARBLES,
   glass: GLASS,
+  lightcone: LIGHTCONE,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -269,6 +272,7 @@ const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   honeycomb: HONEYCOMB_CHOICES,
   marbles: MARBLES_CHOICES,
   glass: GLASS_CHOICES,
+  lightcone: LIGHTCONE_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

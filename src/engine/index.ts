@@ -17,6 +17,7 @@ import { drum } from './geometry/drum';
 import { honeycombs, honeycomb } from './geometry/honeycomb';
 import { packings, packing } from './geometry/packing';
 import { automaton } from './geometry/automaton';
+import { rootCone } from './roots/cone';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -48,6 +49,7 @@ export function createEngine(): Engine {
     packings: (spec) => packings(get(spec)),
     packing: (spec, roots, query) => packing(get(spec), roots, query),
     automaton: (spec, roots) => automaton(rootGram(get(spec), roots)),
+    rootCone: (spec, roots, query) => rootCone(rootGram(get(spec), roots), get(spec).den, query),
   };
 }
 

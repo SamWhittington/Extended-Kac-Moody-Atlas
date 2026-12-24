@@ -9,6 +9,7 @@ import type {
   Engine,
   RootQuery,
   SliceQuery,
+  ConeQuery,
   DrumQuery,
   PackingQuery,
 } from '../engine/api';
@@ -32,6 +33,7 @@ export interface Calls {
   packings: [AlgebraSpec];
   packing: [AlgebraSpec, number[][], PackingQuery];
   automaton: [AlgebraSpec, number[][]];
+  rootCone: [AlgebraSpec, number[][], ConeQuery];
 }
 
 export type Method = keyof Calls;
