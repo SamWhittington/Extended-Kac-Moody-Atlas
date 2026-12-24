@@ -26,6 +26,8 @@ export interface Calls {
   spectrum: [AlgebraSpec, SpectrumQuery];
   blockTree: [AlgebraSpec, BlockQuery];
   drum: [AlgebraSpec, number[][], DrumQuery];
+  honeycombs: [AlgebraSpec];
+  honeycomb: [AlgebraSpec, number[][]];
 }
 
 export type Method = keyof Calls;

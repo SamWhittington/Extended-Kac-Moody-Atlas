@@ -1,7 +1,7 @@
 /** Every view explains itself, and every control says what it does on hover. */
 import { expect, test } from '@playwright/test';
 
-const VIEWS = ['roots', 'disk', 'billiard', 'ball', 'spectrum', 'quantum'];
+const VIEWS = ['roots', 'disk', 'billiard', 'ball', 'spectrum', 'quantum', 'honeycomb'];
 
 // Software GL in the test browser can keep the page busy for seconds after a costly picture.
 const LOAD = { timeout: 15_000 };
@@ -32,6 +32,7 @@ for (const url of [
   'D4(3)+1/spectrum',
   'A1+1/quantum?mode=mix',
   'G2+1/quantum?mode=packet',
+  'G2+1/honeycomb',
 ]) {
   test(`${url}: every visible control has a hover description`, async ({ page }) => {
     test.slow();

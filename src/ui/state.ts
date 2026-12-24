@@ -1,10 +1,12 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
+import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
 import { QUANTUM, QUANTUM_CHOICES, type QuantumOptions } from './options/quantum';
 
 /** The options of the views in modules of their own (src/ui/options), by view. */
 interface MoreOptions {
   quantum: QuantumOptions;
+  honeycomb: HoneycombOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -97,6 +99,7 @@ const DEFAULT_DISK: DiskOptions = {
 
 const MORE: MoreOptions = {
   quantum: QUANTUM,
+  honeycomb: HONEYCOMB,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -257,6 +260,7 @@ const CHOICES: Record<string, readonly string[]> = {
 
 const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   quantum: QUANTUM_CHOICES,
+  honeycomb: HONEYCOMB_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

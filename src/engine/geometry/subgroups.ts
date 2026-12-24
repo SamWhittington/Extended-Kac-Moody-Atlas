@@ -56,7 +56,7 @@ const MAX_RESULTS = 48;
 /** Roots of A_1^{+1} within this depth realise all five of its hyperbolic types. */
 const MODULAR_DEPTH = 6;
 
-function rootPool(alg: Algebra, size: number): Pool {
+export function rootPool(alg: Algebra, size: number): Pool {
   const set = positiveRoots(alg.cartan, alg.orbits, { depth: 40, maxRoots: size });
   const roots = Array.from({ length: set.count }, (_, v) =>
     Array.from(set.coords.subarray(v * alg.size, (v + 1) * alg.size)),
@@ -79,7 +79,7 @@ function specialRoots(alg: Algebra): number[][] {
   return [theta(alg), ...alg.marks.map((_, i) => delta.map((c, j) => (j === i ? c - 1 : c)))];
 }
 
-function isRealRoot(alg: Algebra, beta: number[]): boolean {
+export function isRealRoot(alg: Algebra, beta: number[]): boolean {
   try {
     simpleConjugate(alg.cartan, beta);
     return true;
@@ -107,7 +107,7 @@ const MODULAR = [
   [0, -1, 2],
 ];
 
-function describeGroup(pool: Pool, r: Realisation): Subgroup {
+export function describeGroup(pool: Pool, r: Realisation): Subgroup {
   const products = r.cartan.map((row, i) => row.map((a, j) => (i === j ? -1 : a * r.cartan[j][i])));
   const coxeter = products.map((row, i) => row.map((p, j) => (i === j ? 1 : mOfProduct(p))));
   // Flipping every sign keeps the inner products: show the more positive of the two.

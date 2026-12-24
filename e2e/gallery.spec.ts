@@ -1,7 +1,10 @@
 /** The menu of further views: opened, closed and used by pointer and by keyboard, at any width. */
 import { expect, test, type Page } from '@playwright/test';
 
-const VIEWS = [['quantum', 'Quantum billiard']] as const;
+const VIEWS = [
+  ['quantum', 'Quantum billiard'],
+  ['honeycomb', 'Inside the honeycomb'],
+] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });
 const gallery = (page: Page) => page.getByRole('group', { name: 'More views' });

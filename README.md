@@ -35,6 +35,7 @@ Further views are in the gallery (_More views_):
 
 - **Quantum billiard.** The billiard as a wave: the standing waves of a Weyl chamber, which for
   AE<sub>3</sub> are Maass cusp forms.
+- **Inside the honeycomb.** A flight through the honeycomb of a reflection group of 3-space.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
@@ -93,7 +94,7 @@ it:
 - [Poincaré disk and ball](docs/disk-and-ball.md)
 - [Billiard](docs/billiard.md)
 - [Spectrum](docs/spectrum.md)
-- The gallery: [Quantum billiard](docs/quantum.md),
+- The gallery: [Quantum billiard](docs/quantum.md), [Inside the honeycomb](docs/honeycomb.md),
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

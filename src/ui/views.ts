@@ -1,4 +1,5 @@
 import type { View } from './state';
+import honeycomb from './assets/honeycomb.jpg';
 import quantum from './assets/quantum.jpg';
 
 export interface ViewEntry {
@@ -51,5 +52,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'The billiard as a wave: its standing waves and wave packets',
     icon: 'M3 12c1.5-5 3-5 4.5 0s3 5 4.5 0s3-5 4.5 0s3 5 4.5 0',
     picture: quantum,
+  },
+  {
+    view: 'honeycomb',
+    label: 'Inside the honeycomb',
+    title: 'Fly through the honeycomb of a reflection group of 3-space',
+    icon: 'M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 12l7.8-4.5M12 12L4.2 7.5M12 12v9',
+    picture: honeycomb,
   },
 ];

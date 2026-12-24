@@ -1,0 +1,105 @@
+.rings {
+  position: relative;
+}
+
+.rings svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rings line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.rings text {
+  fill: var(--text);
+  stroke: var(--panel-solid);
+  stroke-width: 6px;
+  font: 600 13px var(--mono);
+  text-anchor: middle;
+  paint-order: stroke;
+}
+
+.rings button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.rings button::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  background: var(--panel-solid);
+  transition: border-color 0.15s;
+}
+
+.rings button:hover:not(:disabled)::before {
+  border-color: var(--line-strong);
+}
+
+.rings button[aria-pressed='true']::before {
+  border-color: currentColor;
+}
+
+.rings button:disabled {
+  cursor: default;
+}
+
+.rings button:disabled[aria-pressed='false'] i {
+  opacity: 0.35;
+}
+
+.rings i {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pad {
+  display: none;
+}
+
+@media (hover: none), (max-width: 640px) {
+  .pad {
+    position: absolute;
+    right: 14px;
+    /* Above the status. */
+    bottom: 124px;
+    z-index: 2;
+    display: grid;
+    gap: 10px;
+  }
+
+  .pad button {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--panel);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .pad button:active {
+    background: var(--raised);
+  }
+}

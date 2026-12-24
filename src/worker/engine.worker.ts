@@ -31,6 +31,10 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.ballScene(...(args as Calls['ballScene']));
     case 'drum':
       return engine.drum(...(args as Calls['drum']));
+    case 'honeycombs':
+      return engine.honeycombs(...(args as Calls['honeycombs']));
+    case 'honeycomb':
+      return engine.honeycomb(...(args as Calls['honeycomb']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }

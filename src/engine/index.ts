@@ -14,6 +14,7 @@ import { findSubgroups } from './geometry/subgroups';
 import { blockTree } from './roots/blocks';
 import { rootScene } from './roots/scene';
 import { drum } from './geometry/drum';
+import { honeycombs, honeycomb } from './geometry/honeycomb';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -40,6 +41,8 @@ export function createEngine(): Engine {
     coxeterAxis: (spec, roots, query) =>
       coxeterAxis(get(spec), roots, rootGram(get(spec), roots), query),
     drum: (spec, roots, query) => drum(rootGram(get(spec), roots), query),
+    honeycombs: (spec) => honeycombs(get(spec)),
+    honeycomb: (spec, roots) => honeycomb(rootGram(get(spec), roots)),
   };
 }
 
