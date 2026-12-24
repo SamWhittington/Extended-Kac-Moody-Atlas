@@ -1,5 +1,6 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
+import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
 import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
 import { MARBLES, MARBLES_CHOICES, type MarblesOptions } from './options/marbles';
 import { QUANTUM, QUANTUM_CHOICES, type QuantumOptions } from './options/quantum';
@@ -9,6 +10,7 @@ interface MoreOptions {
   quantum: QuantumOptions;
   honeycomb: HoneycombOptions;
   marbles: MarblesOptions;
+  glass: GlassOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -103,6 +105,7 @@ const MORE: MoreOptions = {
   quantum: QUANTUM,
   honeycomb: HONEYCOMB,
   marbles: MARBLES,
+  glass: GLASS,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -265,6 +268,7 @@ const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   quantum: QUANTUM_CHOICES,
   honeycomb: HONEYCOMB_CHOICES,
   marbles: MARBLES_CHOICES,
+  glass: GLASS_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

@@ -31,6 +31,7 @@ export interface Calls {
   honeycomb: [AlgebraSpec, number[][]];
   packings: [AlgebraSpec];
   packing: [AlgebraSpec, number[][], PackingQuery];
+  automaton: [AlgebraSpec, number[][]];
 }
 
 export type Method = keyof Calls;

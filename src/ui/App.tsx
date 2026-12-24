@@ -16,6 +16,7 @@ const SpectrumView = lazy(() => import('./views/SpectrumView'));
 const QuantumView = lazy(() => import('./views/quantum/QuantumView'));
 const HoneycombView = lazy(() => import('./views/honeycomb/HoneycombView'));
 const MarblesView = lazy(() => import('./views/marbles/MarblesView'));
+const GlassView = lazy(() => import('./views/glass/GlassView'));
 
 export function App() {
   const [initialHash] = useState(() => window.location.hash);
@@ -71,6 +72,7 @@ export function App() {
               {state.view === 'quantum' && <QuantumView {...view} options={state.quantum} />}
               {state.view === 'honeycomb' && <HoneycombView {...view} options={state.honeycomb} />}
               {state.view === 'marbles' && <MarblesView {...view} options={state.marbles} />}
+              {state.view === 'glass' && <GlassView {...view} options={state.glass} />}
             </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}

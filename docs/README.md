@@ -12,6 +12,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Quantum billiard](quantum.md)             | Standing waves of a chamber, Maass cusp forms, wave packets               |
 | [Inside the honeycomb](honeycomb.md)       | Honeycombs of tetrahedral groups in the three geometries                  |
 | [Marble packings](marbles.md)              | Boyd–Maxwell packings and sections of the root lattice                    |
+| [Stained glass](glass.md)                  | Small roots, the automaton of the Weyl group and its states               |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                  |
 
 Section, proposition, table and figure numbers refer to the paper _Weyl orbits, Coxeter-Salem

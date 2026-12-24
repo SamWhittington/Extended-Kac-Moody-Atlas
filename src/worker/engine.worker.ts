@@ -39,6 +39,8 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.packings(...(args as Calls['packings']));
     case 'packing':
       return engine.packing(...(args as Calls['packing']));
+    case 'automaton':
+      return engine.automaton(...(args as Calls['automaton']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }

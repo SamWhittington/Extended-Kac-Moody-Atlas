@@ -618,6 +618,36 @@ export interface LatticePacking {
   kissingInSpan: number;
 }
 
+/* -------- Stained glass -------- */
+
+/**
+ * The finite automaton of a rank-3 reflection group (Brink and Howlett). It reads words in the
+ * generators and tells the reduced ones. Its state after w is the set of the small roots β with
+ * wβ < 0; a letter s leads on from every state that does not hold the simple root α_s.
+ */
+export interface Automaton {
+  /** The small roots, the generators first: count × 3 coefficients in the generators. */
+  roots: Int32Array;
+  /** Their covectors in the model coordinates of the DiskScene: count × 3 (unit normals). */
+  covectors: Float64Array;
+  /** Each state as a set of small roots (bit i for root i); state 0 is empty, the start. */
+  states: Uint32Array;
+  /** states × 3: the state each generator leads to, −1 where the word stops being reduced. */
+  next: Int16Array;
+  /** The length of the shortest word that leads to each state. */
+  depth: Uint8Array;
+  /**
+   * The class of each state among those from which the same words lead on: the cone types of the
+   * group, the states of its smallest automaton. Numbered from 0, the class of the start.
+   */
+  cones: Uint8Array;
+  coneCount: number;
+  /** states × 2: the states laid out in the plane as a graph, within the unit disk. */
+  positions: Float32Array;
+  /** The same for the classes: coneCount × 2. */
+  conePositions: Float32Array;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -637,4 +667,5 @@ export interface Engine {
   honeycomb(spec: AlgebraSpec, generators: number[][]): Honeycomb;
   packings(spec: AlgebraSpec): Subgroup[];
   packing(spec: AlgebraSpec, generators: number[][], query: PackingQuery): Packing;
+  automaton(spec: AlgebraSpec, generators: number[][]): Automaton;
 }

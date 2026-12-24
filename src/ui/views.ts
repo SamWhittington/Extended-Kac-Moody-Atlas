@@ -1,4 +1,5 @@
 import type { View } from './state';
+import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
 import marbles from './assets/marbles.jpg';
 import quantum from './assets/quantum.jpg';
@@ -67,5 +68,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'A fractal packing of balls: the orbit of a fundamental weight',
     icon: 'M10 4.5a5.5 5.5 0 1 0 .01 0M18 10a3.5 3.5 0 1 0 .01 0M15.5 17.6a2 2 0 1 0 .01 0',
     picture: marbles,
+  },
+  {
+    view: 'glass',
+    label: 'Stained glass',
+    title: 'The chambers coloured by the states of a finite automaton',
+    icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3l-5 9l5 9l5-9zM3 12h18',
+    picture: glass,
   },
 ];

@@ -1,0 +1,63 @@
+.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.arrows line {
+  stroke: var(--faint);
+  stroke-width: 0.8;
+  opacity: 0.75;
+  transition: opacity 0.12s;
+}
+
+.arrows[data-busy='true'] line {
+  opacity: 0.35;
+}
+
+.arrows line[data-on='true'] {
+  stroke: var(--text);
+  stroke-width: 1.4;
+  opacity: 1;
+}
+
+.state {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 1;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.state:hover {
+  stroke: var(--text);
+}
+
+.ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  pointer-events: none;
+  transition:
+    transform 0.14s ease-out,
+    opacity 0.14s;
+}
+
+.pane {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 1.4em;
+}
+
+.pane i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    transition: none;
+  }
+}
