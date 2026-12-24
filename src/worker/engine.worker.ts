@@ -45,6 +45,8 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.rootCone(...(args as Calls['rootCone']));
     case 'theta':
       return engine.theta(...(args as Calls['theta']));
+    case 'toda':
+      return engine.toda(...(args as Calls['toda']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }

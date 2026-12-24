@@ -35,6 +35,7 @@ export interface Calls {
   automaton: [AlgebraSpec, number[][]];
   rootCone: [AlgebraSpec, number[][], ConeQuery];
   theta: [AlgebraSpec];
+  toda: [AlgebraSpec];
 }
 
 export type Method = keyof Calls;

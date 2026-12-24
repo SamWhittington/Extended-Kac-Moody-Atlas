@@ -745,6 +745,45 @@ export interface ThetaTables {
   character: number[];
 }
 
+/* -------- Toda waves -------- */
+
+/**
+ * A Toda field theory with a vacuum: fields φ(x, t) in a Euclidean space, and
+ *
+ *   □φ = −∂V/∂φ,   V = Σ_i n_i e^{u_i},   u_i = (α_i, φ),   Σ_i n_i α_i = 0,
+ *
+ * which has a minimum at φ = 0. For a finite g the α_i are the simple roots of ĝ, for an affine
+ * algebra its own; for g^{+n} they are its simple roots and one null root more, as in the massive
+ * Lorentzian theories of Fring and Whittington (2020), where V is written with the Lorentzian
+ * form but the masses are those of a Euclidean kinetic term. The simulation runs in the u_i of
+ * the independent roots: □u_j = −Σ_i gram[j][i] n_i e^{u_i}.
+ */
+export interface TodaModel {
+  /** The number of fields: the independent roots come first, the dependent one last. */
+  fields: number;
+  /** n_i. */
+  labels: number[];
+  /** Euclidean inner products of the gradients of the u_i: for ĝ the products (α_i, α_j). */
+  gram: number[][];
+  /** Ascending: the square roots of the eigenvalues of ∂²V at φ = 0. */
+  masses: number[];
+  /** modes[k][i] = u_i for the unit field in the direction of particle k, i over independent roots. */
+  modes: number[][];
+  /** roots[j][i] = u_i for the unit field in the direction of the gradient of u_j. */
+  roots: number[][];
+  /** wheel[k][i] = u_i for the k-th of two orthonormal fields spanning the Coxeter plane of g. */
+  wheel: number[][];
+  /** Two rows: the coordinates of φ in that plane, as functions of the u_i. */
+  plane: number[][];
+  /** Orthonormal coordinates of φ, those along g first, as functions of the u_i (triangular). */
+  coordinates: number[][];
+  /**
+   * For g^{+n}: the one negative m² of the field equation with the Lorentzian kinetic term, whose
+   * timelike component would grow without bound; else null.
+   */
+  runaway: number | null;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -767,4 +806,5 @@ export interface Engine {
   automaton(spec: AlgebraSpec, generators: number[][]): Automaton;
   rootCone(spec: AlgebraSpec, generators: number[][], query: ConeQuery): RootCone;
   theta(spec: AlgebraSpec): ThetaTables;
+  toda(spec: AlgebraSpec): TodaModel;
 }

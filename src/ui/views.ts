@@ -5,6 +5,7 @@ import lightcone from './assets/lightcone.jpg';
 import marbles from './assets/marbles.jpg';
 import modular from './assets/modular.jpg';
 import quantum from './assets/quantum.jpg';
+import toda from './assets/toda.jpg';
 
 export interface ViewEntry {
   view: View;
@@ -91,5 +92,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'The theta function of the root lattice, drawn in colour',
     icon: 'M12 12c0-5 2-8 0-9c-2 1 0 4 0 9c4.3-2.5 6-5.5 8-4.5c.2 2.2-3.7 2-8 4.5c4.3 2.5 7.8 2.3 8 4.5c-2 1-3.7-2-8-4.5c0 5 2 8 0 9c-2-1 0-4 0-9',
     picture: modular,
+  },
+  {
+    view: 'toda',
+    label: 'Toda waves',
+    title: 'Waves of the affine Toda field theory of the algebra',
+    icon: 'M12 10.5a1.5 1.5 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 3a9 9 0 1 0 .01 0',
+    picture: toda,
   },
 ];
