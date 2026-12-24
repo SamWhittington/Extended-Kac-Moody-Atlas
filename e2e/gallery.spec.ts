@@ -1,0 +1,58 @@
+/** The menu of further views: opened, closed and used by pointer and by keyboard, at any width. */
+import { expect, test, type Page } from '@playwright/test';
+
+const VIEWS = [['quantum', 'Quantum billiard']] as const;
+
+const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });
+const gallery = (page: Page) => page.getByRole('group', { name: 'More views' });
+
+test('the gallery opens every further view and names the one shown', async ({ page }) => {
+  test.slow();
+  await page.goto('/#A1+1/spectrum');
+  let button = tabs(page).getByRole('button', { name: 'More views' });
+  for (const [view, label] of VIEWS) {
+    await button.click();
+    await expect(gallery(page).getByRole('button')).toHaveCount(VIEWS.length);
+    await gallery(page).getByRole('button', { name: label }).click();
+    await expect(gallery(page)).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`#A1\\+1/${view}$`));
+    button = tabs(page).getByRole('button', { name: label });
+    await expect(button).toBeVisible();
+  }
+  await tabs(page).getByRole('button', { name: 'Spectrum' }).click();
+  await expect(tabs(page).getByRole('button', { name: 'More views' })).toBeVisible();
+});
+
+test('the gallery closes on Escape and on a click elsewhere', async ({ page }) => {
+  await page.goto('/#A1+1/spectrum');
+  const button = tabs(page).getByRole('button', { name: 'More views' });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(gallery(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(gallery(page)).toHaveCount(0);
+  await expect(button).toBeFocused();
+  await button.click();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(gallery(page)).toHaveCount(0);
+});
+
+test('the views fit the bar and the gallery the screen at every width', async ({ page }) => {
+  for (const width of [360, 390, 640, 641, 861, 1024, 1290, 1291, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#D4(3)+1/spectrum');
+    await tabs(page).getByRole('button', { name: 'More views' }).click();
+    const box = (await gallery(page).boundingBox())!;
+    expect(box.x, `${width}`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `${width}`).toBeLessThanOrEqual(width);
+    expect(box.y + box.height, `${width}`).toBeLessThanOrEqual(800);
+    const over = await page.evaluate(() => {
+      const bar = document.querySelector('header')!;
+      return bar.scrollWidth - bar.clientWidth;
+    });
+    expect(over, `${width}`).toBeLessThanOrEqual(0);
+    // Every tab keeps its name for assistive technology when only its icon shows.
+    await expect(tabs(page).getByRole('button', { name: 'Poincaré ball' })).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
+});

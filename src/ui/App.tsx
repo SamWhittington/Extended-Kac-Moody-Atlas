@@ -13,6 +13,7 @@ const RootsView = lazy(() => import('./views/RootsView'));
 const DiskView = lazy(() => import('./views/DiskView'));
 const BallView = lazy(() => import('./views/BallView'));
 const SpectrumView = lazy(() => import('./views/SpectrumView'));
+const QuantumView = lazy(() => import('./views/quantum/QuantumView'));
 
 export function App() {
   const [initialHash] = useState(() => window.location.hash);
@@ -65,6 +66,7 @@ export function App() {
               )}
               {state.view === 'ball' && <BallView {...view} options={state.ball} />}
               {state.view === 'spectrum' && <SpectrumView {...view} options={state.spectrum} />}
+              {state.view === 'quantum' && <QuantumView {...view} options={state.quantum} />}
             </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}

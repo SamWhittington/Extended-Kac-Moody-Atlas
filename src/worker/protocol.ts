@@ -9,6 +9,7 @@ import type {
   Engine,
   RootQuery,
   SliceQuery,
+  DrumQuery,
 } from '../engine/api';
 
 /** Arguments of each engine method as sent to the worker (progress is reported by message). */
@@ -24,6 +25,7 @@ export interface Calls {
   billiard: [AlgebraSpec, number[][], BilliardQuery];
   spectrum: [AlgebraSpec, SpectrumQuery];
   blockTree: [AlgebraSpec, BlockQuery];
+  drum: [AlgebraSpec, number[][], DrumQuery];
 }
 
 export type Method = keyof Calls;

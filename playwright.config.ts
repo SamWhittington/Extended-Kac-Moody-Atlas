@@ -1,14 +1,19 @@
 import { defineConfig } from '@playwright/test';
 
+/** Another port lets several checkouts run their tests at once. */
+const PORT = Number(process.env.PORT ?? 4173);
+
 export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,
+  // Software WebGL can keep the page busy for seconds, more so when several tests run at once.
+  expect: { timeout: 20_000 },
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   // On CI each failure also becomes an annotation on the run, readable without its logs.
   reporter: process.env.CI ? [['github'], ['line']] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1440, height: 900 },
     // Software WebGL, so that the tests run on machines without a GPU.
     launchOptions: {
@@ -16,8 +21,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'npm run build && npx vite preview --port 4173 --strictPort',
-    port: 4173,
+    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+    port: PORT,
     reuseExistingServer: !process.env.CI,
   },
 });

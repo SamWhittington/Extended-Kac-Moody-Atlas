@@ -1,0 +1,132 @@
+.root {
+  position: relative;
+  display: flex;
+}
+
+.root .button[data-shown='true'] {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.root .button[aria-expanded='true'] {
+  color: var(--text);
+}
+
+.chevron {
+  transition: transform 0.18s;
+}
+
+.button[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.gallery {
+  position: absolute;
+  top: calc(100% + 11px);
+  right: -3px;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: min(820px, calc(100vw - 32px));
+  max-height: calc(100dvh - 90px);
+  padding: 10px;
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel-solid);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  animation: open 0.16s ease-out;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.gallery .card {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  gap: 3px;
+  padding: 7px 7px 10px;
+  border-radius: 10px;
+  color: var(--text);
+  text-align: left;
+  white-space: normal;
+}
+
+.gallery .card:hover {
+  background: var(--raised);
+}
+
+.gallery .card[aria-pressed='true'] {
+  background: var(--accent-weak);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 5px;
+  border-radius: 7px;
+  background: var(--bg);
+}
+
+.gallery .card strong {
+  display: block;
+  font-weight: 600;
+}
+
+.gallery .card span {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+@media (max-width: 860px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(460px, calc(100vw - 32px));
+  }
+}
+
+@media (max-width: 640px) {
+  .root {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: static;
+  }
+
+  .root .button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* A long name gives way before the tabs beside it do. */
+  .button > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The bar wraps on a phone: the gallery hangs below it, across the screen. */
+  .gallery {
+    top: 100%;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-height: calc(100dvh - 120px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery {
+    animation: none;
+  }
+}

@@ -19,7 +19,7 @@ This work grows out of the earlier project,
 
 ## What it shows
 
-Pick an algebra in the sidebar (type, rank, extension, twist) and switch between five views.
+Pick an algebra in the sidebar (type, rank, extension, twist) and switch between the views.
 
 - **Root system.** The real roots up to a chosen reflection depth, projected onto a Coxeter
   plane or laid out as the reflection graph with its polygonal cells.
@@ -30,6 +30,11 @@ Pick an algebra in the sidebar (type, rank, extension, twist) and switch between
   of four-dimensional gravity.
 - **Spectrum.** The eigenvalues of the Coxeter element along a tower, its Salem numbers and their
   limit.
+
+Further views are in the gallery (_More views_):
+
+- **Quantum billiard.** The billiard as a wave: the standing waves of a Weyl chamber, which for
+  AE<sub>3</sub> are Maass cusp forms.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
@@ -72,7 +77,8 @@ The end-to-end tests need a browser the first time: `npx playwright install chro
   interface never blocks. Its interface is a single typed contract, so it can be replaced, for
   example by a WebAssembly build.
 - **Rendering:** three.js and WebGL. Hyperbolic tilings are drawn per pixel by a shader that folds
-  each point into the fundamental chamber, so they stay sharp at any zoom.
+  each point into the fundamental chamber, so they stay sharp at any zoom. The pictures that cost
+  most per pixel lower their resolution while they move on machines that cannot keep up.
 - **Interface:** React and TypeScript, built with Vite.
 - **Tests:** about 500 unit tests checking the mathematics against the literature and the paper,
   and Playwright tests that drive every control of the built app.
@@ -87,6 +93,7 @@ it:
 - [Poincaré disk and ball](docs/disk-and-ball.md)
 - [Billiard](docs/billiard.md)
 - [Spectrum](docs/spectrum.md)
+- The gallery: [Quantum billiard](docs/quantum.md),
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

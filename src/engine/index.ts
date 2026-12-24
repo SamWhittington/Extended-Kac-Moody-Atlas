@@ -13,6 +13,7 @@ import { sliceMirrors } from './geometry/slice';
 import { findSubgroups } from './geometry/subgroups';
 import { blockTree } from './roots/blocks';
 import { rootScene } from './roots/scene';
+import { drum } from './geometry/drum';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -38,6 +39,7 @@ export function createEngine(): Engine {
     billiard: (spec, roots, query) => billiard(get(spec), roots, rootGram(get(spec), roots), query),
     coxeterAxis: (spec, roots, query) =>
       coxeterAxis(get(spec), roots, rootGram(get(spec), roots), query),
+    drum: (spec, roots, query) => drum(rootGram(get(spec), roots), query),
   };
 }
 

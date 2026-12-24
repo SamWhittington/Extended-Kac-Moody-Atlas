@@ -24,6 +24,20 @@ restarting its worker. The interface stays responsive whatever is asked of it.
 
 Every view's state is kept in the URL, so a link reproduces the picture.
 
+The views of the gallery keep to one pattern: options in `ui/options/`, the view and its panel in
+`ui/views/<view>/`, the renderer in `render/<view>/`, and an entry in `ui/views.ts` with its name,
+icon and picture.
+
+## Costly pictures
+
+Pictures computed per pixel by a long shader draw on an adaptive `Stage` (`render/stage.ts`), whose
+resolution follows what the machine manages (`render/pace.ts`). It starts at full resolution. While
+the picture moves the stage watches how soon the browser offers the next frame after each one it
+draws. A run of late frames lowers the resolution as far as they were late, and scattered ones by a
+step. It rises again while frames are on time, more warily after each failure. When the picture
+comes to rest a sharp frame follows. A small frame timed at the start tells a machine that draws by
+software, which begins low.
+
 ## The engine contract
 
 `src/engine/api.ts` is the whole interface between the engine and the rest of the app: plain

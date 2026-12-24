@@ -1,4 +1,6 @@
 .bar {
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -84,6 +86,21 @@
   box-shadow: 0 0 0 1px var(--line-strong);
 }
 
+/* Where the names would not fit beside the title, only the view shown keeps its name. */
+@media (min-width: 641px) and (max-width: 1290px) {
+  .tabs > button:not([aria-pressed='true']) span {
+    display: none;
+  }
+}
+
+/* Beside the sidebar on a narrow window: the class and aliases are in the sidebar too. */
+@media (min-width: 861px) and (max-width: 1023px) {
+  .kind,
+  .alias {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
   .menu {
     display: block;
@@ -111,8 +128,13 @@
   }
 }
 
-@media (max-width: 420px) {
-  .tabs span {
+@media (max-width: 640px) {
+  .tabs > button span,
+  .tabs > div > button > span {
     display: none;
+  }
+
+  .tabs > div > button[data-shown='true'] > span {
+    display: inline;
   }
 }

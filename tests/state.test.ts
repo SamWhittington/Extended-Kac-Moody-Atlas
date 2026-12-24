@@ -9,6 +9,7 @@ import {
   toHash,
   validRoots,
 } from '../src/ui/state';
+import { GALLERY } from '../src/ui/views';
 
 const engine = createEngine();
 const spec = (name: string) => parseSpec(name)!;
@@ -81,5 +82,33 @@ group('the orbits of the Coxeter element as the roots drawn', () => {
     // Finite and affine types are drawn as before.
     expect(at('#E8/roots')).toEqual([false, false]);
     expect(at('#E8+0/roots?edges=nearest')).toEqual([false, false]);
+  });
+});
+
+group('the views of the gallery', () => {
+  const views = GALLERY.map((v) => v.view);
+
+  it('open from the URL and return to it with their options', () => {
+    expect(new Set(views).size).toBe(views.length);
+    for (const view of views) {
+      const state = fromHash(`#G2+1/${view}`);
+      expect(state.view).toBe(view);
+      expect(toHash(state)).toBe(`#G2+1/${view}`);
+    }
+    expect(toHash(fromHash('#A1+1/quantum?group=2'))).toBe('#A1+1/quantum?group=2');
+  });
+
+  it('ignore options they do not have and values out of range', () => {
+    expect(toHash(fromHash('#A1+1/quantum?layout=force&group=-4&nonsense=1'))).toBe(
+      '#A1+1/quantum',
+    );
+  });
+
+  it('go back to the first subgroup when the algebra changes', () => {
+    const state = reducer(fromHash('#A1+1/quantum?group=2'), {
+      type: 'spec',
+      spec: spec('G2+1'),
+    });
+    expect(state.quantum.group).toBe(0);
   });
 });

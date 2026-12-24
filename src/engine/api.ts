@@ -414,6 +414,68 @@ export interface BlockTree {
   tree: boolean;
 }
 
+/* -------- Quantum billiard -------- */
+
+export interface DrumQuery {
+  /** How many of the lowest levels to find. */
+  levels: number;
+}
+
+/**
+ * The quantum billiard in the chamber of a rank-3 group: its standing waves φ_n, orthonormal
+ * solutions of Δφ + Eφ = 0 that vanish on the walls. A chamber of infinite area has walls that
+ * never meet; there the table is closed at its waist, by the common perpendicular of the two.
+ *
+ * The waves are given on up to three patches, rectangles that each cover the whole table, seen
+ * from vertex k: with c_i, c_j, c_k the values at a point of the covectors of the walls through k
+ * and of the wall opposite, u = c_i / (c_i + c_j) runs from one wall through k to the other, and
+ * v from the wall opposite (0) to the vertex (1), as a function of q = c_k / (c_i + c_j):
+ *
+ * - v = q / (q + middle) at a vertex where the walls meet;
+ * - v = log(1 + q/middle) / log(1 + end/middle) at an ideal vertex or a waist, where the patch
+ *   ends at q = end[0] + u (end[1] − end[0]).
+ *
+ * A picture takes the patch whose q/middle is the largest.
+ */
+export interface Drum {
+  geometry: Geometry;
+  /** The energies E_n, ascending. */
+  energies: Float64Array;
+  /**
+   * The frequencies ω_n of the wave equation in the radial time of the billiard:
+   * E − 1/4, E and E + 1/4 are their squares on the hyperbolic plane, the plane and the sphere.
+   */
+  frequencies: Float64Array;
+  /** Area of the table. */
+  area: number;
+  /** A point in the middle of the table (model vector): that of the chamber if its area is finite. */
+  centre: Float64Array;
+  patches: DrumPatch[];
+  /** Texels of a patch along u and v, the outer MARGIN on every side continuing the wave oddly. */
+  size: [number, number];
+  /**
+   * RGBA half floats: layer l holds the waves 4l … 4l + 3 on the patches, one below another; a
+   * layer is size[0] × (patches · size[1]) texels.
+   */
+  waves: Uint16Array;
+  /** Points spread over the table with their share of its area: M × 3 model vectors, and M. */
+  points: Float64Array;
+  weights: Float64Array;
+  /** levels × M: the waves there, to take the parts of any other wave. */
+  values: Float32Array;
+  /** Covectors of the waists that close a table of infinite area: one per pair of walls apart. */
+  waists: Float64Array;
+}
+
+export interface DrumPatch {
+  /** The vertex k, and whether its walls meet there. */
+  vertex: 0 | 1 | 2;
+  meets: boolean;
+  middle: number;
+  /** The end of the patch at u = 0 and at u = 1; unused where the walls meet. */
+  end: [number, number];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -428,4 +490,5 @@ export interface Engine {
   billiard(spec: AlgebraSpec, generators: number[][], query: BilliardQuery): Billiard;
   spectrum(spec: AlgebraSpec, query: SpectrumQuery): TowerSpectrum;
   blockTree(spec: AlgebraSpec, query: BlockQuery): BlockTree;
+  drum(spec: AlgebraSpec, generators: number[][], query: DrumQuery): Drum;
 }

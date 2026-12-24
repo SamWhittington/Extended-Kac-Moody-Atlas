@@ -9,6 +9,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Poincaré disk and ball](disk-and-ball.md) | Slices, triangle and tetrahedral groups, the Coxeter axis                 |
 | [Billiard](billiard.md)                    | The cosmological billiard, BKL eras and continued fractions               |
 | [Spectrum](spectrum.md)                    | Coxeter polynomials, Salem numbers, limits and fused towers               |
+| [Quantum billiard](quantum.md)             | Standing waves of a chamber, Maass cusp forms, wave packets               |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                  |
 
 Section, proposition, table and figure numbers refer to the paper _Weyl orbits, Coxeter-Salem

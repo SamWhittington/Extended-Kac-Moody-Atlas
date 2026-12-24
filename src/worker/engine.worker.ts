@@ -29,6 +29,8 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.coxeterAxis(...(args as Calls['coxeterAxis']));
     case 'ballScene':
       return engine.ballScene(...(args as Calls['ballScene']));
+    case 'drum':
+      return engine.drum(...(args as Calls['drum']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }

@@ -1,7 +1,14 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
+import { QUANTUM, QUANTUM_CHOICES, type QuantumOptions } from './options/quantum';
 
-export type View = 'roots' | 'disk' | 'billiard' | 'ball' | 'spectrum';
+/** The options of the views in modules of their own (src/ui/options), by view. */
+interface MoreOptions {
+  quantum: QuantumOptions;
+}
+
+export type MoreView = keyof MoreOptions;
+export type View = 'roots' | 'disk' | 'billiard' | 'ball' | 'spectrum' | MoreView;
 export type Colouring = 'orbit' | 'depth';
 
 export interface RootsOptions {
@@ -64,7 +71,7 @@ export interface SpectrumOptions {
   upTo: number;
 }
 
-export interface AppState {
+export interface AppState extends MoreOptions {
   spec: AlgebraSpec;
   view: View;
   roots: RootsOptions;
@@ -88,7 +95,12 @@ const DEFAULT_DISK: DiskOptions = {
   bounces: 40,
 };
 
+const MORE: MoreOptions = {
+  quantum: QUANTUM,
+};
+
 const DEFAULT_STATE: AppState = {
+  ...MORE,
   spec: { family: 'E', rank: 8, ext: null },
   view: 'roots',
   roots: {
@@ -118,7 +130,8 @@ export type Action =
   | { type: 'roots'; patch: Partial<RootsOptions> }
   | { type: 'disk' | 'billiard'; patch: Partial<DiskOptions> }
   | { type: 'ball'; patch: Partial<BallOptions> }
-  | { type: 'spectrum'; patch: Partial<SpectrumOptions> };
+  | { type: 'spectrum'; patch: Partial<SpectrumOptions> }
+  | { [V in MoreView]: { type: V; patch: Partial<MoreOptions[V]> } }[MoreView];
 
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
@@ -127,6 +140,7 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'spec':
       return {
         ...state,
+        ...firstGroup(state),
         spec: action.spec,
         roots: followDefaults(state.roots, state.spec, action.spec),
         disk: { ...state.disk, group: 0, base: 0 },
@@ -144,7 +158,15 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, ball: { ...state.ball, ...action.patch } };
     case 'spectrum':
       return { ...state, spectrum: { ...state.spectrum, ...action.patch } };
+    default:
+      return { ...state, [action.type]: { ...state[action.type], ...action.patch } };
   }
+}
+
+/** The further views back on the first subgroup of their list, for an algebra with another list. */
+function firstGroup(state: AppState): Partial<AppState> {
+  const views = (Object.keys(MORE) as MoreView[]).filter((v) => 'group' in MORE[v]);
+  return Object.fromEntries(views.map((v) => [v, { ...state[v], group: 0 }]));
 }
 
 /** Root layouts the algebra supports, in display order. */
@@ -214,7 +236,14 @@ function viewDefaults(spec: AlgebraSpec, view: View): Record<string, unknown> {
   >;
 }
 
-const VIEWS: View[] = ['roots', 'disk', 'billiard', 'ball', 'spectrum'];
+const VIEWS: View[] = [
+  'roots',
+  'disk',
+  'billiard',
+  'ball',
+  'spectrum',
+  ...(Object.keys(MORE) as MoreView[]),
+];
 
 /** Admissible values of the string options, so that a hand-edited URL cannot break a view. */
 const CHOICES: Record<string, readonly string[]> = {
@@ -224,6 +253,10 @@ const CHOICES: Record<string, readonly string[]> = {
   mode: ['mirrors', 'tiling', 'graph'],
   start: ['centre', 'axis'],
   order: ['default', 'standard'],
+};
+
+const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
+  quantum: QUANTUM_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */
@@ -244,13 +277,14 @@ export function fromHash(hash: string): AppState {
   const state: AppState = { ...DEFAULT_STATE, spec, view, roots: rootDefaults(spec) };
   const params = new URLSearchParams(m[3] ?? '');
   const defaults = viewDefaults(spec, view);
+  const choices = view in MORE_CHOICES ? MORE_CHOICES[view as MoreView] : CHOICES;
   const patch: Record<string, unknown> = {};
   for (const [k, v] of params) {
     if (!(k in defaults)) continue;
     const d = defaults[k];
     if (typeof d === 'number') patch[k] = Math.max(0, Math.floor(Number(v))) || 0;
     else if (typeof d === 'boolean') patch[k] = v === 'true';
-    else if (CHOICES[k]?.includes(v)) patch[k] = v;
+    else if (choices[k]?.includes(v)) patch[k] = v;
   }
   return { ...state, [view]: { ...defaults, ...patch } };
 }
