@@ -1,9 +1,13 @@
 import { WebGLRenderer } from 'three';
 import { INSET_MIN_WIDTH, PANEL_INSET } from '../theme';
+import { Pace, STILL_MS } from './pace';
 
 /**
  * A WebGL canvas filling `host`, drawn on demand: invalidate() schedules one frame, and the
  * frame callback returns true to request another (inertia, damping, auto-rotation).
+ *
+ * With `adaptive`, for pictures that are costly per pixel, the resolution drops while the picture
+ * moves if the machine cannot keep up, and a sharp frame follows when it comes to rest.
  */
 export class Stage {
   readonly renderer: WebGLRenderer;
@@ -11,18 +15,24 @@ export class Stage {
   height = 1;
   private frame = 0;
   private readonly observer: ResizeObserver;
+  private readonly fullRatio = Math.min(window.devicePixelRatio, 2);
+  private readonly pace: Pace | null;
+  private rest = 0;
+  private watch = 0;
 
   constructor(
     readonly host: HTMLElement,
     private readonly draw: () => boolean,
     private readonly resized: () => void = () => {},
+    { adaptive = false }: { adaptive?: boolean } = {},
   ) {
+    this.pace = adaptive ? new Pace() : null;
     this.renderer = new WebGLRenderer({
-      antialias: true,
+      antialias: !adaptive,
       alpha: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(this.fullRatio);
     this.renderer.setClearColor(0x000000, 0);
     const canvas = this.renderer.domElement;
     canvas.style.display = 'block';
@@ -37,6 +47,7 @@ export class Stage {
     return this.renderer.domElement;
   }
 
+  /** Device pixels per CSS pixel of the frame being drawn. */
   get pixelRatio(): number {
     return this.renderer.getPixelRatio();
   }
@@ -48,18 +59,69 @@ export class Stage {
 
   invalidate = (): void => {
     if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
+    this.frame = requestAnimationFrame((now) => {
       this.frame = 0;
+      if (this.pace) return this.paced(this.pace, now);
       if (this.draw()) this.invalidate();
     });
   };
 
+  /** The picture has changed kind: find out again what a frame of it costs. */
+  recalibrate(): void {
+    this.pace?.reset();
+    this.invalidate();
+  }
+
   dispose(): void {
     cancelAnimationFrame(this.frame);
+    cancelAnimationFrame(this.watch);
+    clearTimeout(this.rest);
     this.observer.disconnect();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.canvas.remove();
+  }
+
+  /** A frame while the picture moves, at the scale the machine manages, then one at rest. */
+  private paced(pace: Pace, now: number): void {
+    if (!pace.calibrated) {
+      // One small frame, waited for, tells what a full one costs. The first compiles the shaders
+      // and is not counted; of two more the quicker is less disturbed by other work.
+      this.setScale(Pace.PROBE);
+      const [, ...times] = [0, 1, 2].map(() => {
+        const started = performance.now();
+        this.draw();
+        this.finish();
+        return performance.now() - started;
+      });
+      pace.calibrate(Math.min(...times));
+    }
+    this.setScale(pace.moving);
+    const again = this.draw();
+    // The next frame the browser offers tells whether this one kept up.
+    cancelAnimationFrame(this.watch);
+    this.watch = requestAnimationFrame((next) => pace.took(next - now));
+    if (again) this.invalidate();
+    clearTimeout(this.rest);
+    if (!again && pace.moving < pace.still) {
+      this.rest = window.setTimeout(() => {
+        this.setScale(pace.still);
+        this.draw();
+      }, STILL_MS);
+    }
+  }
+
+  /** Wait for the graphics card, by reading back a pixel. */
+  private finish(): void {
+    const gl = this.renderer.getContext();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  }
+
+  private setScale(scale: number): void {
+    const ratio = this.fullRatio * scale;
+    if (Math.abs(this.renderer.getPixelRatio() - ratio) < 1e-6) return;
+    this.renderer.setPixelRatio(ratio);
+    this.resized();
   }
 
   private resize(): void {
@@ -68,6 +130,7 @@ export class Stage {
     this.width = w;
     this.height = h;
     this.renderer.setSize(w, h);
+    this.pace?.reset();
     this.resized();
     this.invalidate();
   }
