@@ -17,6 +17,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Modular forms](modular.md)                | Theta functions of root lattices and how they are computed                |
 | [Toda waves](toda.md)                      | Affine Toda field theory, its masses and its simulation                   |
 | [Cluster fans](cluster.md)                 | g-vector fans, mutation and acyclic orientations                          |
+| [The geode](geode.md)                      | Omnitruncated honeycombs, their volumes and growth, a cut through space   |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                  |
 
 Section, proposition, table and figure numbers refer to the paper _Weyl orbits, Coxeter-Salem

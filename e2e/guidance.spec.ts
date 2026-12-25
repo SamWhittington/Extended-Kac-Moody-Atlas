@@ -15,6 +15,7 @@ const VIEWS = [
   'modular',
   'toda',
   'cluster',
+  'geode',
 ];
 
 for (const view of VIEWS) {
@@ -51,6 +52,7 @@ for (const url of [
   'E8+2/modular',
   'E8/toda?drop=mass',
   'A1+1/cluster',
+  'C2+1/geode',
 ]) {
   test(`${url}: every visible control has a hover description`, async ({ page }) => {
     test.slow();

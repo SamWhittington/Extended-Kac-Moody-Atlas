@@ -1,4 +1,5 @@
 import type { View } from './state';
+import geode from './assets/geode.jpg';
 import cluster from './assets/cluster.jpg';
 import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
@@ -107,5 +108,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'The fan of the cluster algebra of the Cartan matrix',
     icon: 'M12 3L3 19h18zM12 3l-2.5 10L3 19M9.5 13l11.5 6M9.5 13l5-3.5',
     picture: cluster,
+  },
+  {
+    view: 'geode',
+    label: 'The geode',
+    title: 'A solid ball of space, cut open to show its cells',
+    icon: 'M4 15l3-9l6-3l6 4l1 8l-5 6l-7 0zM9 13l3-5l5 3l-1 6l-5 1z',
+    picture: geode,
   },
 ];

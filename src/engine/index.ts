@@ -21,6 +21,7 @@ import { rootCone } from './roots/cone';
 import { theta } from './algebra/theta';
 import { toda } from './algebra/toda';
 import { clusterFan } from './algebra/cluster';
+import { geode } from './geometry/geode';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -56,6 +57,7 @@ export function createEngine(): Engine {
     theta: (spec) => theta(get(spec)),
     toda: (spec) => toda(get(spec)),
     clusterFan: (spec, roots, query) => clusterFan(rootGram(get(spec), roots), query),
+    geode: (spec, roots) => geode(rootGram(get(spec), roots)),
   };
 }
 

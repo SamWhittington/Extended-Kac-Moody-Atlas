@@ -10,6 +10,7 @@ const VIEWS = [
   ['modular', 'Modular forms'],
   ['toda', 'Toda waves'],
   ['cluster', 'Cluster fans'],
+  ['geode', 'The geode'],
 ] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });

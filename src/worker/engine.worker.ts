@@ -49,6 +49,8 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.toda(...(args as Calls['toda']));
     case 'clusterFan':
       return engine.clusterFan(...(args as Calls['clusterFan']));
+    case 'geode':
+      return engine.geode(...(args as Calls['geode']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }

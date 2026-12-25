@@ -38,6 +38,7 @@ export interface Calls {
   theta: [AlgebraSpec];
   toda: [AlgebraSpec];
   clusterFan: [AlgebraSpec, number[][], FanQuery];
+  geode: [AlgebraSpec, number[][]];
 }
 
 export type Method = keyof Calls;

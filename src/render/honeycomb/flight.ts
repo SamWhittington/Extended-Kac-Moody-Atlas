@@ -14,11 +14,12 @@ export class Space {
   private readonly covectors: Vec[];
   private readonly mirrors: Mat[];
 
-  constructor(data: Honeycomb) {
+  constructor(data: Pick<Honeycomb, 'geometry' | 'covectors' | 'vectors'>) {
     this.curvature = CURVATURE[data.geometry];
     this.eta = [this.curvature || 1, 1, 1, 1];
     const row = (a: Float64Array, i: number) => Array.from(a.subarray(4 * i, 4 * i + 4));
-    this.covectors = [0, 1, 2, 3].map((i) => row(data.covectors, i));
+    const walls = Array.from({ length: data.covectors.length / 4 }, (_, i) => i);
+    this.covectors = walls.map((i) => row(data.covectors, i));
     this.mirrors = this.covectors.map((c, i) => {
       const v = row(data.vectors, i);
       return v.map((x, a) => c.map((y, b) => (a === b ? 1 : 0) - 2 * x * y));

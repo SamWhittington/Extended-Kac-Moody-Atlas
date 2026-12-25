@@ -834,6 +834,50 @@ export interface ClusterFan {
   coxeter: number[];
 }
 
+/* -------- The geode -------- */
+
+/**
+ * A reflection group of a 3-dimensional space and the cells of its omnitruncated honeycomb, in the
+ * model coordinates of Honeycomb. Its vertices are the images of one point P of the chamber, and
+ * its cells stand about the images of the vertices of the chamber.
+ *
+ * A group of rank 3 acts on a plane, whose mirrors stand at right angles to it in space, or, when
+ * it is finite, on space itself, with every mirror through one point. Then there are three walls,
+ * and three kinds of cell: columns, or cones.
+ */
+export interface Geode {
+  geometry: Geometry;
+  /** 4 numbers a wall, for 4 or 3 walls; as in Honeycomb. */
+  covectors: Float64Array;
+  vectors: Float64Array;
+  orbits: number[];
+  /** With 3 walls: a covector that the group leaves alone, which completes the walls to a basis. */
+  along: number[] | null;
+  /**
+   * 4 numbers for each vertex k of the chamber, that opposite wall k: a point of the chamber
+   * belongs to the cell about the vertex whose covector is the greatest there.
+   */
+  cells: Float64Array;
+  vertices: GeodeVertex[];
+  /** The share of the chamber's volume that each cell has, and that is nearest to each wall. */
+  cellShares: number[];
+  wallShares: number[];
+  /** The volume of the chamber; null where it is infinite. */
+  volume: number | null;
+  /** Radius of the largest ball shown of Euclidean space, whose scale is free. */
+  extent: number;
+  /** Where the picture begins: a point and three directions there, 4 × 4 by columns. */
+  home: number[];
+}
+
+/** A vertex of the chamber and the group of the walls that meet there. */
+export interface GeodeVertex {
+  /** Finite, ideal (at infinity) or beyond infinity. */
+  place: 'finite' | 'ideal' | 'beyond';
+  /** The order of that group; null where it is infinite. */
+  order: number | null;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -858,4 +902,6 @@ export interface Engine {
   theta(spec: AlgebraSpec): ThetaTables;
   toda(spec: AlgebraSpec): TodaModel;
   clusterFan(spec: AlgebraSpec, generators: number[][], query: FanQuery): ClusterFan;
+  /** The solid space of a group of 4 roots, or of 3. */
+  geode(spec: AlgebraSpec, generators: number[][]): Geode;
 }

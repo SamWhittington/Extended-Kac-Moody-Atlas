@@ -38,6 +38,9 @@ step. It rises again while frames are on time, more warily after each failure. W
 comes to rest a sharp frame follows. A small frame timed at the start tells a machine that draws by
 software, which begins low.
 
+A canvas carries the attribute `data-still` while its picture is at rest. The end-to-end tests wait
+for it before they compare pictures (`e2e/picture.ts`), and a recording can do the same.
+
 ## The engine contract
 
 `src/engine/api.ts` is the whole interface between the engine and the rest of the app: plain
