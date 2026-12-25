@@ -933,6 +933,73 @@ export interface Enamel {
   dive: { frame: number[]; length: number; turn: number } | null;
 }
 
+/* -------- Coxeter knots -------- */
+
+/**
+ * A part of the space of the roots, over the complex numbers, that the Coxeter element w moves by
+ * itself. A root has two real coordinates (x, y) in it, and w belongs to a flow w^t:
+ *
+ * - turn: x + iy is multiplied by e^{2πi·turns·t};
+ * - stretch, beyond affine type: (x, y) becomes (λ^t x, λ^{−t} y), with rate = log λ;
+ * - shift, for affine type: (x, y) becomes (x, y + rate·x·t), where y counts multiples of δ.
+ */
+export interface KnotPart {
+  kind: 'turn' | 'stretch' | 'shift';
+  /** The share of a whole turn, in (0, 1); 0 for the other kinds. For finite type m/h. */
+  turns: number;
+  /** The same in lowest terms, if it is a fraction with a small denominator. */
+  fraction: [number, number] | null;
+  rate: number;
+}
+
+export interface KnotsQuery {
+  /** The two parts to show, counted from 1, as 100 i + j with i < j; 0 for the algebra's own. */
+  pair: number;
+}
+
+/**
+ * The roots in two parts of their space, four real coordinates, scaled to the unit 3-sphere; and
+ * the curves through them along the flow w^t.
+ */
+export interface Knots {
+  parts: KnotPart[];
+  /** The parts shown, by index; the second is −1 when there is only one, and its coordinates 0. */
+  pair: [number, number];
+  /** Number of simple roots (length of a coefficient vector). */
+  size: number;
+  /** curves × 4: the point of each curve at time 0, x and y in either part, a unit vector. */
+  curves: Float64Array;
+  /** curves × 2: the times between which it is drawn: once round when it closes. */
+  spans: Float64Array;
+  /** curves: whether it closes, and the torus |z₁| : |z₂| = const that carries it, else 0. */
+  closed: Uint8Array;
+  torus: Uint8Array;
+  /** Two parts that turn by fractions: every curve that misses both axes is a (p, q) torus knot. */
+  winding: [number, number] | null;
+  /** The curve on which each bead lies, and at what time. */
+  beadCurve: Uint16Array;
+  beadTime: Float64Array;
+  /**
+   * The roots, those of a bead together and the longest first: roots × size coefficients, the bead,
+   * the length and the Weyl orbit.
+   */
+  roots: Int32Array;
+  rootBead: Uint16Array;
+  /** The length of the root's part in the four coordinates, before it is scaled. */
+  rootLength: Float32Array;
+  orbit: Uint8Array;
+  /** Each root is w^step of a root that stands for its orbit, given by its index. */
+  rootSeed: Uint16Array;
+  rootStep: Int16Array;
+  /**
+   * Every root is there: of a finite type; or of an affine one, a root for each class up to
+   * multiples of δ, and w^step then holds up to such multiples.
+   */
+  whole: boolean;
+  /** Roots left out because all four of their coordinates vanish. */
+  hidden: number;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -968,4 +1035,5 @@ export interface Engine {
     spec: AlgebraSpec,
     generators: number[][],
   ): { value: number; digits: number } | null;
+  knots(spec: AlgebraSpec, query: KnotsQuery): Knots;
 }

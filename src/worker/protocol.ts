@@ -13,6 +13,7 @@ import type {
   DrumQuery,
   FanQuery,
   PackingQuery,
+  KnotsQuery,
 } from '../engine/api';
 
 /** Arguments of each engine method as sent to the worker (progress is reported by message). */
@@ -41,6 +42,7 @@ export interface Calls {
   geode: [AlgebraSpec, number[][]];
   enamel: [AlgebraSpec, number[][]];
   limitDimension: [AlgebraSpec, number[][]];
+  knots: [AlgebraSpec, KnotsQuery];
 }
 
 export type Method = keyof Calls;

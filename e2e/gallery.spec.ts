@@ -12,6 +12,7 @@ const VIEWS = [
   ['cluster', 'Cluster fans'],
   ['geode', 'The geode'],
   ['enamel', 'Gold and enamel'],
+  ['knots', 'Coxeter knots'],
 ] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });

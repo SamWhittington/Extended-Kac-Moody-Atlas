@@ -1,6 +1,7 @@
 import type { View } from './state';
 import geode from './assets/geode.jpg';
 import enamel from './assets/enamel.jpg';
+import knots from './assets/knots.jpg';
 import cluster from './assets/cluster.jpg';
 import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
@@ -123,5 +124,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'The sphere at infinity as a jewel, with the limit set in gold',
     icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3c-3 4-3 6 0 9s3 5 0 9M4.5 8c4 1 5 2 7.5 4c2.5 2 4.5 3 7.5 4',
     picture: enamel,
+  },
+  {
+    view: 'knots',
+    label: 'Coxeter knots',
+    title: 'The orbits of the Coxeter element as knots in four dimensions',
+    icon: 'M7 5c6-3 12 2 9 7s-9 9-11 5s4-9 9-9s8 5 5 9s-9 3-11-2s-4-8-1-10',
+    picture: knots,
   },
 ];

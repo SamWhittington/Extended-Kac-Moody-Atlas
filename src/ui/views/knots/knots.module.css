@@ -1,0 +1,38 @@
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.parts button {
+  min-width: 29px;
+  padding: 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-solid);
+  color: var(--muted);
+  font: 500 12px var(--mono);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.parts button:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.parts button[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  background: var(--raised);
+  color: var(--text);
+}
+
+.tooltip {
+  max-width: 380px;
+  white-space: normal;
+}
+
+.tooltip b + span + b {
+  margin-top: 7px;
+}

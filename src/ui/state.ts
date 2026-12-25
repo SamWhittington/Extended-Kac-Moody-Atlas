@@ -2,6 +2,7 @@ import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/a
 import { parseSpec, specName } from '../spec';
 import { GEODE, GEODE_CHOICES, type GeodeOptions } from './options/geode';
 import { ENAMEL, ENAMEL_CHOICES, type EnamelOptions } from './options/enamel';
+import { KNOTS, KNOTS_CHOICES, type KnotsOptions } from './options/knots';
 import { CLUSTER, CLUSTER_CHOICES, type ClusterOptions } from './options/cluster';
 import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
 import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
@@ -23,6 +24,7 @@ interface MoreOptions {
   cluster: ClusterOptions;
   geode: GeodeOptions;
   enamel: EnamelOptions;
+  knots: KnotsOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -124,6 +126,7 @@ const MORE: MoreOptions = {
   cluster: CLUSTER,
   geode: GEODE,
   enamel: ENAMEL,
+  knots: KNOTS,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -192,8 +195,8 @@ export function reducer(state: AppState, action: Action): AppState {
 
 /** The further views back on the first subgroup of their list, for an algebra with another list. */
 function firstGroup(state: AppState): Partial<AppState> {
-  // The cluster picked out belongs to the list too.
-  const own = ['group', 'seed'];
+  // The cluster picked out belongs to the list too, and the pair of planes to the algebra.
+  const own = ['group', 'seed', 'pair'];
   const first = (v: MoreView) =>
     Object.fromEntries(own.flatMap((k) => (k in MORE[v] ? [[k, 0]] : [])));
   const views = Object.keys(MORE) as MoreView[];
@@ -297,6 +300,7 @@ const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   cluster: CLUSTER_CHOICES,
   geode: GEODE_CHOICES,
   enamel: ENAMEL_CHOICES,
+  knots: KNOTS_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */
