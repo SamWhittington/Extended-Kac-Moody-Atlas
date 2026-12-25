@@ -20,6 +20,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [The geode](geode.md)                      | Omnitruncated honeycombs, their volumes and growth, a cut through space   |
 | [Gold and enamel](enamel.md)               | Limit sets of reflection groups and their Hausdorff dimension             |
 | [Coxeter knots](knots.md)                  | Orbits of the Coxeter element on the 3-sphere, torus knots                |
+| [Soap films](films.md)                     | Foams from the walls of chambers, Plateau’s laws, thin-film colours       |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                  |
 
 Section, proposition, table and figure numbers refer to the paper _Weyl orbits, Coxeter-Salem

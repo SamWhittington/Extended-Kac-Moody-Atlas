@@ -3,6 +3,7 @@ import { parseSpec, specName } from '../spec';
 import { GEODE, GEODE_CHOICES, type GeodeOptions } from './options/geode';
 import { ENAMEL, ENAMEL_CHOICES, type EnamelOptions } from './options/enamel';
 import { KNOTS, KNOTS_CHOICES, type KnotsOptions } from './options/knots';
+import { FILMS, FILMS_CHOICES, type FilmsOptions } from './options/films';
 import { CLUSTER, CLUSTER_CHOICES, type ClusterOptions } from './options/cluster';
 import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
 import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
@@ -25,6 +26,7 @@ interface MoreOptions {
   geode: GeodeOptions;
   enamel: EnamelOptions;
   knots: KnotsOptions;
+  films: FilmsOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -127,6 +129,7 @@ const MORE: MoreOptions = {
   geode: GEODE,
   enamel: ENAMEL,
   knots: KNOTS,
+  films: FILMS,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -301,6 +304,7 @@ const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   geode: GEODE_CHOICES,
   enamel: ENAMEL_CHOICES,
   knots: KNOTS_CHOICES,
+  films: FILMS_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

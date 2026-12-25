@@ -14,6 +14,7 @@ import type {
   FanQuery,
   PackingQuery,
   KnotsQuery,
+  FilmsQuery,
 } from '../engine/api';
 
 /** Arguments of each engine method as sent to the worker (progress is reported by message). */
@@ -43,6 +44,7 @@ export interface Calls {
   enamel: [AlgebraSpec, number[][]];
   limitDimension: [AlgebraSpec, number[][]];
   knots: [AlgebraSpec, KnotsQuery];
+  films: [AlgebraSpec, number[][], FilmsQuery];
 }
 
 export type Method = keyof Calls;

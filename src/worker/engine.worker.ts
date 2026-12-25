@@ -57,6 +57,8 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.limitDimension(...(args as Calls['limitDimension']));
     case 'knots':
       return engine.knots(...(args as Calls['knots']));
+    case 'films':
+      return engine.films(...(args as Calls['films']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }

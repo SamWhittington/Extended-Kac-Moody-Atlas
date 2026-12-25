@@ -1000,6 +1000,59 @@ export interface Knots {
   hidden: number;
 }
 
+/* -------- Soap films -------- */
+
+export interface FilmsQuery {
+  /**
+   * The walls of the chamber whose images carry a film, bit i for the generator i; 0 for the
+   * group's own choice. All of them make up whole mirrors.
+   */
+  walls: number;
+}
+
+/**
+ * The mirrors of a reflection group of a 3-dimensional space with at most four generators, as
+ * films. A group with fewer leaves the other directions alone. The model coordinates are those of
+ * Honeycomb. The images of a wall i alone are the walls between the cells about the images of the
+ * opposite corner of the chamber, a foam.
+ */
+export interface Films {
+  geometry: Geometry;
+  /** Generators; the covectors and vectors of missing ones are zero. */
+  size: number;
+  /** 4 × 4 each, a wall after another. */
+  covectors: Float64Array;
+  vectors: Float64Array;
+  /** m_ij, 0 = ∞, size × size. */
+  coxeter: number[][];
+  walls: number;
+  /**
+   * How it is looked at first: a frame of the space, 4 × 4 by rows, whose first column is the
+   * point in the middle of the picture; and the distance from there, in the model of the picture,
+   * within which the films shown are, or should be seen.
+   */
+  home: number[];
+  extent: number;
+  /** Order of the group; null when infinite. */
+  order: number | null;
+  /** For a finite group its mirrors, by the number m of them that meet in the axes. */
+  arrangement: { mirrors: number; axes: { m: number; count: number }[] } | null;
+  /** The foam of a single wall; null when several are shown. */
+  foam: Foam | null;
+}
+
+/** The images of the wall k. */
+export interface Foam {
+  /** Films that meet along the edges of each kind: 3 at 120°, 4 at right angles … */
+  sheets: number[];
+  /** Whether edges meet four at a time, as from the centre of a tetrahedron; null if none meet. */
+  tetrahedral: boolean | null;
+  /** Numbers of cells, faces, edges and corners; null for an infinite group. */
+  counts: { cells: number; faces: number; edges: number; corners: number } | null;
+  /** Chambers in a cell; null when infinite. */
+  cell: number | null;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1036,4 +1089,5 @@ export interface Engine {
     generators: number[][],
   ): { value: number; digits: number } | null;
   knots(spec: AlgebraSpec, query: KnotsQuery): Knots;
+  films(spec: AlgebraSpec, generators: number[][], query: FilmsQuery): Films;
 }

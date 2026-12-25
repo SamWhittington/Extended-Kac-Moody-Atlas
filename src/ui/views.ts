@@ -2,6 +2,7 @@ import type { View } from './state';
 import geode from './assets/geode.jpg';
 import enamel from './assets/enamel.jpg';
 import knots from './assets/knots.jpg';
+import films from './assets/films.jpg';
 import cluster from './assets/cluster.jpg';
 import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
@@ -131,5 +132,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'The orbits of the Coxeter element as knots in four dimensions',
     icon: 'M7 5c6-3 12 2 9 7s-9 9-11 5s4-9 9-9s8 5 5 9s-9 3-11-2s-4-8-1-10',
     picture: knots,
+  },
+  {
+    view: 'films',
+    label: 'Soap films',
+    title: 'Foams of bubbles cut out by the mirrors of a reflection group',
+    icon: 'M9 4a6 6 0 1 0 .01 0M15.5 9.5a5 5 0 1 0 .01 0',
+    picture: films,
   },
 ];

@@ -25,6 +25,7 @@ import { geode } from './geometry/geode';
 import { enamel } from './geometry/enamel';
 import { limitDimension } from './geometry/dimension';
 import { knots } from './algebra/knots';
+import { films } from './geometry/films';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -68,6 +69,7 @@ export function createEngine(): Engine {
     enamel: (spec, roots) => enamel(rootGram(get(spec), roots)),
     limitDimension: (spec, roots) => dimension(`${specName(spec)}/${roots.join(';')}`, spec, roots),
     knots: (spec, query) => knots(get(spec), query),
+    films: (spec, roots, query) => films(rootGram(get(spec), roots), query),
   };
 }
 
