@@ -51,6 +51,10 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.clusterFan(...(args as Calls['clusterFan']));
     case 'geode':
       return engine.geode(...(args as Calls['geode']));
+    case 'enamel':
+      return engine.enamel(...(args as Calls['enamel']));
+    case 'limitDimension':
+      return engine.limitDimension(...(args as Calls['limitDimension']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }

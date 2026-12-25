@@ -1,6 +1,7 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
 import { GEODE, GEODE_CHOICES, type GeodeOptions } from './options/geode';
+import { ENAMEL, ENAMEL_CHOICES, type EnamelOptions } from './options/enamel';
 import { CLUSTER, CLUSTER_CHOICES, type ClusterOptions } from './options/cluster';
 import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
 import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
@@ -21,6 +22,7 @@ interface MoreOptions {
   toda: TodaOptions;
   cluster: ClusterOptions;
   geode: GeodeOptions;
+  enamel: EnamelOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -121,6 +123,7 @@ const MORE: MoreOptions = {
   toda: TODA,
   cluster: CLUSTER,
   geode: GEODE,
+  enamel: ENAMEL,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -293,6 +296,7 @@ const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   toda: TODA_CHOICES,
   cluster: CLUSTER_CHOICES,
   geode: GEODE_CHOICES,
+  enamel: ENAMEL_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

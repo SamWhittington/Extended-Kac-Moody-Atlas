@@ -39,6 +39,8 @@ export interface Calls {
   toda: [AlgebraSpec];
   clusterFan: [AlgebraSpec, number[][], FanQuery];
   geode: [AlgebraSpec, number[][]];
+  enamel: [AlgebraSpec, number[][]];
+  limitDimension: [AlgebraSpec, number[][]];
 }
 
 export type Method = keyof Calls;

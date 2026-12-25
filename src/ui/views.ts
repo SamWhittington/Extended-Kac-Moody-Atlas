@@ -1,5 +1,6 @@
 import type { View } from './state';
 import geode from './assets/geode.jpg';
+import enamel from './assets/enamel.jpg';
 import cluster from './assets/cluster.jpg';
 import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
@@ -115,5 +116,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'A solid ball of space, cut open to show its cells',
     icon: 'M4 15l3-9l6-3l6 4l1 8l-5 6l-7 0zM9 13l3-5l5 3l-1 6l-5 1z',
     picture: geode,
+  },
+  {
+    view: 'enamel',
+    label: 'Gold and enamel',
+    title: 'The sphere at infinity as a jewel, with the limit set in gold',
+    icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3c-3 4-3 6 0 9s3 5 0 9M4.5 8c4 1 5 2 7.5 4c2.5 2 4.5 3 7.5 4',
+    picture: enamel,
   },
 ];

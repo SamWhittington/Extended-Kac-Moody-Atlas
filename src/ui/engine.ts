@@ -2,8 +2,19 @@ import { useEffect, useState } from 'react';
 import { AbortError, EngineLane } from '../worker/client';
 import type { Calls, Method, Result } from '../worker/protocol';
 
-/** Fast queries (algebra data, subgroups) and scenes run in separate workers. */
-const lanes = { info: new EngineLane(), scene: new EngineLane() };
+let third: EngineLane | null = null;
+
+/**
+ * Fast queries (algebra data, subgroups) and scenes run in separate workers, and long ones that no
+ * picture waits for in a third, started when it is first wanted.
+ */
+const lanes = {
+  info: new EngineLane(),
+  scene: new EngineLane(),
+  get aside() {
+    return (third ??= new EngineLane());
+  },
+};
 
 export interface Query<M extends Method> {
   /** The latest result; it stays available while the next one is computed. */

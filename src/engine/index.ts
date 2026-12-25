@@ -22,6 +22,8 @@ import { theta } from './algebra/theta';
 import { toda } from './algebra/toda';
 import { clusterFan } from './algebra/cluster';
 import { geode } from './geometry/geode';
+import { enamel } from './geometry/enamel';
+import { limitDimension } from './geometry/dimension';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -31,6 +33,10 @@ export function createEngine(): Engine {
   const groups = memo(
     (_: string, spec: AlgebraSpec, size: 3 | 4) => findSubgroups(get(spec), size),
     16,
+  );
+  const dimension = memo(
+    (_: string, spec: AlgebraSpec, roots: number[][]) => limitDimension(rootGram(get(spec), roots)),
+    64,
   );
   return {
     describe: (spec) => info(specName(spec), spec),
@@ -58,6 +64,8 @@ export function createEngine(): Engine {
     toda: (spec) => toda(get(spec)),
     clusterFan: (spec, roots, query) => clusterFan(rootGram(get(spec), roots), query),
     geode: (spec, roots) => geode(rootGram(get(spec), roots)),
+    enamel: (spec, roots) => enamel(rootGram(get(spec), roots)),
+    limitDimension: (spec, roots) => dimension(`${specName(spec)}/${roots.join(';')}`, spec, roots),
   };
 }
 

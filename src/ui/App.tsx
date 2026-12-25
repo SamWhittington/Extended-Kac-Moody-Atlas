@@ -22,6 +22,7 @@ const ModularView = lazy(() => import('./views/modular/ModularView'));
 const TodaView = lazy(() => import('./views/toda/TodaView'));
 const ClusterView = lazy(() => import('./views/cluster/ClusterView'));
 const GeodeView = lazy(() => import('./views/geode/GeodeView'));
+const EnamelView = lazy(() => import('./views/enamel/EnamelView'));
 
 export function App() {
   const [initialHash] = useState(() => window.location.hash);
@@ -83,6 +84,7 @@ export function App() {
               {state.view === 'toda' && <TodaView {...view} options={state.toda} />}
               {state.view === 'cluster' && <ClusterView {...view} options={state.cluster} />}
               {state.view === 'geode' && <GeodeView {...view} options={state.geode} />}
+              {state.view === 'enamel' && <EnamelView {...view} options={state.enamel} />}
             </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}
