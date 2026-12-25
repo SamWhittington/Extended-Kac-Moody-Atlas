@@ -77,6 +77,7 @@ Then open http://localhost:5173 in your browser.
 | `npm run preview`  | Serve the built site locally            |
 | `npm test`         | Run the unit tests                      |
 | `npm run test:e2e` | Run the end-to-end tests in Chromium    |
+| `npm run test:ci`  | Run all that GitHub runs, and slower    |
 | `npm run lint`     | Check the code with ESLint and Prettier |
 
 The end-to-end tests need a browser the first time: `npx playwright install chromium`.

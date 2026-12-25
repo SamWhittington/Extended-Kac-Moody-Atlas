@@ -73,6 +73,13 @@ rank.
 control, URL state, hover descriptions and the explanations, and fails on any console error. The
 tests use software WebGL so that they run on machines without a GPU.
 
+`npm run test:ci` runs what GitHub runs on a push, and is the test to pass before one. It reads the
+commands from the workflow and runs them on a clean checkout of the last commit, with the time limits
+and the number of workers of CI. On a Mac the browser tests are held to the slow cores, where they
+take about twice as long as on GitHub, half an hour in all. A test that depends on the speed of the
+machine shows there, and one that passes only at its second try counts as failed. What it cannot show is where Linux itself draws differently: fonts, and the
+rounding of single pixels.
+
 ## Deployment
 
 `npm run build` writes a static site to `dist/` with relative paths, so it can be served from

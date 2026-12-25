@@ -11,6 +11,8 @@ export default defineConfig({
   expect: { timeout: process.env.CI ? 60_000 : 30_000 },
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  // As many as a runner's four cores get by default, wherever CI is imitated (scripts/ci.mjs).
+  workers: process.env.CI ? 2 : undefined,
   // On CI each failure also becomes an annotation on the run, readable without its logs.
   reporter: process.env.CI ? [['github'], ['line']] : 'list',
   use: {
