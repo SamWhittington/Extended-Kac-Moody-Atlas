@@ -1,21 +1,8 @@
 /** The light cone: its controls, what it states about the roots, and how it moves. */
 import { expect, test, type Page } from '@playwright/test';
+import { atRest, canvas, changed, restsAs, tooltip, watchErrors } from './picture';
 
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  return errors;
-}
-
-// Software GL on a busy machine can take seconds to draw the first picture.
-const LOAD = { timeout: 15_000 };
-
-const canvas = (page: Page) => page.locator('main canvas');
 const slider = (page: Page, name: string) => page.getByRole('slider', { name });
-const shot = (page: Page) => canvas(page).screenshot();
 /** The centre of the free part of the picture. */
 async function centre(page: Page) {
   const box = (await canvas(page).boundingBox())!;
@@ -24,14 +11,7 @@ async function centre(page: Page) {
 /** Stop the slow rotation, so that the picture stands still unless something moves it. */
 async function standStill(page: Page) {
   await page.getByRole('checkbox', { name: 'Rotate' }).uncheck({ force: true });
-  let before = await shot(page);
-  await expect
-    .poll(async () => {
-      await page.waitForTimeout(500);
-      return before.equals((before = await shot(page)));
-    })
-    .toBe(true);
-  return before;
+  return atRest(page);
 }
 async function drag(page: Page, dx: number, dy: number) {
   const { x, y } = await centre(page);
@@ -48,7 +28,7 @@ test('AE3: the kinds of roots, the height, and roots named on hover', async ({ p
   await page.goto('/#A1+1/lightcone');
   await expect(
     page.getByText('66 real, 42 null, 319 imaginary positive roots to height 26'),
-  ).toBeVisible(LOAD);
+  ).toBeVisible();
   await expect(page.getByText('5,593')).toBeVisible();
 
   // Three simple roots, α1 + α0 + α-1 … at the lowest height, and the slider in the URL.
@@ -60,13 +40,12 @@ test('AE3: the kinds of roots, the height, and roots named on hover', async ({ p
 
   await standStill(page);
   const { x, y } = await centre(page);
-  const tip = page.locator('[class*=tooltip]');
   const seen = new Set<string>();
   for (let dy = -230; dy <= 200 && seen.size < 3; dy += 14)
     for (let dx = -200; dx <= 200 && seen.size < 3; dx += 16) {
       await page.mouse.move(x + dx, y + dy);
-      if (!(await tip.count())) continue;
-      const [root, facts] = (await tip.innerText()).split('\n');
+      const [root, facts] = (await tooltip(page)).split('\n');
+      if (!facts) continue;
       const [, kind, norm, mult] =
         /^(real|null|imaginary) · \(β, β\) = (\S+) · height \d+ · multiplicity (\S+)$/.exec(facts)!;
       if (seen.has(kind)) continue;
@@ -88,7 +67,7 @@ test('turning, boosting and flattening, and back by a double click', async ({ pa
   test.slow();
   const errors = watchErrors(page);
   await page.goto('/#A1+1/lightcone');
-  await expect(page.getByText(/positive roots to height 26/)).toBeVisible(LOAD);
+  await expect(page.getByText(/positive roots to height 26/)).toBeVisible();
   const { x, y } = await centre(page);
   await page.getByRole('button', { name: 'Boost' }).click();
   await expect(page).toHaveURL(/drag=boost/);
@@ -103,7 +82,7 @@ test('turning, boosting and flattening, and back by a double click', async ({ pa
   await drag(page, 90, 30);
   await page.keyboard.up('Shift');
   await expect(page.getByText(/Boosted by/)).toHaveCount(0);
-  expect((await shot(page)).equals(rest)).toBe(false);
+  await changed(page, rest);
 
   await drag(page, 130, 0);
   // 130 pixels are a rapidity of one half: tanh 0.5 = 0.462.
@@ -119,24 +98,22 @@ test('turning, boosting and flattening, and back by a double click', async ({ pa
   await page.mouse.dblclick(x, y);
   await expect(page.getByText(/Boosted by/)).toHaveCount(0);
   await page.mouse.move(5, 5);
-  await expect.poll(async () => (await shot(page)).equals(rest), LOAD).toBe(true);
+  await restsAs(page, rest);
 
   // The disk: imaginary roots inside, and the real roots as mirrors named on hover.
   await slider(page, 'Flatten').fill('100');
   await expect(page).toHaveURL(/flat=100/);
-  await page.waitForTimeout(1500);
-  const tip = page.locator('[class*=tooltip]');
+  await atRest(page);
   let mirror = '';
-  for (let dx = -200; dx <= 200 && !mirror; dx += 7) {
+  for (let dx = -200; dx <= 200 && !mirror.includes('real'); dx += 7) {
     await page.mouse.move(x + dx, y - 120);
-    if ((await tip.count()) && (await tip.innerText()).includes('real'))
-      mirror = await tip.innerText();
+    mirror = await tooltip(page);
   }
   expect(mirror).toContain('(β, β) = 2');
-  const disk = await shot(page);
+  const disk = await atRest(page);
   await drag(page, 60, 40);
   await expect(page.getByText(/Boosted by/)).toBeVisible();
-  expect((await shot(page)).equals(disk)).toBe(false);
+  await changed(page, disk);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
@@ -145,25 +122,23 @@ test('cylinders, spheres and every kind of slice', async ({ page }) => {
   const errors = watchErrors(page);
   // Affine: real roots round the null line, δ at height 6 for G2.
   await page.goto('/#G2+0/lightcone?height=12');
-  await expect(page.getByText(/\(2, 3, 6\) round the null line · \d+ real, 2 null/)).toBeVisible(
-    LOAD,
-  );
+  await expect(page.getByText(/\(2, 3, 6\) round the null line · \d+ real, 2 null/)).toBeVisible();
   await page.getByRole('button', { name: 'Shear' }).click();
   await drag(page, 100, 0);
   await expect(page.getByText(/Sheared: the plane has moved by/)).toBeVisible();
 
   // Finite: the nine positive roots of B3, and no height to choose.
   await page.goto('/#B3/lightcone');
-  await expect(page.getByText('(2, 3, 4) in Euclidean space · 9 real positive roots')).toBeVisible(
-    LOAD,
-  );
+  await expect(
+    page.getByText('(2, 3, 4) in Euclidean space · 9 real positive roots'),
+  ).toBeVisible();
   await expect(slider(page, 'Height')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Tilt' })).toBeVisible();
 
   // One slice of each kind in the list, down to those whose mirrors never meet.
   await page.goto('/#E8+2/lightcone');
   const items = page.getByRole('option');
-  await expect(items.first()).toBeVisible(LOAD);
+  await expect(items.first()).toBeVisible();
   const kinds = await items.evaluateAll((els) =>
     els.map((el) => el.querySelector('[class*=meta]')!.textContent!),
   );
@@ -172,12 +147,12 @@ test('cylinders, spheres and every kind of slice', async ({ page }) => {
     const symbol = await item.locator('[class*=name]').evaluate((e) => e.firstChild!.textContent!);
     await item.click();
     await expect(page.getByText(`${symbol} `, { exact: false }).last()).toBeVisible();
-    await expect(page.getByText(/real.* positive roots/)).toBeVisible(LOAD);
+    await expect(page.getByText(/real.* positive roots/)).toBeVisible();
     await page.waitForTimeout(150);
   }
 
   // Too few roots for three dimensions: the view says so.
   await page.goto('/#A2/lightcone');
-  await expect(page.getByText(/span fewer than three dimensions/)).toBeVisible(LOAD);
+  await expect(page.getByText(/span fewer than three dimensions/)).toBeVisible();
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });

@@ -17,20 +17,17 @@ const VIEWS = [
   'cluster',
 ];
 
-// Software GL in the test browser can keep the page busy for seconds after a costly picture.
-const LOAD = { timeout: 15_000 };
-
 for (const view of VIEWS) {
   test(`${view}: an explanation that folds away and stays folded`, async ({ page }) => {
     test.slow();
     await page.goto(`/#A1+2/${view}`);
     const about = page.locator('main [data-open] details');
-    await expect(about).toHaveAttribute('open', '', LOAD);
+    await expect(about).toHaveAttribute('open', '');
     await expect(about.locator('p').first()).toBeVisible();
     await about.locator('summary').click();
     await expect(about).not.toHaveAttribute('open');
     await page.reload();
-    await expect(page.locator('main [data-open] details')).not.toHaveAttribute('open', LOAD);
+    await expect(page.locator('main [data-open] details')).not.toHaveAttribute('open');
   });
 }
 
@@ -58,7 +55,7 @@ for (const url of [
   test(`${url}: every visible control has a hover description`, async ({ page }) => {
     test.slow();
     await page.goto(`/#${url}`);
-    await expect(page.locator('main [data-open]')).toBeVisible(LOAD);
+    await expect(page.locator('main [data-open]')).toBeVisible();
     await page.waitForTimeout(500);
     const bare = await page.evaluate(() =>
       [...document.querySelectorAll('button, summary, input, select, a, [role=button]')]

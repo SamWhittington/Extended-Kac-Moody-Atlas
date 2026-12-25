@@ -1,16 +1,7 @@
 /** The Toda waves view: every control, the masses against known values, and the waves themselves. */
 import { expect, test, type Page } from '@playwright/test';
+import { PATIENT, atRest, none, watchErrors } from './picture';
 
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  return errors;
-}
-
-const none = (errors: string[]) => expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 const main = (page: Page) => page.locator('main');
 const status = (page: Page) => main(page).locator('[class*=status]');
 const picture = (page: Page) => page.getByRole('img', { name: /Waves of the Toda/ });
@@ -20,7 +11,7 @@ const masses = (page: Page) =>
 const timeOf = async (page: Page) =>
   Number(/t = ([\d.]+)/.exec(await status(page).innerText())![1]);
 const reaches = (page: Page, t: number) =>
-  expect.poll(() => timeOf(page), { timeout: 40_000 }).toBeGreaterThan(t);
+  expect.poll(() => timeOf(page), { timeout: 150_000 }).toBeGreaterThan(t);
 
 /** The brightness of the picture along the row through its middle, from the centre leftwards. */
 async function profile(page: Page): Promise<{ light: number[]; unit: number }> {
@@ -92,7 +83,7 @@ test('a drop spreads at the speed of light, and no faster', async ({ page }) => 
   await reaches(page, 6);
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page).toHaveURL(/play=false/);
-  await page.waitForTimeout(300);
+  await atRest(page);
   const t = await timeOf(page);
   const { light, unit } = await profile(page);
   const lit = light.map((x) => x > 70);
@@ -114,17 +105,18 @@ test('drops fall where one clicks, and the start comes back', async ({ page }) =
   await page.goto('/#G2/toda?play=false');
   await expect(status(page)).toContainText('2 fields of G₂');
   // Begun while held still, the first drops have already met.
-  await expect.poll(() => timeOf(page), { timeout: 20_000 }).toBeGreaterThan(6);
+  await expect.poll(() => timeOf(page), PATIENT).toBeGreaterThan(6);
   const box = (await picture(page).boundingBox())!;
   const at = { x: Math.round(box.x + 90), y: Math.round(box.y + 90) };
   const spot = () =>
     page.screenshot({ clip: { x: at.x - 12, y: at.y - 12, width: 24, height: 24 } });
+  await atRest(page);
   const before = await spot();
   expect(before.equals(await spot())).toBe(true);
   await page.mouse.click(at.x, at.y);
-  await expect.poll(async () => (await spot()).equals(before)).toBe(false);
+  await expect.poll(async () => (await spot()).equals(before), PATIENT).toBe(false);
   await page.mouse.dblclick(at.x + 400, at.y + 300);
-  await expect.poll(async () => (await spot()).equals(before), { timeout: 20_000 }).toBe(true);
+  await expect.poll(async () => (await spot()).equals(before), PATIENT).toBe(true);
   await page.getByRole('button', { name: 'Play' }).click();
   // Drawing with the pointer leaves a trail.
   await page.mouse.move(at.x, at.y + 200);
@@ -166,7 +158,7 @@ test('where less motion is asked for, the waves stand still until let go', async
   const errors = watchErrors(page);
   await page.goto('/#B3/toda');
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
-  await expect.poll(() => timeOf(page), { timeout: 20_000 }).toBeGreaterThan(6);
+  await expect.poll(() => timeOf(page), PATIENT).toBeGreaterThan(6);
   await page.getByRole('button', { name: 'Play' }).click();
   await reaches(page, 6.8);
   none(errors);

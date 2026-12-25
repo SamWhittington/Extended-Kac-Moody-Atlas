@@ -1,16 +1,7 @@
 /** The Modular forms view: every control, with the numbers on screen against known values. */
 import { expect, test, type Page } from '@playwright/test';
+import { atRest, changed, none, restsAs, watchErrors } from './picture';
 
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  return errors;
-}
-
-const none = (errors: string[]) => expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 const main = (page: Page) => page.locator('main');
 const picture = (page: Page) => page.getByRole('img', { name: /root lattice of/ });
 const tip = (page: Page) => main(page).locator('[class*=tooltip]');
@@ -73,6 +64,7 @@ test('the value under the pointer is that of E₄, and has the colour of its pha
   await expect(tip(page)).toContainText(/∠ −?1(80\.0|79\.\d)°/);
   // Cream or gold where Θ is positive, dark blue where it is negative.
   await page.mouse.move(5, 5);
+  await atRest(page);
   const [red, , blue] = await colourAt(page, Math.round(x + 0.2 * r), Math.round(y));
   expect(red).toBeGreaterThan(1.3 * blue);
   const below = await colourAt(page, Math.round(x), Math.round(y - 1.25 * zero * r));
@@ -107,24 +99,16 @@ test('the rosette: petals, enlarging the rim, turning, and back', async ({ page 
   await page.goto('/#E8/modular');
   await expect(status(page).getByText('with q = z6')).toBeVisible();
   const { x, y, r } = await disk(page);
-  const canvas = picture(page).locator('canvas');
-  const shot = () => canvas.screenshot();
-  // A sharp frame follows when the picture comes to rest: settled is the same for a while.
-  let before = await shot();
-  const same = async () => {
-    await page.waitForTimeout(700);
-    return before.equals((before = await shot()));
-  };
-  await expect.poll(same, { timeout: 15_000 }).toBe(true);
+  const before = await atRest(page);
   // The wheel near the rim takes hold of it: far down, Im τ is small.
   await page.mouse.move(x + 0.985 * r * Math.cos(0.4), y - 0.985 * r * Math.sin(0.4));
   for (let k = 0; k < 8; k++) await page.mouse.wheel(0, -1000);
   await page.mouse.move(x + 0.9 * r * Math.cos(0.4), y - 0.9 * r * Math.sin(0.4));
   await expect(tip(page)).toContainText(/× 10⁻[⁵⁶⁷]i/);
-  expect((await shot()).equals(before)).toBe(false);
+  await changed(page, before);
   await page.mouse.dblclick(x, y);
   await page.mouse.move(5, 5);
-  await expect.poll(async () => (await shot()).equals(before), { timeout: 15_000 }).toBe(true);
+  await restsAs(page, before);
   // Turned by a third with the shift key, the six petals change places but the picture does not.
   await page.keyboard.down('Shift');
   await page.mouse.move(x + 200, y);
@@ -132,7 +116,7 @@ test('the rosette: petals, enlarging the rim, turning, and back', async ({ page 
   await page.mouse.move(x + 140, y - 140, { steps: 4 });
   await page.mouse.up();
   await page.keyboard.up('Shift');
-  await expect.poll(async () => (await shot()).equals(before)).toBe(false);
+  await changed(page, before);
   none(errors);
 });
 

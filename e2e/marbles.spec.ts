@@ -1,38 +1,16 @@
 /** The view 'Marble packings', driven as a user would. */
 import { expect, test, type Page } from '@playwright/test';
+import { atRest, canvas, changed, frames, restsAs, tooltip, watchErrors } from './picture';
 
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  return errors;
-}
-
-const canvas = (page: Page) => page.locator('main canvas');
 const status = (page: Page) => page.locator('main [class*=status]');
 const toggle = (page: Page, name: string) => page.locator('main label', { hasText: name });
-const picture = (page: Page) => canvas(page).screenshot();
-/** The picture once it no longer changes, as bytes: a diff of images would be megabytes. */
-async function settled(page: Page): Promise<Buffer> {
-  let before = await picture(page);
-  await expect
-    .poll(async () => before.equals((before = await picture(page))), { timeout: 25_000 })
-    .toBe(true);
-  return before;
-}
 /** Stop the rotation and go back to the start, by a double click beside the packing. */
-async function atRest(page: Page): Promise<Buffer> {
+async function stopped(page: Page): Promise<Buffer> {
   await toggle(page, 'Rotate').click();
   const box = (await canvas(page).boundingBox())!;
   await page.mouse.dblclick(box.x + 30, box.y + 40);
-  // A frame can take a while by software, and until it is drawn the picture stands still too.
-  await page.waitForTimeout(1200);
-  return settled(page);
+  return atRest(page);
 }
-const changed = (page: Page, from: Buffer) =>
-  expect.poll(async () => (await picture(page)).equals(from), { timeout: 25_000 }).toBe(false);
 
 test('packs balls, disks or a lattice, as the algebra is', async ({ page }) => {
   test.slow();
@@ -61,7 +39,7 @@ test('cut, engraving, zoom and turning', async ({ page }) => {
   test.slow();
   const errors = watchErrors(page);
   await page.goto('/#G2+2/marbles');
-  const home = await atRest(page);
+  const home = await stopped(page);
   await page.getByRole('slider', { name: 'Cut open' }).fill('0');
   await expect(page).toHaveURL(/cut=0/);
   await changed(page, home);
@@ -71,20 +49,20 @@ test('cut, engraving, zoom and turning', async ({ page }) => {
   await expect(page).toHaveURL(/engraved=false/);
   await changed(page, home);
   await toggle(page, 'Engraving').click();
-  await expect.poll(async () => (await picture(page)).equals(home), { timeout: 25_000 }).toBe(true);
+  await restsAs(page, home);
   const box = (await canvas(page).boundingBox())!;
   const [x, y] = [box.x + (box.width - 314) / 2, box.y + box.height / 2];
   await page.mouse.move(x - 120, y + 60);
   for (let k = 0; k < 6; k++) await page.mouse.wheel(0, -500);
   await changed(page, home);
-  const deep = await settled(page);
+  const deep = await atRest(page);
   await page.mouse.down();
   await page.mouse.move(x - 60, y + 90, { steps: 4 });
   await page.mouse.up();
   await changed(page, deep);
   await page.mouse.dblclick(x, y);
   await page.mouse.move(box.x + 30, box.y + 40);
-  await expect.poll(async () => (await picture(page)).equals(home), { timeout: 25_000 }).toBe(true);
+  await restsAs(page, home);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
@@ -103,7 +81,7 @@ test('a click turns the packing inside out, and the shell is kept in the link', 
   await page.getByRole('group', { name: 'Colour' }).getByRole('button', { name: 'Weight' }).click();
   await expect(page).toHaveURL(/colour=kind/);
   for (const name of names) await expect(status(page)).toContainText(`W·${name}`);
-  const home = await atRest(page);
+  const home = await stopped(page);
 
   // Look for a marble of the other kind, by its name on hover.
   const box = (await canvas(page).boundingBox())!;
@@ -113,8 +91,8 @@ test('a click turns the packing inside out, and the shell is kept in the link', 
   for (let dy = -240; dy <= 240 && !found; dy += 30) {
     for (let dx = -240; dx <= 240 && !found; dx += 30) {
       await page.mouse.move(cx + dx, cy + dy);
-      if ((await tip.count()) && (await tip.innerText()).includes(names[1]))
-        found = [cx + dx, cy + dy];
+      await frames(page); // or the marble named may still be the one before
+      if ((await tooltip(page)).includes(names[1])) found = [cx + dx, cy + dy];
     }
   }
   expect(found).not.toBeNull();
@@ -122,13 +100,13 @@ test('a click turns the packing inside out, and the shell is kept in the link', 
     /the image of the weight by a word of length \d+|the weight itself/,
   );
   await page.mouse.click(...found!);
-  await expect(page).toHaveURL(/shell=1/, { timeout: 25_000 });
+  await expect(page).toHaveURL(/shell=1/);
   await expect(shells.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await changed(page, home);
   await shells.first().click();
   await expect(page).not.toHaveURL(/shell=/);
   await page.mouse.move(box.x + 30, box.y + 40);
-  await expect.poll(async () => (await picture(page)).equals(home), { timeout: 25_000 }).toBe(true);
+  await restsAs(page, home);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
@@ -136,18 +114,16 @@ test('the slice moves through a lattice of more than three dimensions', async ({
   test.slow();
   const errors = watchErrors(page);
   await page.goto('/#E8/marbles');
-  const start = await atRest(page);
+  const start = await stopped(page);
   await page.getByRole('slider', { name: 'Slice' }).fill('35');
   await expect(page).toHaveURL(/slice=35/);
   await changed(page, start);
   await toggle(page, 'Glide').click();
-  await expect(page).not.toHaveURL(/slice=35/, { timeout: 25_000 });
+  await expect(page).not.toHaveURL(/slice=35/);
   // Taking hold of the slider ends the glide.
   await page.getByRole('slider', { name: 'Slice' }).fill('0');
   await expect(page.getByRole('checkbox', { name: 'Glide' })).not.toBeChecked();
-  await expect
-    .poll(async () => (await picture(page)).equals(start), { timeout: 25_000 })
-    .toBe(true);
+  await restsAs(page, start);
   // Three dimensions or fewer are seen whole: there is no slice to move.
   await page.goto('/#A3+0/marbles');
   await expect(status(page)).toContainText('Each marble touches 12 others');

@@ -1,30 +1,9 @@
 /** The view 'Inside the honeycomb', driven as a user would. */
 import { expect, test, type Page } from '@playwright/test';
+import { atRest, canvas, changed, moves, picture, restsAs, watchErrors } from './picture';
 
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  return errors;
-}
-
-const canvas = (page: Page) => page.locator('main canvas');
 const status = (page: Page) => page.locator('main [class*=status]');
 const toggle = (page: Page, name: string) => page.locator('main label', { hasText: name });
-
-/** The picture; compared as bytes with a boolean result, since a diff would be megabytes. */
-const picture = (page: Page) => canvas(page).screenshot();
-async function settled(page: Page): Promise<Buffer> {
-  let before = await picture(page);
-  await expect
-    .poll(async () => before.equals((before = await picture(page))), { timeout: 20_000 })
-    .toBe(true);
-  return before;
-}
-const changed = (page: Page, from: Buffer) =>
-  expect.poll(async () => (await picture(page)).equals(from), { timeout: 20_000 }).toBe(false);
 
 test('names the honeycomb of every kind of algebra', async ({ page }) => {
   test.slow();
@@ -81,7 +60,7 @@ test('look, fly, roll and come back', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#G2+1/honeycomb');
   await toggle(page, 'Sway').click();
-  const home = await settled(page);
+  const home = await atRest(page);
   const box = (await canvas(page).boundingBox())!;
   const [x, y] = [box.x + box.width * 0.35, box.y + box.height / 2];
   await page.mouse.move(x, y);
@@ -89,24 +68,24 @@ test('look, fly, roll and come back', async ({ page }) => {
   await page.mouse.move(x + 90, y + 30, { steps: 5 });
   await page.mouse.up();
   await changed(page, home);
-  const looked = await settled(page);
+  const looked = await atRest(page);
   await page.mouse.wheel(0, -240);
   await changed(page, looked);
-  const flown = await settled(page);
   for (const key of ['w', 'ArrowLeft', 'e']) {
+    const before = await atRest(page);
     await page.keyboard.down(key);
-    await page.waitForTimeout(250);
+    await moves(page, before);
     await page.keyboard.up(key);
+    await changed(page, before);
   }
-  await changed(page, flown);
   await page.keyboard.down('Shift');
   await page.mouse.down();
   await page.mouse.move(x + 60, y + 120, { steps: 5 });
   await page.mouse.up();
   await page.keyboard.up('Shift');
-  await settled(page);
+  await atRest(page);
   await page.mouse.dblclick(x, y);
-  await expect.poll(async () => (await picture(page)).equals(home), { timeout: 20_000 }).toBe(true);
+  await restsAs(page, home);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
@@ -115,15 +94,15 @@ test('the ride along the Coxeter axis, and the look of the beams', async ({ page
   const errors = watchErrors(page);
   await page.goto('/#G2+1/honeycomb');
   await toggle(page, 'Sway').click();
-  const still = await settled(page);
+  const still = await atRest(page);
   await toggle(page, 'Ride the Coxeter axis').click();
   await expect(page).toHaveURL(/ride=true/);
   await expect(status(page)).toContainText('moves along its axis by log λ = 0.5435');
-  await changed(page, still);
+  await moves(page, still);
   await toggle(page, 'Ride the Coxeter axis').click();
   await toggle(page, 'Axes').click();
   await expect(page).toHaveURL(/axes=false/);
-  const plain = await settled(page);
+  const plain = await atRest(page);
   await page.getByRole('slider', { name: 'Beams' }).fill('180');
   await expect(page).toHaveURL(/beams=180/);
   await changed(page, plain);
@@ -178,9 +157,8 @@ test('on a phone one flies with buttons', async ({ browser }) => {
   const box = (await forward.boundingBox())!;
   await page.mouse.move(box.x + 20, box.y + 20);
   await page.mouse.down();
-  await page.waitForTimeout(300);
+  await moves(page, before);
   await page.mouse.up();
-  await changed(page, before);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
   await context.close();
 });

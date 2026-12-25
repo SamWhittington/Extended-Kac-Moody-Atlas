@@ -1,20 +1,7 @@
 /** The cluster fans: clusters counted, mutations followed, and every control. */
 import { expect, test, type Page } from '@playwright/test';
+import { atRest, canvas, changed, restsAs, watchErrors } from './picture';
 
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  return errors;
-}
-
-// Software GL on a busy machine can take seconds to draw the first picture.
-const LOAD = { timeout: 15_000 };
-
-const canvas = (page: Page) => page.locator('main canvas');
-const shot = (page: Page) => canvas(page).screenshot();
 const card = (page: Page) => page.getByRole('figure', { name: 'The seed picked out' });
 const mutate = (page: Page, k: number) => page.getByRole('button', { name: `mutate at ${k}` });
 /** The three cluster variables of the seed picked out. */
@@ -23,20 +10,6 @@ const variables = (page: Page) => card(page).locator('dd').allInnerTexts();
 async function centre(page: Page) {
   const box = (await canvas(page).boundingBox())!;
   return { x: box.x + (box.width - 314) / 2, y: box.y + box.height / 2 };
-}
-/** Under software GL a frame may take a second on a busy machine, and several must agree. */
-const SETTLE = { timeout: 40_000 };
-
-/** A picture that no longer changes. */
-async function settled(page: Page) {
-  let before = await shot(page);
-  await expect
-    .poll(async () => {
-      await page.waitForTimeout(500);
-      return before.equals((before = await shot(page)));
-    }, SETTLE)
-    .toBe(true);
-  return before;
 }
 
 test('finite types close up, whichever way the arrows point', async ({ page }) => {
@@ -49,7 +22,7 @@ test('finite types close up, whichever way the arrows point', async ({ page }) =
     ['E8', 'finite type: 14 clusters of 9 variables'],
   ]) {
     await page.goto(`/#${name}/cluster`);
-    await expect(page.getByText(text)).toBeVisible(LOAD);
+    await expect(page.getByText(text)).toBeVisible();
     const arrows = page.getByRole('group', { name: 'Arrows' }).getByRole('button');
     await expect(arrows).toHaveCount(2);
     await arrows.first().click();
@@ -64,7 +37,7 @@ test('finite types close up, whichever way the arrows point', async ({ page }) =
 test('mutating: there and back, and once round the pentagon', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#A3/cluster');
-  await expect(card(page).getByText('The first seed')).toBeVisible(LOAD);
+  await expect(card(page).getByText('The first seed')).toBeVisible();
   expect(await variables(page)).toEqual(['x₁', 'x₂', 'x₃']);
   await mutate(page, 1).click();
   await expect(card(page).getByText('1 mutation away')).toBeVisible();
@@ -102,11 +75,11 @@ test('AE3: picking and naming triangles, turning, zooming and coming back', asyn
   await page.goto('/#A1+1/cluster');
   await expect(
     page.getByText('indefinite type: the 12,000 largest of infinitely many clusters'),
-  ).toBeVisible(LOAD);
+  ).toBeVisible();
   await expect(page.getByText('Coxeter element c = s₁s₀s₋₁')).toBeVisible();
   const { x, y } = await centre(page);
   await page.mouse.move(5, 5);
-  const home = await settled(page);
+  const home = await atRest(page);
 
   await page.mouse.move(x + 230, y);
   const tip = page.locator('[class*=tooltip]');
@@ -125,11 +98,11 @@ test('AE3: picking and naming triangles, turning, zooming and coming back', asyn
   await page.mouse.up();
   await page.mouse.wheel(0, -500);
   await page.mouse.move(5, 5);
-  expect((await settled(page)).equals(home)).toBe(false);
+  expect((await atRest(page)).equals(home)).toBe(false);
   await page.mouse.dblclick(x, y);
   await page.mouse.move(5, 5);
   await expect(card(page).getByText('The first seed')).toBeVisible();
-  await expect.poll(async () => (await shot(page)).equals(home), LOAD).toBe(true);
+  await restsAs(page, home);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
@@ -139,7 +112,7 @@ test('every control, and the three kinds of slice', async ({ page }) => {
   await page.goto('/#A2+0/cluster');
   await expect(
     page.getByText('affine type: the 12,000 largest of infinitely many clusters'),
-  ).toBeVisible(LOAD);
+  ).toBeVisible();
   // A triangle of arrows may be turned one by one, but not into a cycle.
   const arrows = page.getByRole('group', { name: 'Arrows' }).getByRole('button');
   await expect(arrows).toHaveCount(3);
@@ -147,10 +120,10 @@ test('every control, and the three kinds of slice', async ({ page }) => {
   await arrows.nth(0).click();
   await expect(arrows.nth(1)).toBeEnabled();
 
-  const inside = await settled(page);
+  const inside = await atRest(page);
   await page.getByText('Tits cone', { exact: true }).click();
   await expect(page).toHaveURL(/tits=true/);
-  await expect.poll(async () => (await shot(page)).equals(inside), LOAD).toBe(false);
+  await changed(page, inside);
 
   await page.getByRole('slider', { name: 'Mutations' }).fill('3');
   await expect(page).toHaveURL(/steps=3/);
@@ -160,7 +133,7 @@ test('every control, and the three kinds of slice', async ({ page }) => {
   await page.getByRole('button', { name: 'Outside' }).click();
   await expect(page).toHaveURL(/from=outside/);
   await page.getByRole('checkbox', { name: 'Rotate' }).uncheck({ force: true });
-  await settled(page);
+  await atRest(page);
   await page.getByText('Grow', { exact: true }).click();
   await expect(page).toHaveURL(/grow=true/);
   await page.getByRole('button', { name: 'Inside' }).click();
@@ -168,15 +141,15 @@ test('every control, and the three kinds of slice', async ({ page }) => {
 
   // Another slice starts again from its own first cluster; so does another algebra.
   await page.goto('/#G2+1/cluster?seed=7');
-  await expect(card(page).getByText(/\d+ mutations? away/)).toBeVisible(LOAD);
+  await expect(card(page).getByText(/\d+ mutations? away/)).toBeVisible();
   await page.getByRole('option').nth(3).click();
-  await expect(card(page).getByText('The first seed')).toBeVisible(LOAD);
+  await expect(card(page).getByText('The first seed')).toBeVisible();
   await page.goto('/#G2+1/cluster?seed=7');
   await page.locator('aside').getByRole('button', { name: 'F', exact: true }).click();
   await expect(page).toHaveURL(/#F4\+1\/cluster$/);
-  await expect(card(page).getByText('The first seed')).toBeVisible(LOAD);
+  await expect(card(page).getByText('The first seed')).toBeVisible();
 
   await page.goto('/#A2/cluster');
-  await expect(page.getByText(/span fewer than three dimensions/)).toBeVisible(LOAD);
+  await expect(page.getByText(/span fewer than three dimensions/)).toBeVisible();
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });

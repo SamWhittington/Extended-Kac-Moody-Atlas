@@ -3,6 +3,7 @@
  * checked where it can be: counts, exponents and invariants against their known values.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { tooltip } from './picture';
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -203,10 +204,10 @@ test('nearest edges beyond finite type: chosen, kept in the URL, and not carried
   await expect(page.getByText(/^724 roots · 588 edges/)).toBeVisible();
   // Many roots: the depth is held back, as for every layout with a budget.
   await page.goto('/#A4+2/roots?depth=60&edges=nearest&orbits=false');
-  await expect(controls.getByText(/\(limit\)/)).toBeVisible({ timeout: 15_000 });
+  await expect(controls.getByText(/\(limit\)/)).toBeVisible();
   // The orbits too: the deeper ones of A1++++ outgrow exact arithmetic.
   await page.goto('/#A1+3/roots?edges=nearest&orbitDepth=12');
-  await expect(controls.getByText(/^\d+ \(limit\)$/)).toBeVisible({ timeout: 15_000 });
+  await expect(controls.getByText(/^\d+ \(limit\)$/)).toBeVisible();
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
@@ -277,7 +278,7 @@ test('the ball view: every tetrahedral group, depth and rotation', async ({ page
   await controls.getByRole('slider', { name: 'Reflection depth' }).fill('6');
   await expect(controls.getByText('6', { exact: true })).toBeVisible();
   // The reply waits behind the frame being drawn, which takes seconds in software GL under load.
-  await expect(page.getByRole('progressbar')).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
   const few = await mirrors();
   await controls.getByRole('slider', { name: 'Reflection depth' }).fill('16');
   await expect.poll(mirrors).toBeGreaterThan(few);
@@ -562,8 +563,7 @@ test('Weyl orbits: Table 2, and the parity that splits the long roots (Sect. 4.1
   for (let x = box.x + 120; x < box.x + box.width - 360 && !text; x += 9) {
     for (let y = box.y + 120; y < box.y + box.height - 120 && !text; y += 9) {
       await page.mouse.move(x, y);
-      const tip = page.locator('[class*=tooltip]');
-      if (await tip.count()) text = await tip.innerText();
+      text = await tooltip(page);
     }
   }
   expect(text).toMatch(
@@ -590,12 +590,11 @@ test('on a phone the sidebar is a drawer and the panel folds', async ({ browser 
 
 test('history: the back button restores the previous algebra and view', async ({ page }) => {
   // A light second view: in software WebGL a heavy one can hold the page for seconds.
-  const slow = { timeout: 15_000 };
   await page.goto('/#E8/roots');
   await page.goto('/#G2+1/spectrum');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('G₂⁺¹', slow);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('G₂⁺¹');
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('E₈', slow);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('E₈');
   await expect(page).toHaveURL(/#E8\/roots$/);
-  await expect(page.getByText('240 roots')).toBeVisible(slow);
+  await expect(page.getByText('240 roots')).toBeVisible();
 });

@@ -59,10 +59,14 @@ export class Stage {
 
   invalidate = (): void => {
     if (this.frame) return;
+    // The sharp frame of a picture at rest gives way to the one asked for.
+    clearTimeout(this.rest);
+    this.canvas.removeAttribute('data-still');
     this.frame = requestAnimationFrame((now) => {
       this.frame = 0;
       if (this.pace) return this.paced(this.pace, now);
       if (this.draw()) this.invalidate();
+      else this.markStill();
     });
   };
 
@@ -101,14 +105,20 @@ export class Stage {
     // The next frame the browser offers tells whether this one kept up.
     cancelAnimationFrame(this.watch);
     this.watch = requestAnimationFrame((next) => pace.took(next - now));
-    if (again) this.invalidate();
-    clearTimeout(this.rest);
-    if (!again && pace.moving < pace.still) {
-      this.rest = window.setTimeout(() => {
-        this.setScale(pace.still);
-        this.draw();
-      }, STILL_MS);
-    }
+    if (again) return this.invalidate();
+    // Drawing may itself have asked for another frame, which then brings the picture to rest.
+    if (this.frame) return;
+    if (pace.moving >= pace.still) return this.markStill();
+    this.rest = window.setTimeout(() => {
+      this.setScale(pace.still);
+      this.draw();
+      this.markStill();
+    }, STILL_MS);
+  }
+
+  /** `data-still` on the canvas tells tests and recordings that the last frame has been drawn. */
+  private markStill(): void {
+    this.canvas.toggleAttribute('data-still', !this.frame);
   }
 
   /** Wait for the graphics card, by reading back a pixel. */

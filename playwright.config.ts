@@ -5,9 +5,10 @@ const PORT = Number(process.env.PORT ?? 4173);
 
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 60_000,
+  // Shared CI runners draw by software on a few slow cores.
+  timeout: process.env.CI ? 180_000 : 60_000,
   // Software WebGL can keep the page busy for seconds, more so when several tests run at once.
-  expect: { timeout: 20_000 },
+  expect: { timeout: process.env.CI ? 60_000 : 30_000 },
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   // On CI each failure also becomes an annotation on the run, readable without its logs.

@@ -1,16 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-/** Fail on any uncaught error or console error. */
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  return errors;
-}
-
-const canvas = (page: Page) => page.locator('main canvas');
+import { expect, test } from '@playwright/test';
+import { atRest, canvas, changed, frames, restsAs, tooltip, watchErrors } from './picture';
 
 test('opens on the E8 root system', async ({ page }) => {
   const errors = watchErrors(page);
@@ -21,6 +10,7 @@ test('opens on the E8 root system', async ({ page }) => {
 });
 
 test('every view draws for finite, affine and extended algebras', async ({ page }) => {
+  test.slow();
   const errors = watchErrors(page);
   for (const name of ['B3', 'G2+0', 'E8+1', 'A1+2']) {
     for (const view of ['roots', 'disk', 'ball']) {
@@ -43,17 +33,14 @@ test('the disk follows the pointer and double-click resets it', async ({ page })
   await expect(page.getByText('acting on the hyperbolic plane')).toBeVisible();
   const box = (await canvas(page).boundingBox())!;
   const centre = { x: box.x + box.width * 0.35, y: box.y + box.height / 2 };
-  // Byte comparisons with a boolean result: a failing toEqual on images would diff megabytes.
-  const shot = () => canvas(page).screenshot();
-  let before = await shot();
-  await expect.poll(async () => before.equals((before = await shot()))).toBe(true); // settled
+  const before = await atRest(page);
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.down();
   await page.mouse.move(centre.x + 120, centre.y + 40, { steps: 8 });
   await page.mouse.up();
-  await expect.poll(async () => (await shot()).equals(before)).toBe(false);
+  await changed(page, before);
   await page.mouse.dblclick(centre.x, centre.y);
-  await expect.poll(async () => (await shot()).equals(before), { timeout: 10_000 }).toBe(true);
+  await restsAs(page, before);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
@@ -78,6 +65,8 @@ test('hovering a root names it', async ({ page }) => {
     for (let y = box.y + 40; y < box.y + box.height - 40; y += 12) {
       await page.mouse.move(x, y);
       if (await page.getByText('depth 0').isVisible()) {
+        await frames(page); // or the root named may still be the one before
+        if (!(await page.getByText('depth 0').isVisible())) continue;
         await expect(page.locator('main').getByText(/^−?α[₁₂]$/)).toBeVisible();
         return;
       }
@@ -126,9 +115,8 @@ test('the root graph of Fig. 2a names the Weyl word of a root on hover', async (
   for (let x = box.x + 200; x < box.x + 420 && !text; x += 4) {
     for (let y = box.y + 300; y < box.y + 480 && !text; y += 4) {
       await page.mouse.move(x, y);
-      const tip = page.locator('[class*=tooltip]');
-      if ((await tip.count()) && (await tip.innerText()).includes('w = '))
-        text = await tip.innerText();
+      const told = await tooltip(page);
+      if (told.includes('w = ')) text = told;
     }
   }
   // The displayed root must be w⁻¹α₁ for the displayed word (A1+1: α1, α0, α-1).
@@ -154,7 +142,7 @@ test('the root graph of Fig. 2a names the Weyl word of a root on hover', async (
 test('the planar reflection graph of Fig. 2b has the orbits of the paper', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#C3+1/roots?layout=force2d&depth=12&signed=false&edges=reflections');
-  await expect(page.getByText('320 roots · 536 edges')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('320 roots · 536 edges')).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Fill cells' })).toBeChecked();
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
