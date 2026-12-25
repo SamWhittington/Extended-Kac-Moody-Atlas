@@ -77,6 +77,47 @@ export const changed = (page: Page, from: Buffer) =>
 export const moves = (page: Page, from: Buffer) =>
   expect.poll(async () => (await picture(page)).equals(from), PATIENT).toBe(false);
 
+/** Where two pictures differ, and by how much, in words: a failure on CI shows no images. */
+async function difference(page: Page, a: Buffer, b: Buffer): Promise<string> {
+  if (a.equals(b)) return 'none';
+  return page.evaluate(
+    async (pngs) => {
+      const [p, q] = await Promise.all(
+        pngs.map(async (png) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${png}`;
+          await image.decode();
+          const c = document.createElement('canvas');
+          [c.width, c.height] = [image.width, image.height];
+          const g = c.getContext('2d')!;
+          g.drawImage(image, 0, 0);
+          return g.getImageData(0, 0, c.width, c.height);
+        }),
+      );
+      if (p.width !== q.width || p.height !== q.height)
+        return `${p.width} × ${p.height} against ${q.width} × ${q.height} pixels`;
+      const pixels = new Set<number>();
+      let most = 0;
+      p.data.forEach((v, i) => {
+        if (v === q.data[i]) return;
+        pixels.add(i >> 2);
+        most = Math.max(most, Math.abs(v - q.data[i]));
+      });
+      const range = (of: (k: number) => number) => {
+        const [low, high] = [...pixels].reduce(
+          ([l, h], k) => [Math.min(l, of(k)), Math.max(h, of(k))],
+          [Infinity, -Infinity],
+        );
+        return `${low}–${high}`;
+      };
+      const x = range((k) => k % p.width);
+      const y = range((k) => Math.floor(k / p.width));
+      return `${pixels.size} pixels at x ${x}, y ${y}, by up to ${most} of 255`;
+    },
+    [a, b].map((png) => png.toString('base64')),
+  );
+}
+
 /** Wait until the picture has come to rest as `to`. */
 export const restsAs = (page: Page, to: Buffer) =>
-  expect.poll(async () => (await atRest(page)).equals(to), PATIENT).toBe(true);
+  expect.poll(async () => difference(page, await atRest(page), to), PATIENT).toBe('none');
