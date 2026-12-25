@@ -47,6 +47,8 @@ export interface Calls {
   knots: [AlgebraSpec, KnotsQuery];
   films: [AlgebraSpec, number[][], FilmsQuery];
   sponge: [AlgebraSpec, SpongeQuery];
+  cuspGroups: [AlgebraSpec];
+  pearls: [AlgebraSpec, number[][]];
 }
 
 export type Method = keyof Calls;

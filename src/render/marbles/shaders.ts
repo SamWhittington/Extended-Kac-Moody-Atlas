@@ -1,3 +1,5 @@
+import { LAYER, NACRE } from '../pearls/nacre';
+
 /**
  * Balls as impostors. Each instance is the ball κ|x|² − 2 n·x + λ = 0 with κλ = |n|² − 1, that is of
  * centre n/κ and radius 1/κ. In this form a ray meets it at the root of a quadratic that stays exact
@@ -11,8 +13,10 @@ const BALL = /* glsl */ `
   uniform vec4 uCutAt;       // the corner cut open: its place, and the scale of the picture
   uniform float uCut;        // how far it is moved, in units of the unit ball; 1 for no cut
   const float KEPT = 0.17;   // balls this large stay
-  #ifdef HOLLOW
+  #if defined(HOLLOW)
   const float LARGE = 1.3;
+  #elif defined(PEARL)
+  const float LARGE = 0.46;
   #else
   const float LARGE = 0.45;
   #endif
@@ -61,6 +65,10 @@ const BALL = /* glsl */ `
     return n;
     #endif
   }
+
+  #ifdef LAYERED
+  ${LAYER}
+  #endif
 `;
 
 /** The balls of an orbit, moved by a Möbius map, or of a lattice, cut by a moving space. */
@@ -84,6 +92,9 @@ const INSTANCE = /* glsl */ `
   uniform float uMapD;
   uniform float uByKind;
   uniform vec3 uKind[5];
+  uniform float uSwell;      // of pearls: what their null vectors are multiplied by
+  uniform vec3 uCorner[2];   // of a pearl and the one within: the points beyond which they are cut
+  uniform vec3 uInner;
   #endif
   uniform vec3 uRamp[5];
 
@@ -110,15 +121,28 @@ const INSTANCE = /* glsl */ `
     b = Ball(1.0 / r, c / r, (dot(c, c) - r * r) / r);
     return true;
     #else
-    vec4 v = uMapA * ball + uMapB * more.x;
-    float last = dot(uMapC, ball) + uMapD * more.x;
+    #ifdef PEARL
+    vec4 own = ball * uSwell;
+    #else
+    vec4 own = ball;
+    #endif
+    vec4 v = uMapA * own + uMapB * more.x;
+    float last = dot(uMapC, own) + uMapD * more.x;
     b = Ball(v.x - last, v.yzw, v.x + last);
     origin = vec3(0.0);
     if (b.k < 1e-4) return false;
     float r = 1.0 / b.k;
     // From blue for the largest to coral for the small, by powers of the radius.
-    colour = mix(ramp(log(r / LARGE) / log(0.08)), uKind[int(more.y)], uByKind);
-    #ifndef HOLLOW
+    #ifdef PEARL
+    const float SMALL = 0.022;
+    #else
+    const float SMALL = 0.08;
+    #endif
+    colour = mix(ramp(log(r / LARGE) / log(SMALL)), uKind[int(more.y)], uByKind);
+    #ifdef LAYERED
+    colour = gl_InstanceID == 0 ? uRamp[0] : uInner;
+    #endif
+    #if !defined(HOLLOW) && !defined(LAYERED)
     float s = kept(b.n * r, r, 0.0) * (1.0 - smoothstep(1.6, 2.6, r / uCutAt.w));
     if (s < 0.02) return false;
     if (s < 1.0) b = shrunk(b, s);
@@ -152,6 +176,10 @@ export const eyeVertex = /* glsl */ `
   flat varying vec3 vOrigin;
   flat varying int vIndex;
   varying vec3 vRay;
+  #ifdef LAYERED
+  flat varying vec3 vCorner;
+  flat varying vec3 vOuter;
+  #endif
 
   void main() {
     Ball b;
@@ -185,6 +213,10 @@ export const eyeVertex = /* glsl */ `
     vColour = vec4(colour, pixels);
     vOrigin = origin;
     vIndex = gl_InstanceID;
+    #ifdef LAYERED
+    vCorner = uCorner[gl_InstanceID];
+    vOuter = uCorner[0];
+    #endif
     gl_Position = vec4(ray.xy * uFocal - uShift * ray.z, 0.0, -ray.z);
   }
 `;
@@ -211,10 +243,20 @@ export const nearestFragment = /* glsl */ `
   flat varying float vLast;
   flat varying vec4 vColour;
   varying vec3 vRay;
+  #ifdef LAYERED
+  flat varying vec3 vCorner;
+  #endif
 
   void main() {
     Ball b = Ball(vBall.w, vBall.xyz, vLast);
     vec3 d = normalize(vRay);
+    #ifdef LAYERED
+    vec2 met = meetLayer(b.k, b.n, b.l, vCorner, uEye, d);
+    if (met.y < 0.0 || met.x < uRange.x) discard;
+    gl_FragColor = vec4(0.5 + 0.5 * layerNormal(b.k, b.n, met.y, uEye + met.x * d), 1.0);
+    gl_FragDepth = toDepth(-met.x * d.z);
+    return;
+    #endif
     vec2 hit = meet(b, uEye, d);
     vec3 x = uEye + hit.y * d;
     #ifdef HOLLOW
@@ -239,6 +281,9 @@ export const lightVertex = /* glsl */ `
   flat varying vec4 vBall;
   flat varying float vLast;
   varying vec2 vAt;
+  #ifdef LAYERED
+  flat varying vec3 vCorner;
+  #endif
 
   void main() {
     Ball b;
@@ -252,6 +297,9 @@ export const lightVertex = /* glsl */ `
     vAt = c + r * 1.001 * CORNER[gl_VertexID];
     vBall = vec4(b.n, b.k);
     vLast = b.l;
+    #ifdef LAYERED
+    vCorner = uCorner[gl_InstanceID];
+    #endif
     gl_Position = vec4(vAt / uSpan, 0.0, 1.0);
   }
 `;
@@ -263,10 +311,20 @@ export const lightFragment = /* glsl */ `
   flat varying vec4 vBall;
   flat varying float vLast;
   varying vec2 vAt;
+  #ifdef LAYERED
+  flat varying vec3 vCorner;
+  #endif
 
   void main() {
     vec3 across = vec3(vAt, 2.0 * uSpan) * uLight;
     vec3 down = -vec3(0.0, 0.0, 1.0) * uLight;
+    #ifdef LAYERED
+    vec2 met = meetLayer(vBall.w, vBall.xyz, vLast, vCorner, across, down);
+    if (met.y < 0.0) discard;
+    gl_FragColor = vec4(1.0);
+    gl_FragDepth = clamp(met.x / (4.0 * uSpan), 0.0, 1.0);
+    return;
+    #endif
     vec2 hit = meet(Ball(vBall.w, vBall.xyz, vLast), across, down);
     if (hit.x < 0.0) discard;
     #ifdef HOLLOW
@@ -385,6 +443,18 @@ export const marbleFragment = /* glsl */ `
   uniform int uWalls;
   uniform float uNode[5];    // the node of each kind of ball
   #endif
+  #ifdef PEARL
+  uniform vec4 uCuspNull[4]; // covectors: of the null vector of each kind of cusp …
+  uniform vec4 uCuspDual[8]; // … and of a basis dual to the translations there, which are vectors
+  uniform vec4 uCuspStep[8];
+  ${NACRE}
+  #endif
+  #ifdef LAYERED
+  flat varying vec3 vCorner;
+  flat varying vec3 vOuter;  // the corner of the outer pearl
+  uniform float uSwell;
+  uniform vec3 uInner;       // the colour of the pearl within
+  #endif
 
   /** Share of a line of the given half width (in pixels) at a distance of px pixels. */
   float line(float px, float width) {
@@ -446,12 +516,34 @@ export const marbleFragment = /* glsl */ `
       );
       p[k].b = dot(m[5], u) + m[6].x * v;
     }
+    #ifdef PEARL
+    // The translations along the horosphere bring the point near the chamber at once.
+    int kind = int(m[6].z);
+    float height = dot(uCuspNull[kind], p[0].a);
+    // Lines are as wide as suits the tiles, whose unit has so many pixels: they never close up.
+    float unit_ = abs(height) / foot;
+    float tile = 0.021 * unit_;
+    vec4 along = vec4(0.0);
+    for (int i = 2 * kind; i < 2 * kind + 2; i++)
+      along -= round(dot(uCuspDual[i], p[0].a) / height) * uCuspStep[i];
+    vec4 flat_ = along * vec4(-1.0, 1.0, 1.0, 1.0);
+    vec4 null_ = uCuspNull[kind] * vec4(-1.0, 1.0, 1.0, 1.0);
+    for (int k = 0; k < 4; k++) {
+      float s = dot(uCuspNull[kind], p[k].a);
+      float t = dot(flat_, p[k].a) + 0.5 * dot(flat_, along) * s;
+      p[k].a += s * along - t * null_;
+    }
+    #endif
     float ink = 0.0;
     for (int fold = 0; fold < 30; fold++) {
       float least = 0.0;
       int next = -1;
       // Near a cusp there is no end of folds: the mirrors fade before the count runs out.
+      #ifdef PEARL
+      float strength = 1.0;
+      #else
       float strength = 1.0 - smoothstep(8.0, 30.0, float(fold));
+      #endif
       for (int i = 0; i < uWalls; i++) {
         if (i == skip) continue;
         float s = pair(i, p[0]);
@@ -459,6 +551,9 @@ export const marbleFragment = /* glsl */ `
         float circle = 1.0 / (abs(pair(i, p[3])) * foot + 1e-9);
         // A line finer than a pixel is drawn a pixel wide, and paler.
         float width = 0.006 * min(circle, vColour.w);
+        #ifdef PEARL
+        width = min(width, tile);
+        #endif
         ink += (1.0 - ink) * strength * min(width / 0.7, 1.0) * line(px, clamp(width, 0.7, 2.0));
         if (s < least) {
           least = s;
@@ -474,6 +569,10 @@ export const marbleFragment = /* glsl */ `
         p[k].b -= s * uWallLast[next];
       }
     }
+    #ifdef PEARL
+    // Too fine to be told apart, they leave the tone that they add up to.
+    ink = mix(0.32, ink, smoothstep(5.0, 16.0, unit_));
+    #endif
     return ink;
   }
   #endif
@@ -515,6 +614,11 @@ export const marbleFragment = /* glsl */ `
     Ball b = Ball(vBall.w, vBall.xyz, vLast);
     vec3 d = normalize(vRay);
     vec2 hit = meet(b, uEye, d);
+    #ifdef LAYERED
+    vec2 met = meetLayer(b.k, b.n, b.l, vCorner, uEye, d);
+    if (met.y < 0.0) discard;
+    hit.y = met.x;
+    #endif
     vec3 x = uEye + hit.y * d;
     // Pixels inside the outline: that of the marble, or the rim of the hollow on the globe.
     #ifdef HOLLOW
@@ -528,7 +632,18 @@ export const marbleFragment = /* glsl */ `
     float z = -hit.y * d.z;
     vec2 screen = 0.5 * ((d.xy / -d.z) * uFocal + uShift) + 0.5;
     vec3 n = normalOf(b, x);
+    #ifdef LAYERED
+    n = layerNormal(b.k, b.n, met.y, x);
+    #endif
     float foot = hit.y * uPixel / max(-dot(n, d), 0.15);
+    #ifdef LAYERED
+    if (vIndex > 0) {
+      // The pearl within comes out of the faces of the cut: how much of the pixel is clear of them?
+      vec3 out_ = (x - vOuter) / (foot * sqrt(max(1.0 - n * n, 0.02)));
+      cover *= clamp(min(out_.x, min(out_.y, out_.z)), 0.0, 1.0);
+      if (cover < 0.02) discard;
+    }
+    #endif
     // Hidden by another ball: known from the first pass, so that only what is seen is shaded.
     float front = texture2D(uDepth, screen).x;
     if (front < 1.0 && z > fromDepth(front) + 0.002 + 2.0 * foot) discard;
@@ -538,8 +653,27 @@ export const marbleFragment = /* glsl */ `
     float lit = max(dot(n, light), 0.0);
     if (lit > 0.0) lit *= shadow(x, n);
     float ink = uEngrave * smoothstep(9.0, 26.0, vColour.w);
+    #ifdef LAYERED
+    if (met.y < 2.5) ink = 0.0;
+    #endif
     if (ink > 0.0) ink *= engraving(x, n, foot);
 
+    #ifdef PEARL
+    // Where a pearl turns away from the lamp the light fades by itself, not at an edge of its shadow.
+    float turned = smoothstep(0.0, 0.2, dot(n, light));
+    float seen = turned > 0.0 ? mix(1.0, shadow(x, n), turned) : 1.0;
+    vec3 lustre = nacre(vColour.rgb, n, d, light, ao, seen, ink);
+    #ifdef LAYERED
+    if (met.y < 2.5) {
+      // The rings are those of the null root itself, whatever the size of its pearl.
+      vec4 rings = multipleAt(b.k, b.n, b.l, uGlobe, x) * uSwell;
+      lustre = growth(vColour.rgb, uInner, rings, n, d, light, ao, seen, foot);
+    }
+    #endif
+    gl_FragColor = vec4(shown(lustre), cover);
+    gl_FragDepth = toDepth(z);
+    return;
+    #endif
     vec3 base = vColour.rgb * (1.0 - 0.62 * ink);
     vec3 half_ = normalize(light - d);
     float shine = lit > 0.0 ? pow(max(dot(n, half_), 0.0), 90.0) * step(0.02, lit) : 0.0;

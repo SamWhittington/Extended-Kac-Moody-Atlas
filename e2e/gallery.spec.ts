@@ -15,6 +15,7 @@ const VIEWS = [
   ['knots', 'Coxeter knots'],
   ['films', 'Soap films'],
   ['sponge', 'Character sponges'],
+  ['pearls', 'Pearls'],
 ] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });

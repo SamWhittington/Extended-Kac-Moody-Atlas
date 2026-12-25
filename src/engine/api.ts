@@ -1143,6 +1143,41 @@ export interface Sponge {
   parts: { factors: { weight: number[]; dimension: number }[]; times: number }[];
 }
 
+/* -------- Pearls -------- */
+
+/**
+ * The horoballs of the null roots. A null vector n of the form −x0² + x1² + x2² + x3² with n0 > 0
+ * stands for the horoball {x : −⟨n, x⟩ ≤ 1} of hyperbolic 3-space, in the Poincaré ball the ball of
+ * radius 1/(1 + n0) that touches the unit sphere at n/n0. In the coordinates of an OrbitPacking it
+ * is (n0, n1, n2, n3, −1), and the group acts on n alone. Two horoballs touch when ⟨n, n′⟩ = −2.
+ *
+ * A packing has a pearl at each image of the ideal vertices of a chamber of a rank-4 group; for a
+ * rank-3 group they lie along a circle, a necklace; and for the affine Weyl group of three (or two)
+ * roots with the null root δ there is a single point at infinity, with the horoballs of its
+ * multiples one within another, of which those of δ and 3δ are given.
+ */
+export interface Pearls {
+  kind: 'packing' | 'necklace' | 'single';
+  /** The pearls, the kinds of cusps as its shells; those of `single` are fixed by it. */
+  orbit: OrbitPacking;
+  /** count × generators: the null root of each pearl over the roots that generate the group. */
+  nulls: Int32Array;
+  /**
+   * The kinds: m for the angles π/m of the tiling of the horosphere, [0] for a row of segments; and
+   * the translations among the symmetries of the first pearl of the kind. The one along a, a vector
+   * at right angles to the null vector n of the pearl, is
+   *
+   *   x ↦ x + ⟨x, n⟩ a − (⟨x, a⟩ + ½⟨a, a⟩⟨x, n⟩) n,
+   *
+   * which adds ⟨a, b⟩ to ⟨x, b⟩/⟨x, n⟩. The vectors b are dual to a basis a of their lattice.
+   */
+  cusps: { node: number; m: number[]; translations: { a: number[]; b: number[] }[] }[];
+  /** Volume of a chamber (its area, for a necklace), null where it is infinite. */
+  volume: number | null;
+  /** The share of the space, or of the plane, that the pearls fill when they touch. */
+  density: number | null;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1181,4 +1216,7 @@ export interface Engine {
   knots(spec: AlgebraSpec, query: KnotsQuery): Knots;
   films(spec: AlgebraSpec, generators: number[][], query: FilmsQuery): Films;
   sponge(spec: AlgebraSpec, query: SpongeQuery): Sponge;
+  /** The groups of an algebra that have pearls, for the list of the view. */
+  cuspGroups(spec: AlgebraSpec): Subgroup[];
+  pearls(spec: AlgebraSpec, generators: number[][]): Pearls;
 }

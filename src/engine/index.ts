@@ -27,6 +27,7 @@ import { limitDimension } from './geometry/dimension';
 import { knots } from './algebra/knots';
 import { films } from './geometry/films';
 import { sponge } from './algebra/sponge';
+import { cuspGroups, pearls } from './geometry/pearls';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -72,6 +73,8 @@ export function createEngine(): Engine {
     knots: (spec, query) => knots(get(spec), query),
     films: (spec, roots, query) => films(rootGram(get(spec), roots), query),
     sponge: (spec, query) => sponge(get(spec), query),
+    cuspGroups: (spec) => cuspGroups(get(spec)),
+    pearls: (spec, roots) => pearls(rootGram(get(spec), roots)),
   };
 }
 

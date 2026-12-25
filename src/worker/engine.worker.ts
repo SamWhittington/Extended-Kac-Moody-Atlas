@@ -61,6 +61,10 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.films(...(args as Calls['films']));
     case 'sponge':
       return engine.sponge(...(args as Calls['sponge']));
+    case 'cuspGroups':
+      return engine.cuspGroups(...(args as Calls['cuspGroups']));
+    case 'pearls':
+      return engine.pearls(...(args as Calls['pearls']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }

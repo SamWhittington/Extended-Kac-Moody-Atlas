@@ -41,15 +41,17 @@ export function latticeGeometry(data: LatticePacking): InstancedBufferGeometry {
   return g;
 }
 
-/** The inverse of the word of each ball in 7 texels, and the node of its weight. */
+/** The inverse of the word of each ball in 7 texels, the node of its weight and its kind of shell. */
 export function inverseTexture(data: OrbitPacking): DataTexture {
   const across = 292;
   const height = Math.max(1, Math.ceil(data.count / across));
   const texels = new Float32Array(4 * 7 * across * height);
+  const kinds = data.shells.map((s) => s.node);
   for (let i = 0; i < data.count; i++) {
     const at = 28 * i;
     texels.set(data.inverse.subarray(25 * i, 25 * i + 25), at);
     texels[at + 25] = data.node[i];
+    texels[at + 26] = Math.max(0, kinds.indexOf(data.node[i]));
   }
   const t = new DataTexture(texels, 7 * across, height, RGBAFormat, FloatType);
   t.needsUpdate = true;

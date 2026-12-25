@@ -47,6 +47,7 @@ Further views are in the gallery (_More views_):
 - **Coxeter knots.** The orbits of the Coxeter element as knots on tori in four dimensions.
 - **Soap films.** Foams of soap bubbles that the mirrors of a reflection group cut out.
 - **Character sponges.** Level surfaces of the character of a representation, inside a ball.
+- **Pearls.** The horoballs of the null roots, each inlaid with its affine tiling.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
@@ -111,7 +112,7 @@ it:
   [Toda waves](docs/toda.md), [Cluster fans](docs/cluster.md),
   [The geode](docs/geode.md), [Gold and enamel](docs/enamel.md),
   [Coxeter knots](docs/knots.md), [Soap films](docs/films.md),
-  [Character sponges](docs/sponge.md),
+  [Character sponges](docs/sponge.md), [Pearls](docs/pearls.md)
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

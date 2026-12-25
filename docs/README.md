@@ -22,6 +22,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Coxeter knots](knots.md)                  | Orbits of the Coxeter element on the 3-sphere, torus knots                |
 | [Soap films](films.md)                     | Foams from the walls of chambers, Plateau’s laws, thin-film colours       |
 | [Character sponges](sponge.md)             | Characters and theta functions on a 3-dimensional torus, level surfaces   |
+| [Pearls](pearls.md)                        | Horoballs of null roots, Ford circles and spheres, density                |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                  |
 
 Section, proposition, table and figure numbers refer to the paper _Weyl orbits, Coxeter-Salem

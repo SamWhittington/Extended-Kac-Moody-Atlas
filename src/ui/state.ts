@@ -5,6 +5,7 @@ import { ENAMEL, ENAMEL_CHOICES, type EnamelOptions } from './options/enamel';
 import { KNOTS, KNOTS_CHOICES, type KnotsOptions } from './options/knots';
 import { FILMS, FILMS_CHOICES, type FilmsOptions } from './options/films';
 import { SPONGE, SPONGE_CHOICES, type SpongeOptions } from './options/sponge';
+import { PEARLS, PEARLS_CHOICES, type PearlsOptions } from './options/pearls';
 import { CLUSTER, CLUSTER_CHOICES, type ClusterOptions } from './options/cluster';
 import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
 import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
@@ -29,6 +30,7 @@ interface MoreOptions {
   knots: KnotsOptions;
   films: FilmsOptions;
   sponge: SpongeOptions;
+  pearls: PearlsOptions;
 }
 
 export type MoreView = keyof MoreOptions;
@@ -133,6 +135,7 @@ const MORE: MoreOptions = {
   knots: KNOTS,
   films: FILMS,
   sponge: SPONGE,
+  pearls: PEARLS,
 };
 
 const DEFAULT_STATE: AppState = {
@@ -309,6 +312,7 @@ const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
   knots: KNOTS_CHOICES,
   films: FILMS_CHOICES,
   sponge: SPONGE_CHOICES,
+  pearls: PEARLS_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */

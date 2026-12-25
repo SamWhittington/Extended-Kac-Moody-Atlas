@@ -26,6 +26,7 @@ const EnamelView = lazy(() => import('./views/enamel/EnamelView'));
 const KnotsView = lazy(() => import('./views/knots/KnotsView'));
 const FilmsView = lazy(() => import('./views/films/FilmsView'));
 const SpongeView = lazy(() => import('./views/sponge/SpongeView'));
+const PearlsView = lazy(() => import('./views/pearls/PearlsView'));
 
 export function App() {
   const [initialHash] = useState(() => window.location.hash);
@@ -91,6 +92,7 @@ export function App() {
               {state.view === 'knots' && <KnotsView {...view} options={state.knots} />}
               {state.view === 'films' && <FilmsView {...view} options={state.films} />}
               {state.view === 'sponge' && <SpongeView {...view} options={state.sponge} />}
+              {state.view === 'pearls' && <PearlsView {...view} options={state.pearls} />}
             </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}

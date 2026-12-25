@@ -24,32 +24,68 @@ const TOL = 1e-9;
 /** Balls smaller than about 1/REACH_MOST are never listed; only disks on a sphere are so few. */
 const REACH_MOST = 1500;
 
+/** The fundamental weights of a group in the model of its chamber. */
+export interface Weights {
+  eta: Vec;
+  normals: Vec[];
+  /** ω_i with ⟨ω_i, n_j⟩ = δ_ij, and as long as the weight dual to the coroots 2β_j/⟨β_j, β_j⟩. */
+  weights: Vec[];
+}
+
+export function weightsOf(g: RootGram): Weights {
+  const { eta, normals } = realiseChamber(cosineMatrix(g));
+  const dual = inverse(normals.map((row) => row.map((x, k) => eta[k] * x)));
+  const lengths = g.gram.map((row, i) => Math.sqrt(row[i]));
+  const weights = normals.map((_, i) => dual.map((row) => row[i] * lengths[i]));
+  return { eta, normals, weights };
+}
+
+/** The orbit of the spacelike fundamental weights, scaled to unit vectors. */
+export function orbitPacking(g: RootGram, balls: number): OrbitPacking {
+  const at = weightsOf(g);
+  const { eta, normals, weights } = at;
+  const norms = weights.map((w) => form(eta, w, w));
+  const spacelike = weights.flatMap((_, i) => (norms[i] > TOL ? [i] : []));
+  const seeds = spacelike.map((k) => ({ node: k, scale: 1 / Math.sqrt(norms[k]) }));
+  return {
+    ...orbits(g, at, seeds, balls).list,
+    shells: spacelike.map((k) =>
+      shellAt(
+        g,
+        eta,
+        normals,
+        weights[k].map((x) => x / Math.sqrt(norms[k])),
+        k,
+      ),
+    ),
+  };
+}
+
 /**
- * The orbit of the spacelike fundamental weights, scaled to unit vectors v, as far as v0 ≤ reach.
+ * The orbits of some fundamental weights, each times its scale, as far as v0 ≤ reach.
  * A weight is Σ c_i ω_i with integers c_i = ⟨v, β_i^∨⟩, and s_i takes c_j to c_j − c_i a_ji. Each v other than a
  * dominant one is s_i u for the least i with c_i(v) < 0, and u has c_i(u) > 0: so the orbit is a tree,
  * walked without remembering what has been met. Since e_0 lies in the chamber, v0 grows from
- * u to s_i u, and a branch ends where it passes the reach.
+ * u to s_i u, and a branch ends where it passes the reach. Of each v the labels c_i come besides.
  */
-export function orbitPacking(g: RootGram, balls: number): OrbitPacking {
+export function orbits(
+  g: RootGram,
+  { eta, normals, weights }: Weights,
+  seeds: { node: number; scale: number }[],
+  balls: number,
+): { list: Omit<OrbitPacking, 'shells'>; labels: Int32Array } {
   const n = g.gram.length;
   const nodes = g.gram.map((_, i) => i);
-  const { eta, normals } = realiseChamber(cosineMatrix(g));
   const cartan = g.gram.map((row, i) => row.map((x) => Math.round((2 * x) / g.gram[i][i])));
-  // ω_i with ⟨ω_i, n_j⟩ = δ_ij, and as long as the weight dual to the coroots 2β_j/⟨β_j, β_j⟩.
-  const dual = inverse(normals.map((row) => row.map((x, k) => eta[k] * x)));
-  const lengths = g.gram.map((row, i) => Math.sqrt(row[i]));
-  const weights = nodes.map((i) => dual.map((row) => row[i] * lengths[i]));
-  const norms = weights.map((w) => form(eta, w, w));
-  const spacelike = nodes.filter((i) => norms[i] > TOL);
-
-  const walk = (reach: number, visit: (c: number[], word: number[], node: number) => void) => {
-    for (const k of spacelike) {
-      const scale = 1 / Math.sqrt(norms[k]);
+  const walk = (
+    reach: number,
+    visit: (c: number[], word: number[], node: number, scale: number) => void,
+  ) => {
+    for (const { node: k, scale } of seeds) {
       const time = weights.map((w) => w[0] * scale);
       const word: number[] = [];
       const step = (c: number[]) => {
-        visit(c, word, k);
+        visit(c, word, k, scale);
         for (let i = 0; i < n; i++) {
           if (c[i] <= 0) continue;
           const next = c.map((x, j) => x - c[i] * cartan[j][i]);
@@ -70,14 +106,13 @@ export function orbitPacking(g: RootGram, balls: number): OrbitPacking {
   });
 
   const mirrors = nodes.map((i) => reflection(eta, normals[i]));
-  const found: { v: Vec; node: number; word: number[] }[] = [];
-  walk(reach, (c, word, node) => {
-    const scale = 1 / Math.sqrt(norms[node]);
+  const found: { v: Vec; c: number[]; node: number; word: number[] }[] = [];
+  walk(reach, (c, word, node, scale) => {
     const v = eta.map((_, a) => scale * c.reduce((s, x, i) => s + x * weights[i][a], 0));
-    found.push({ v, node, word: [...word] });
+    found.push({ v, c, node, word: [...word] });
   });
   found.sort((a, b) => a.v[0] - b.v[0]);
-  const out: OrbitPacking = {
+  const out = {
     rank: n,
     count: found.length,
     balls: new Float32Array(5 * found.length),
@@ -86,15 +121,6 @@ export function orbitPacking(g: RootGram, balls: number): OrbitPacking {
     inverse: new Float32Array(25 * found.length),
     reach,
     mirrors: Float64Array.from(normals.flatMap((x) => pad(x))),
-    shells: spacelike.map((k) =>
-      shellAt(
-        g,
-        eta,
-        normals,
-        weights[k].map((x) => x / Math.sqrt(norms[k])),
-        k,
-      ),
-    ),
   };
   // v = s_{i1} … s_{il} ω for the word read backwards, so w⁻¹ takes its letters from the last.
   const known = new Map<string, Mat>([['', identity(n)]]);
@@ -114,10 +140,10 @@ export function orbitPacking(g: RootGram, balls: number): OrbitPacking {
       for (let j = 0; j < 5; j++)
         out.inverse[25 * b + 5 * i + j] = i < n && j < n ? m[i][j] : i === j ? 1 : 0;
   });
-  return out;
+  return { list: out, labels: Int32Array.from(found.flatMap((f) => f.c)) };
 }
 
-const pad = (v: Vec) => [...v, ...Array<number>(5 - v.length).fill(0)];
+export const pad = (v: Vec) => [...v, ...Array<number>(5 - v.length).fill(0)];
 
 function reflection(eta: Vec, n: Vec): Mat {
   return n.map((x, i) => n.map((y, j) => (i === j ? 1 : 0) - 2 * x * eta[j] * y));
@@ -202,7 +228,7 @@ function complement1(eta: Vec, vs: Vec[]): Vec | null {
   return x.map((c) => c * s);
 }
 
-function determinant(m: Mat): number {
+export function determinant(m: Mat): number {
   const a = m.map((row) => [...row]);
   let det = 1;
   for (let c = 0; c < a.length; c++) {

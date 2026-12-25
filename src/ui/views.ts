@@ -4,6 +4,7 @@ import enamel from './assets/enamel.jpg';
 import knots from './assets/knots.jpg';
 import films from './assets/films.jpg';
 import sponge from './assets/sponge.jpg';
+import pearls from './assets/pearls.jpg';
 import cluster from './assets/cluster.jpg';
 import glass from './assets/glass.jpg';
 import honeycomb from './assets/honeycomb.jpg';
@@ -147,5 +148,12 @@ export const GALLERY: (ViewEntry & { picture: string })[] = [
     title: 'Level surfaces of a character inside a ball',
     icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9 8a2 2 0 1 0 .01 0M15.5 10a1.5 1.5 0 1 0 .01 0M11 14.5a2 2 0 1 0 .01 0',
     picture: sponge,
+  },
+  {
+    view: 'pearls',
+    label: 'Pearls',
+    title: 'The horoballs of the null roots, each a pearl',
+    icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9 9a3 3 0 1 0 .01 0M15.5 13a2 2 0 1 0 .01 0',
+    picture: pearls,
   },
 ];

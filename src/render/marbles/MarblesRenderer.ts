@@ -23,12 +23,25 @@ import {
   ZeroFactor,
   type IUniform,
 } from 'three';
-import type { LatticePacking, OrbitPacking, Packing } from '../../engine/api';
+import type { LatticePacking, OrbitPacking, Packing, Pearls } from '../../engine/api';
 import { apply, identity, mul, type Mat, type Vec } from '../../math/forms';
 import { DEPTH_RAMP, ORBIT_COLOURS } from '../../theme';
 import { Gestures, type Point } from '../disk/gestures';
 import { FrameClock } from '../clock';
 import { Stage } from '../stage';
+import { glassFragment } from '../pearls/nacre';
+import {
+  breathAt,
+  cornerOf,
+  FACING,
+  meetLayer,
+  PEARL_KINDS,
+  PEARL_RAMP,
+  pearlColour,
+  placeOf,
+  SETTINGS,
+  sizeAt,
+} from '../pearls/setting';
 import { inverseTexture, latticeGeometry, orbitGeometry, squares } from './geometry';
 import {
   determinantSign,
@@ -90,6 +103,9 @@ export interface Pick {
   width: number;
 }
 
+/** The Pearls view draws the horoballs of an orbit in nacre, and in a ball of glass: see there. */
+export type Setting = keyof typeof SETTINGS;
+
 const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 
 /**
@@ -101,6 +117,8 @@ const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
  * is carried to itself by the group, so the map is kept in the fundamental chamber: the list, which
  * is complete about there down to small sizes, then serves at every magnification and wherever
  * one turns.
+ *
+ * The renderer also draws the Pearls view, whose balls are horoballs of the same groups.
  */
 export class MarblesRenderer {
   private readonly stage: Stage;
@@ -139,6 +157,12 @@ export class MarblesRenderer {
     uByKind: { value: 0 },
     uKind: { value: [0, 1, 2, 3, 0].map((c) => paint(ORBIT_COLOURS[c])) },
     uRamp: { value: DEPTH_RAMP.map(paint) },
+    uSwell: { value: 1 },
+    uCorner: { value: [new Vector3(), new Vector3()] },
+    uCuspNull: { value: Array.from({ length: 4 }, () => new Vector4()) },
+    uCuspDual: { value: Array.from({ length: 8 }, () => new Vector4()) },
+    uCuspStep: { value: Array.from({ length: 8 }, () => new Vector4()) },
+    uInner: { value: pearlColour(PEARL_KINDS[0]) },
     uGlobe: { value: new Vector4(0, 0, 0, 1) },
     // A lattice.
     uPlace: { value: new Matrix4() },
@@ -156,6 +180,7 @@ export class MarblesRenderer {
   private readonly occlusion = this.material(screenVertex, occlusionFragment, false);
   private readonly blur = this.material(screenVertex, blurFragment, false);
   private readonly copy = this.material(screenVertex, copyFragment, false);
+  private readonly glass = this.material(screenVertex, glassFragment, false);
   private readonly balls: Mesh<InstancedBufferGeometry, ShaderMaterial>;
   private readonly screen: Mesh<BufferGeometry, ShaderMaterial>;
   private readonly instances = new Scene();
@@ -170,6 +195,9 @@ export class MarblesRenderer {
   private readonly gestures: Gestures;
   private orbit: OrbitPacking | null = null;
   private lattice: LatticePacking | null = null;
+  /** For pearls, how they are set. */
+  private setting: Setting | null = null;
+  private cut = 0;
   /** For an orbit, the map from its coordinates to the picture. */
   private map: Mat = identity(5);
   private mirrors: Mat[] = [];
@@ -191,6 +219,8 @@ export class MarblesRenderer {
   } | null = null;
   private spinning = false;
   private gliding = false;
+  private breathing = false;
+  private breath = 0;
   private slide = 0;
   private readonly clock = new FrameClock();
   private pressed: Point | null = null;
@@ -204,6 +234,8 @@ export class MarblesRenderer {
       shell(index: number): void;
       /** The moving space has glided on, to this share of its period. */
       slide(share: number): void;
+      /** Pearls that breathe have this size, 1 when they touch. */
+      size?(size: number): void;
     },
   ) {
     this.stage = new Stage(
@@ -254,10 +286,14 @@ export class MarblesRenderer {
     canvas.addEventListener('pointerleave', this.leave);
   }
 
-  /** Show a packing, from its start; `shell` is the kind of ball outside, for that of an orbit. */
-  show(data: Packing, shell: number): void {
+  /**
+   * Show a packing, from its start; `shell` is the kind of ball outside, for that of an orbit. With a
+   * setting the balls of the orbit are pearls.
+   */
+  show(data: Packing, shell: number, setting: Setting | null = null): void {
     this.orbit = data.orbit;
     this.lattice = data.lattice;
+    this.setting = setting;
     this.leave();
     this.balls.geometry.dispose();
     this.balls.geometry = data.orbit ? orbitGeometry(data.orbit) : latticeGeometry(data.lattice!);
@@ -266,13 +302,38 @@ export class MarblesRenderer {
     if (data.orbit) this.setOrbit(data.orbit);
     else this.setLattice(data.lattice!);
     for (const m of [this.shadowed, this.nearest, this.marbles]) {
-      m.defines = data.lattice ? { LATTICE: 1 } : data.orbit!.rank === 4 ? { HOLLOW: 1 } : {};
+      m.defines = data.lattice
+        ? { LATTICE: 1 }
+        : setting
+          ? { PEARL: 1, ...(setting === 'single' ? { LAYERED: 1 } : {}) }
+          : data.orbit!.rank === 4
+            ? { HOLLOW: 1 }
+            : {};
       m.needsUpdate = true;
     }
     this.shell = Math.min(shell, (data.orbit?.shells.length ?? 1) - 1);
     this.resize();
     this.reset();
     this.stage.recalibrate();
+  }
+
+  /** Show pearls, seen from a kind of cusp. */
+  showPearls(data: Pearls, cusp: number): void {
+    const { uCuspNull, uCuspDual, uCuspStep } = this.shared;
+    const vector = ([a, b, c, d]: Vec) => new Vector4(a, b, c, d);
+    const covector = ([a, b, c, d]: Vec) => new Vector4(-a, b, c, d);
+    const nowhere = { a: [0, 0, 0, 0], b: [0, 0, 0, 0] };
+    data.cusps.forEach(({ translations }, k) => {
+      uCuspNull.value[k] = covector(data.orbit.shells[k].ball);
+      for (const i of [0, 1]) {
+        const { a, b } = translations[i] ?? nowhere;
+        uCuspDual.value[2 * k + i] = covector(b);
+        uCuspStep.value[2 * k + i] = vector(a);
+      }
+    });
+    this.shared.uRamp.value = PEARL_RAMP.map(pearlColour);
+    this.shared.uKind.value = [0, 1, 2, 3, 0].map((c) => pearlColour(PEARL_KINDS[c]));
+    this.show({ orbit: data.orbit, lattice: null }, cusp, data.kind);
   }
 
   /** The kind of ball outside, when chosen otherwise than by a click. */
@@ -284,10 +345,22 @@ export class MarblesRenderer {
   }
 
   setLook({ cut, engraved, colour }: MarbleLook): void {
-    // At 0 the corner lies beyond the unit ball, at 1/2 at its centre.
-    this.shared.uCut.value = 0.62 - 1.28 * cut;
+    this.cut = cut;
     this.shared.uEngrave.value = engraved ? 1 : 0;
     this.shared.uByKind.value = colour === 'kind' ? 1 : 0;
+    this.stage.invalidate();
+  }
+
+  /** The size of pearls, 1 when they touch: the horoball of n swells as n is divided by it. */
+  setSize(size: number): void {
+    this.shared.uSwell.value = 1 / size;
+    this.stage.invalidate();
+  }
+
+  /** Let pearls swell from beads until they touch, and shrink again. */
+  setBreath(on: boolean): void {
+    if (on && !this.breathing) this.breath = breathAt(1 / (this.shared.uSwell.value as number));
+    this.breathing = on;
     this.stage.invalidate();
   }
 
@@ -311,7 +384,11 @@ export class MarblesRenderer {
     this.turnTo = null;
     this.zoom = 1;
     this.shift = [0, 0, 0];
-    this.rotation = this.orbit?.rank === 4 ? between(this.orbit, this.frameOf(this.orbit)) : START;
+    this.rotation = this.setting
+      ? SETTINGS[this.setting]
+      : this.orbit?.rank === 4
+        ? between(this.orbit, this.frameOf(this.orbit))
+        : START;
     if (this.orbit)
       this.map = mul(similarity(this.rotation, 1, [0, 0, 0]), this.frameOf(this.orbit));
     this.gestures?.stop();
@@ -335,6 +412,7 @@ export class MarblesRenderer {
       this.occlusion,
       this.blur,
       this.copy,
+      this.glass,
     ])
       m.dispose();
     for (const t of Object.values(this.targets)) {
@@ -375,6 +453,11 @@ export class MarblesRenderer {
     u.uExtent.value = data.extent;
     u.uMirrors.value = Math.min(data.mirrors.length, 9);
     data.mirrors.slice(0, 9).forEach((m, i) => u.uMirror.value[i].fromArray(m));
+  }
+
+  /** Disks on a sphere, drawn as hollows. */
+  private get hollow(): boolean {
+    return this.orbit?.rank === 4 && !this.setting;
   }
 
   /** The picture from a shell, before it is turned. */
@@ -423,7 +506,7 @@ export class MarblesRenderer {
     const { x: focus } = this.trace(at) ?? { x: this.onPlane(at) };
     // Within a hollow there is nothing smaller to see: the detail is at its rim.
     const below = this.zoom - Math.hypot(...focus.map((f, i) => f - this.shift[i]));
-    if (this.orbit?.rank === 4 && z > 1 && below > 1.4) return;
+    if (this.hollow && z > 1 && below > 1.4) return;
     const move = focus.map((f) => f * (1 - z));
     this.zoom *= z;
     this.shift = this.shift.map((s, i) => z * s + move[i]);
@@ -454,7 +537,9 @@ export class MarblesRenderer {
   private trace(at: Point): { index: number; x: Vec } | null {
     const d = this.ray(at);
     const o = [0, 0, EYE];
-    const hollow = this.orbit?.rank === 4;
+    const { hollow, orbit } = this;
+    if (this.setting === 'single' && orbit) return this.traceLayers(orbit, o, d);
+    const swell = this.setting ? (this.shared.uSwell.value as number) : 1;
     let [best, index] = [Infinity, -1];
     const { uCut, uCutAt } = this.shared;
     const corner = uCutAt.value as Vector4;
@@ -477,10 +562,11 @@ export class MarblesRenderer {
       const { balls, count } = this.orbit;
       const m = this.map.flat();
       const at = (row: number, i: number) =>
-        m[row] * balls[i] +
-        m[row + 1] * balls[i + 1] +
-        m[row + 2] * balls[i + 2] +
-        m[row + 3] * balls[i + 3] +
+        (m[row] * balls[i] +
+          m[row + 1] * balls[i + 1] +
+          m[row + 2] * balls[i + 2] +
+          m[row + 3] * balls[i + 3]) *
+          swell +
         m[row + 4] * balls[i + 4];
       for (let i = 0; i < count; i++) {
         const [v0, v4] = [at(0, 5 * i), at(20, 5 * i)];
@@ -516,6 +602,25 @@ export class MarblesRenderer {
     return index < 0 ? null : { index, x: o.map((c, i) => c + best * d[i]) };
   }
 
+  /** The layer of a single pearl that a ray meets first. */
+  private traceLayers(orbit: OrbitPacking, o: Vec, d: Vec): { index: number; x: Vec } | null {
+    let [best, index] = [Infinity, -1];
+    for (let k = 0; k < orbit.count; k++) {
+      const corner = (this.shared.uCorner.value[k] as Vector3).toArray();
+      const t = meetLayer(apply(this.map, this.swollen(orbit, k)), corner, o, d);
+      if (t !== null && t > NEAR && t < best) [best, index] = [t, k];
+    }
+    return index < 0 ? null : { index, x: o.map((c, i) => c + best * d[i]) };
+  }
+
+  /** The vector of a pearl at its present size. */
+  private swollen(orbit: OrbitPacking, index: number): Vec {
+    const swell = this.shared.uSwell.value as number;
+    return Array.from(orbit.balls.subarray(5 * index, 5 * index + 5), (x, i) =>
+      i < 4 ? x * swell : x,
+    );
+  }
+
   /** Units of the lattice to those of the picture, in which the cluster fills the unit ball. */
   private get unit(): number {
     return this.lattice ? 1 / (this.lattice.extent + this.lattice.radius) : 1;
@@ -534,7 +639,9 @@ export class MarblesRenderer {
     );
     const from = tidy(this.map);
     const start = inverseOf(from);
-    const target = this.frameOf(data, shell);
+    const target = this.setting
+      ? mul(similarity(FACING, 1, [0, 0, 0]), this.frameOf(data, shell))
+      : this.frameOf(data, shell);
     const ways = this.fixing(data.shells[shell].fixing).map((g) =>
       tidy(mul(mul(target, mul(g, back)), start)),
     );
@@ -646,6 +753,13 @@ export class MarblesRenderer {
       this.slide = (this.slide + (GLIDE * ms) / 1000 / this.lattice.period) % 1;
       this.on.slide(this.slide);
     }
+    if (this.breathing && !still) {
+      moving = true;
+      this.breath += ms;
+      const size = sizeAt(this.breath);
+      this.shared.uSwell.value = 1 / size;
+      this.on.size?.(size);
+    }
     this.place();
     this.render();
     return this.clock.goesOn(moving);
@@ -670,7 +784,7 @@ export class MarblesRenderer {
    * than the unit ball; in between it opens out on all sides.
    */
   private steadied(map: Mat, outer: Vec, next: Vec): Mat {
-    if (this.orbit!.rank === 4) return map;
+    if (this.hollow || this.setting) return map;
     for (const ball of [outer, next]) {
       const v = apply(map, ball);
       const k = v[0] - v[4];
@@ -687,12 +801,20 @@ export class MarblesRenderer {
   /** The uniforms of the present map. */
   private place(): void {
     const u = this.shared;
+    // At 0 the corner lies beyond the unit ball, at 1/2 at its centre. A string of pearls stays whole.
+    u.uCut.value = this.setting === 'necklace' ? 1 : 0.62 - 1.28 * this.cut;
     u.uCutAt.value.set(...(this.shift as [number, number, number]), this.zoom);
     if (this.orbit) {
       this.fold();
       setMap(u, 'uMap', this.map);
       setMap(u, 'uBack', inverseOf(this.map));
       u.uGlobe.value.set(...(this.shift as [number, number, number]), this.zoom);
+      if (this.setting === 'single') {
+        // The pearl within stays whole.
+        const place = placeOf(this.map, this.swollen(this.orbit, 0));
+        u.uCorner.value[0].set(...(cornerOf(place, this.cut) as [number, number, number]));
+        u.uCorner.value[1].setScalar(1e3);
+      }
     } else {
       const R = this.rotation;
       const t = this.shift;
@@ -726,7 +848,7 @@ export class MarblesRenderer {
     renderer.setClearColor(0x000000, 1);
     pass(this.instances, this.balls, this.marbles, picture);
     renderer.setClearColor(0x000000, 0);
-    pass(this.full, this.screen, this.copy, null);
+    pass(this.full, this.screen, this.setting ? this.glass : this.copy, null);
   }
 
   private local(e: PointerEvent): Point {
@@ -744,7 +866,7 @@ export class MarblesRenderer {
     const [from, to] = [this.pressed, this.local(e)];
     this.pressed = null;
     this.stage.invalidate();
-    if (!from || e.button !== 0 || !this.orbit || this.turnTo) return;
+    if (!from || e.button !== 0 || !this.orbit || this.turnTo || this.setting === 'single') return;
     if (Math.hypot(to.x - from.x, to.y - from.y) > 4) return;
     const hit = this.trace(to);
     if (hit) this.turnInsideOut(hit.index);
@@ -754,7 +876,8 @@ export class MarblesRenderer {
     if (e.buttons || this.turnTo || e.pointerType === 'touch') return this.leave();
     const at = this.local(e);
     const hit = this.trace(at);
-    this.stage.canvas.style.cursor = hit && this.orbit ? 'pointer' : 'grab';
+    const turns = this.orbit && this.setting !== 'single';
+    this.stage.canvas.style.cursor = hit && turns ? 'pointer' : 'grab';
     this.on.hover(hit && { index: hit.index, ...at, width: this.stage.width });
   };
 
