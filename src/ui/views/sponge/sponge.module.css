@@ -1,0 +1,8 @@
+/* More choices than fit a line go on to the next. */
+.choices > div {
+  flex-wrap: wrap;
+}
+
+.bar {
+  border-top: 1px solid currentColor;
+}

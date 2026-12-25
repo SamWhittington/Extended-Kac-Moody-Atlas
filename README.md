@@ -46,6 +46,7 @@ Further views are in the gallery (_More views_):
 - **Gold and enamel.** The sphere at infinity as a jewel: panels of enamel, and the limit set in gold.
 - **Coxeter knots.** The orbits of the Coxeter element as knots on tori in four dimensions.
 - **Soap films.** Foams of soap bubbles that the mirrors of a reflection group cut out.
+- **Character sponges.** Level surfaces of the character of a representation, inside a ball.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
@@ -110,6 +111,7 @@ it:
   [Toda waves](docs/toda.md), [Cluster fans](docs/cluster.md),
   [The geode](docs/geode.md), [Gold and enamel](docs/enamel.md),
   [Coxeter knots](docs/knots.md), [Soap films](docs/films.md),
+  [Character sponges](docs/sponge.md),
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

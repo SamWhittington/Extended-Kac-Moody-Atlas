@@ -1053,6 +1053,96 @@ export interface Foam {
   cell: number | null;
 }
 
+/* -------- Character sponges -------- */
+
+export interface SpongeQuery {
+  /** Indices into Sponge.slices and Sponge.modules; the last where there are fewer. */
+  slice: number;
+  module: number;
+  /** For a theta function, Im τ in hundredths. */
+  height: number;
+}
+
+/** A simple part of the root system of a slice. */
+export interface SliceFactor {
+  /** 'A3', 'B2'. */
+  type: string;
+  /** All its roots are short ones of the algebra. */
+  short: boolean;
+  /** Roots of g, of the lattice A_{n−1} of the tail, or of an sl₂ added to fill three dimensions. */
+  from: 'algebra' | 'tail' | 'filler';
+  /** Its simple roots, as indices within what it is from. */
+  nodes: number[];
+}
+
+/** A periodic function f(x) = Σ c cos(2π m · u) of x ∈ ℝ³, where u_j = (a_j, x)/2π. */
+export interface SpongeField {
+  /** The vectors a₁, a₂, a₃, 3 numbers each. */
+  axes: number[];
+  /** count × 4: the whole numbers m₁, m₂, m₃ and c ≥ 0. */
+  terms: Float32Array;
+}
+
+/**
+ * A class function on a torus of dimension 3, whose level surfaces are the sponges: the real part
+ * of the character of a representation of g, on the torus of the subalgebra with three simple roots
+ * of g; or, for an affine or extended algebra, the theta function
+ *
+ *   Σ_v q^{(v, v)/2} cos (v, x),   q = e^{2πiτ},   v ∈ μ + L,
+ *
+ * of its lattice L (or a coset) on the span of three simple roots of L.
+ */
+export interface Sponge {
+  kind: 'character' | 'theta';
+  /** The ways to choose three roots, up to symmetry, and the one shown. */
+  slices: SliceFactor[][];
+  slice: number;
+  /**
+   * Representations by their highest weights, the adjoint one first; or the cosets μ + L by μ, of
+   * no dimension, L itself first.
+   */
+  modules: { weight: number[]; dimension: number | null }[];
+  module: number;
+  field: SpongeField;
+  /** The three simple roots of the slice as vectors of ℝ³: 9 numbers. */
+  roots: number[];
+  /** The cube root of the volume of a cell of the lattice of periods. */
+  spacing: number;
+  /** f at the identity, x = 0, where it is the greatest, and its least value. */
+  greatest: number;
+  least: number;
+  /**
+   * For j = 0 … 100: the level c for which {f ≥ c} fills j per cent of the torus; an upper bound
+   * for the second derivatives of f in all directions where f ≤ c; and for the solid {f ≥ c} in a
+   * cell of the periods its Euler number, its pieces and those of the space left.
+   */
+  levels: Float64Array;
+  bends: Float64Array;
+  euler: Int32Array;
+  pieces: Int32Array;
+  hollows: Int32Array;
+  /**
+   * In how many independent directions the solid, and the space left, run on from cell to cell
+   * without end: 0 for separate bodies, or for closed hollows.
+   */
+  solidWays: Int32Array;
+  spaceWays: Int32Array;
+  /** 1 where these numbers are sure, 0 where a neck is so narrow that it is opening or closing. */
+  sure: Int32Array;
+  /**
+   * A second function to colour the surfaces by: the character of modules[of], or for null the sum
+   * over the shortest vectors of each part of L. For j = 0 … 100 the range of its values on the
+   * surface f = levels[j].
+   */
+  second: { of: number | null; field: SpongeField; low: Float64Array; high: Float64Array };
+  /**
+   * The parts of the representation under the subalgebra of the slice, the highest first: for each
+   * factor the labels of the highest weight and the dimension. Empty for a theta function or a
+   * slice that is filled.
+   */
+  parts: { factors: { weight: number[]; dimension: number }[]; times: number }[];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1090,4 +1180,5 @@ export interface Engine {
   ): { value: number; digits: number } | null;
   knots(spec: AlgebraSpec, query: KnotsQuery): Knots;
   films(spec: AlgebraSpec, generators: number[][], query: FilmsQuery): Films;
+  sponge(spec: AlgebraSpec, query: SpongeQuery): Sponge;
 }

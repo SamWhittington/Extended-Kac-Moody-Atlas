@@ -25,6 +25,7 @@ const GeodeView = lazy(() => import('./views/geode/GeodeView'));
 const EnamelView = lazy(() => import('./views/enamel/EnamelView'));
 const KnotsView = lazy(() => import('./views/knots/KnotsView'));
 const FilmsView = lazy(() => import('./views/films/FilmsView'));
+const SpongeView = lazy(() => import('./views/sponge/SpongeView'));
 
 export function App() {
   const [initialHash] = useState(() => window.location.hash);
@@ -89,6 +90,7 @@ export function App() {
               {state.view === 'enamel' && <EnamelView {...view} options={state.enamel} />}
               {state.view === 'knots' && <KnotsView {...view} options={state.knots} />}
               {state.view === 'films' && <FilmsView {...view} options={state.films} />}
+              {state.view === 'sponge' && <SpongeView {...view} options={state.sponge} />}
             </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}

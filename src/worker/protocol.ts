@@ -15,6 +15,7 @@ import type {
   PackingQuery,
   KnotsQuery,
   FilmsQuery,
+  SpongeQuery,
 } from '../engine/api';
 
 /** Arguments of each engine method as sent to the worker (progress is reported by message). */
@@ -45,6 +46,7 @@ export interface Calls {
   limitDimension: [AlgebraSpec, number[][]];
   knots: [AlgebraSpec, KnotsQuery];
   films: [AlgebraSpec, number[][], FilmsQuery];
+  sponge: [AlgebraSpec, SpongeQuery];
 }
 
 export type Method = keyof Calls;

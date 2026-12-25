@@ -59,6 +59,8 @@ function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) 
       return engine.knots(...(args as Calls['knots']));
     case 'films':
       return engine.films(...(args as Calls['films']));
+    case 'sponge':
+      return engine.sponge(...(args as Calls['sponge']));
   }
   throw new Error(`unknown method ${String(method)}`);
 }
