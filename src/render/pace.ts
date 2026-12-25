@@ -23,22 +23,18 @@ const TRIAL = 45;
  */
 const SETTLE = 4;
 const START = 20;
-/**
- * The probe cannot take this long (ms) on a graphics card, though one that was asleep takes many
- * times what it will when awake: only a machine that draws by software does.
- */
-const SOFTWARE_MS = 14;
 /** Steps of resolution, as fractions of the full one along each side. */
 const SCALES = [1, 0.8, 0.64, 0.5, 0.4, 0.3, 0.22];
 const LEAST = SCALES[SCALES.length - 1];
 
 /**
- * Chooses the resolution of a picture that is costly per pixel. A small frame, timed, tells a
- * machine without a graphics card, whose resolution is set by that cost, as a frame's cost goes as
- * the number of pixels. Any other starts at full resolution. While the picture moves it is watched
- * how soon the browser offers the next frame after one is drawn: after a run of late ones the scale
- * drops as far as they were late, after scattered ones a step, and it is raised again, more and more warily, while they are on
- * time.
+ * Chooses the resolution of a picture that is costly per pixel. On a machine with a graphics card
+ * it starts at the full one, and pictures at rest always have that. On one that draws by software a
+ * small frame, timed, sets both, as a frame's cost goes as the number of pixels; what a picture has
+ * at rest then holds until the next calibration, so that it comes back the same. While the picture
+ * moves it is watched how soon the browser offers the next frame after one is drawn: after a run of
+ * late ones the scale drops as far as they were late, after scattered ones a step, and it is raised
+ * again, more and more warily, while they are on time.
  */
 export class Pace {
   /** The scale at which the cost is measured. */
@@ -55,9 +51,9 @@ export class Pace {
   /** Frames since the last step up. */
   private raised = Infinity;
 
-  /** A frame at the PROBE scale took `ms`. */
-  calibrate(ms: number): void {
-    const full = ms > SOFTWARE_MS ? ms / Pace.PROBE ** 2 : 0;
+  /** Start afresh: with software, where a frame at the PROBE scale took `ms`, or a graphics card. */
+  calibrate(ms = 0): void {
+    const full = ms / Pace.PROBE ** 2;
     this.moving = fit(full, MOVING_MS);
     this.still = Math.max(this.moving, fit(full, REST_MS));
     this.calibrated = true;
@@ -93,9 +89,8 @@ export class Pace {
     } else {
       this.late = [];
       this.onTime = gap < ON_TIME_MS ? this.onTime + 1 : 0;
-      if (this.onTime < this.patience || this.moving === 1) return;
+      if (this.onTime < this.patience || this.moving >= this.still) return;
       this.moving = SCALES[SCALES.indexOf(this.moving) - 1];
-      this.still = Math.max(this.still, this.moving);
       this.raised = 0;
       this.settle();
     }

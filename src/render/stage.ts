@@ -2,6 +2,9 @@ import { WebGLRenderer } from 'three';
 import { INSET_MIN_WIDTH, PANEL_INSET } from '../theme';
 import { Pace, STILL_MS } from './pace';
 
+/** The names of renderers that draw without a graphics card. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
 /**
  * A WebGL canvas filling `host`, drawn on demand: invalidate() schedules one frame, and the
  * frame callback returns true to request another (inertia, damping, auto-rotation).
@@ -17,6 +20,7 @@ export class Stage {
   private readonly observer: ResizeObserver;
   private readonly fullRatio = Math.min(window.devicePixelRatio, 2);
   private readonly pace: Pace | null;
+  private readonly software: boolean;
   private rest = 0;
   private watch = 0;
 
@@ -32,6 +36,7 @@ export class Stage {
       alpha: true,
       powerPreference: 'high-performance',
     });
+    this.software = SOFTWARE.test(rendererName(this.renderer.getContext()));
     this.renderer.setPixelRatio(this.fullRatio);
     this.renderer.setClearColor(0x000000, 0);
     const canvas = this.renderer.domElement;
@@ -88,18 +93,7 @@ export class Stage {
 
   /** A frame while the picture moves, at the scale the machine manages, then one at rest. */
   private paced(pace: Pace, now: number): void {
-    if (!pace.calibrated) {
-      // One small frame, waited for, tells what a full one costs. The first compiles the shaders
-      // and is not counted; of two more the quicker is less disturbed by other work.
-      this.setScale(Pace.PROBE);
-      const [, ...times] = [0, 1, 2].map(() => {
-        const started = performance.now();
-        this.draw();
-        this.finish();
-        return performance.now() - started;
-      });
-      pace.calibrate(Math.min(...times));
-    }
+    if (!pace.calibrated) pace.calibrate(this.software ? this.probe() : 0);
     this.setScale(pace.moving);
     const again = this.draw();
     // The next frame the browser offers tells whether this one kept up.
@@ -119,6 +113,21 @@ export class Stage {
   /** `data-still` on the canvas tells tests and recordings that the last frame has been drawn. */
   private markStill(): void {
     this.canvas.toggleAttribute('data-still', !this.frame);
+  }
+
+  /**
+   * What a small frame costs (ms), waited for. The first compiles the shaders and is not counted;
+   * of two more the quicker is less disturbed by other work.
+   */
+  private probe(): number {
+    this.setScale(Pace.PROBE);
+    const [, ...times] = [0, 1, 2].map(() => {
+      const started = performance.now();
+      this.draw();
+      this.finish();
+      return performance.now() - started;
+    });
+    return Math.min(...times);
   }
 
   /** Wait for the graphics card, by reading back a pixel. */
@@ -144,4 +153,12 @@ export class Stage {
     this.resized();
     this.invalidate();
   }
+}
+
+/** What draws: some browsers tell it only through an extension, and others warn against that. */
+function rendererName(gl: WebGLRenderingContext | WebGL2RenderingContext): string {
+  const name = String(gl.getParameter(gl.RENDERER));
+  if (name !== 'WebKit WebGL') return name;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : name;
 }
