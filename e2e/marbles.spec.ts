@@ -7,6 +7,7 @@ const toggle = (page: Page, name: string) => page.locator('main label', { hasTex
 /** Stop the rotation and go back to the start, by a double click beside the packing. */
 async function stopped(page: Page): Promise<Buffer> {
   await toggle(page, 'Rotate').click();
+  await atRest(page);
   const box = (await canvas(page).boundingBox())!;
   await page.mouse.dblclick(box.x + 30, box.y + 40);
   return atRest(page);

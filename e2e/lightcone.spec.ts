@@ -5,6 +5,8 @@ import { atRest, canvas, changed, restsAs, tooltip, watchErrors } from './pictur
 const slider = (page: Page, name: string) => page.getByRole('slider', { name });
 /** The centre of the free part of the picture. */
 async function centre(page: Page) {
+  // Before it is given its size a canvas is 300 pixels wide.
+  await expect.poll(async () => (await canvas(page).boundingBox())!.width).toBeGreaterThan(300);
   const box = (await canvas(page).boundingBox())!;
   return { x: box.x + (box.width - 314) / 2, y: box.y + box.height / 2 };
 }

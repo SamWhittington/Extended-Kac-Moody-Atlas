@@ -1,6 +1,6 @@
 /** The Stained glass view, driven as a user would, against known counts of states. */
 import { expect, test, type Page } from '@playwright/test';
-import { atRest, clear, frames, restsAs, watchErrors } from './picture';
+import { atRest, changed, clear, frames, restsAs, watchErrors } from './picture';
 
 const status = (page: Page) => page.locator('main [class*=status]');
 const states = (page: Page) =>
@@ -145,7 +145,7 @@ test('a pane or a state lights up all panes like it', async ({ page }) => {
   await expect(states(page).nth(state - 1)).toHaveAttribute('aria-pressed', 'true');
   await page.mouse.move(clip.x + 4, clip.y + 4);
   await expect(status(page)).toContainText(`Lit: state ${state}`);
-  expect((await atRest(page)).equals(plain)).toBe(false);
+  await changed(page, plain);
   // The same pane again puts the light out.
   await page.mouse.click(at.x, at.y);
   await expect(page).toHaveURL(/glass$/);
@@ -188,7 +188,7 @@ test('drags, resets, changes group, explains itself, and works on a phone', asyn
   await page.mouse.move(at.x + 120, at.y + 50, { steps: 5 });
   await page.mouse.up();
   await page.mouse.move(clip.x + 4, clip.y + 4);
-  expect((await atRest(page)).equals(before)).toBe(false);
+  await changed(page, before);
   await page.mouse.dblclick(at.x, at.y);
   await page.mouse.move(clip.x + 4, clip.y + 4);
   await restsAs(page, before);

@@ -31,9 +31,9 @@ test('the disk follows the pointer and double-click resets it', async ({ page })
   const errors = watchErrors(page);
   await page.goto('/#A1+1/disk');
   await expect(page.getByText('acting on the hyperbolic plane')).toBeVisible();
+  const before = await atRest(page);
   const box = (await canvas(page).boundingBox())!;
   const centre = { x: box.x + box.width * 0.35, y: box.y + box.height / 2 };
-  const before = await atRest(page);
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.down();
   await page.mouse.move(centre.x + 120, centre.y + 40, { steps: 8 });
@@ -59,6 +59,7 @@ test('view options live in the URL', async ({ page }) => {
 test('hovering a root names it', async ({ page }) => {
   await page.goto('/#A2/roots');
   await expect(page.getByText('6 roots')).toBeVisible();
+  await atRest(page);
   const box = (await canvas(page).boundingBox())!;
   // Search the picture for a root.
   for (let x = box.x + 40; x < box.x + box.width - 340; x += 12) {
@@ -110,6 +111,7 @@ test('the root graph of Fig. 2a names the Weyl word of a root on hover', async (
   const errors = watchErrors(page);
   await page.goto('/#A1+1/disk?mode=graph&depth=22');
   await expect(page.getByText('1,894 roots within distance 22 of α₁')).toBeVisible();
+  await atRest(page);
   const box = (await canvas(page).boundingBox())!;
   let text = '';
   for (let x = box.x + 200; x < box.x + 420 && !text; x += 4) {

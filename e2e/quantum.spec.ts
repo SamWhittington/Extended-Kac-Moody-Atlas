@@ -1,6 +1,6 @@
 /** The Quantum billiard view, driven as a user would, against the known energies of its waves. */
 import { expect, test, type Page } from '@playwright/test';
-import { atRest, canvas, moves, picture, restsAs, watchErrors } from './picture';
+import { atRest, canvas, changed, moves, picture, restsAs, watchErrors } from './picture';
 
 const status = (page: Page) => page.locator('main [class*=status]');
 const slider = (page: Page, name: string) => page.getByRole('slider', { name, exact: true });
@@ -25,7 +25,7 @@ test('AE3: the standing waves are the odd Maass cusp forms', async ({ page }) =>
     await expect(status(page)).toContainText(`R = ${R}`);
     await expect(page).toHaveURL(new RegExp(`quantum\\?level=${level}$`));
   }
-  expect(await differs(page, first)).toBe(true);
+  await changed(page, first);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
@@ -50,17 +50,16 @@ test('two waves beat, and a packet starts where the picture is tapped', async ({
   await expect(status(page)).toContainText('A packet of 64 standing waves');
   const start = await atRest(page);
   await slider(page, 'Direction').fill('200');
+  await changed(page, start);
   const turned = await atRest(page);
-  expect(turned.equals(start)).toBe(false);
   await slider(page, 'Fineness').fill('20');
   await expect(page).toHaveURL(/angle=200&pace=20/);
+  await changed(page, turned);
   const coarse = await atRest(page);
-  expect(coarse.equals(turned)).toBe(false);
   const box = (await canvas(page).boundingBox())!;
   const at = { x: box.x + box.width * 0.4, y: box.y + box.height * 0.6 };
   await page.mouse.click(at.x, at.y);
-  const dropped = await atRest(page);
-  expect(dropped.equals(coarse)).toBe(false);
+  await changed(page, coarse);
   // A double-click takes the view and the packet back.
   await page.mouse.dblclick(at.x, at.y);
   await restsAs(page, coarse);
@@ -74,11 +73,11 @@ test('colour, walls and the list of triangles', async ({ page }) => {
   await expect(status(page)).toContainText('R = 18.1809');
   const sign = await atRest(page);
   await button(page, 'Density').click();
+  await changed(page, sign);
   const density = await atRest(page);
-  expect(density.equals(sign)).toBe(false);
   await page.getByText('Walls', { exact: true }).click();
   await expect(page.getByRole('checkbox', { name: 'Walls' })).toBeChecked();
-  expect(await differs(page, density)).toBe(true);
+  await changed(page, density);
   await expect(page).toHaveURL(/level=6&look=density&walls=true/);
   // A table of infinite area, closed at its waists.
   await page
@@ -94,7 +93,7 @@ test('colour, walls and the list of triangles', async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(at.x + 90, at.y + 60, { steps: 5 });
   await page.mouse.up();
-  expect(await differs(page, before)).toBe(true);
+  await changed(page, before);
   await page.mouse.dblclick(at.x, at.y);
   await restsAs(page, before);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);

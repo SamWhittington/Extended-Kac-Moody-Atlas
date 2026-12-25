@@ -9,6 +9,7 @@ const status = (page: Page) => main(page).locator('[class*=status]');
 
 /** The centre of the disk on the page, and its radius at zoom 1. */
 async function disk(page: Page) {
+  await atRest(page);
   const box = (await picture(page).boundingBox())!;
   const free = box.width - 314;
   return {

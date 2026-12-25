@@ -3,7 +3,7 @@
  * checked where it can be: counts, exponents and invariants against their known values.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { tooltip } from './picture';
+import { atRest, tooltip } from './picture';
 
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -558,6 +558,7 @@ test('Weyl orbits: Table 2, and the parity that splits the long roots (Sect. 4.1
   // Hovering a long root names its orbit by the parity.
   await page.goto('/#A1+1/roots?layout=force2d&depth=8&signed=false&edges=reflections');
   await expect(page.getByText(/^\d+ roots · \d+ edges/)).toBeVisible();
+  await atRest(page);
   const box = (await page.locator('main canvas').boundingBox())!;
   let text = '';
   for (let x = box.x + 120; x < box.x + box.width - 360 && !text; x += 9) {

@@ -8,6 +8,7 @@ const mutate = (page: Page, k: number) => page.getByRole('button', { name: `muta
 const variables = (page: Page) => card(page).locator('dd').allInnerTexts();
 
 async function centre(page: Page) {
+  await atRest(page);
   const box = (await canvas(page).boundingBox())!;
   return { x: box.x + (box.width - 314) / 2, y: box.y + box.height / 2 };
 }
@@ -99,7 +100,7 @@ test('AE3: picking and naming triangles, turning, zooming and coming back', asyn
   await page.mouse.up();
   await page.mouse.wheel(0, -500);
   await page.mouse.move(5, 5);
-  expect((await atRest(page)).equals(home)).toBe(false);
+  await changed(page, home);
   await page.mouse.dblclick(x, y);
   await page.mouse.move(5, 5);
   await expect(card(page).getByText('The first seed')).toBeVisible();
