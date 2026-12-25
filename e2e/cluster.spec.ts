@@ -80,6 +80,7 @@ test('AE3: picking and naming triangles, turning, zooming and coming back', asyn
   const { x, y } = await centre(page);
   await page.mouse.move(5, 5);
   const home = await atRest(page);
+  const first = await variables(page);
 
   await page.mouse.move(x + 230, y);
   const tip = page.locator('[class*=tooltip]');
@@ -102,6 +103,7 @@ test('AE3: picking and naming triangles, turning, zooming and coming back', asyn
   await page.mouse.dblclick(x, y);
   await page.mouse.move(5, 5);
   await expect(card(page).getByText('The first seed')).toBeVisible();
+  expect(await variables(page)).toEqual(first);
   await restsAs(page, home);
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });

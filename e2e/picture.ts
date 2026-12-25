@@ -28,9 +28,17 @@ export async function clear(page: Page) {
   return { x: box.x, y: box.y, width: box.width - 330, height: box.height - 90 };
 }
 
-/** The picture as it is at this moment, moving or not, as bytes; what fades in CSS has faded. */
+/**
+ * The picture as it is at this moment, moving or not, as bytes; what fades in CSS has faded. A card
+ * laid over it is left out: its text is there to be read, and the rims of its shapes are not
+ * always rounded alike.
+ */
 export const picture = async (page: Page): Promise<Buffer> =>
-  page.screenshot({ clip: await clear(page), animations: 'disabled' });
+  page.screenshot({
+    clip: await clear(page),
+    animations: 'disabled',
+    style: 'main figure { visibility: hidden }',
+  });
 
 /** Let the page draw twice, so that what has just happened to it shows. */
 export const frames = (page: Page) =>
