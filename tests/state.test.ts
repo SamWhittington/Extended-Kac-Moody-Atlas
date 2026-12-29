@@ -9,7 +9,8 @@ import {
   toHash,
   validRoots,
 } from '../src/ui/state';
-import { GALLERY } from '../src/ui/views';
+import { GALLERY, pictureOf } from '../src/ui/gallery';
+import { MORE_VIEWS } from '../src/ui/options';
 
 const engine = createEngine();
 const spec = (name: string) => parseSpec(name)!;
@@ -86,10 +87,15 @@ group('the orbits of the Coxeter element as the roots drawn', () => {
 });
 
 group('the views of the gallery', () => {
-  const views = GALLERY.map((v) => v.view);
+  const entries = GALLERY.flatMap((g) => g.views);
+  const views = entries.map((v) => v.view);
+
+  it('are all in the menu, under one subject each, with a picture', () => {
+    expect([...views].sort()).toEqual([...MORE_VIEWS].sort());
+    for (const v of entries) expect(pictureOf(v), v.view).toBeTruthy();
+  });
 
   it('open from the URL and return to it with their options', () => {
-    expect(new Set(views).size).toBe(views.length);
     for (const view of views) {
       const state = fromHash(`#G2+1/${view}`);
       expect(state.view).toBe(view);

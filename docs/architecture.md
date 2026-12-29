@@ -25,8 +25,9 @@ restarting its worker. The interface stays responsive whatever is asked of it.
 Every view's state is kept in the URL, so a link reproduces the picture.
 
 The views of the gallery keep to one pattern: options in `ui/options/`, the view and its panel in
-`ui/views/<view>/`, the renderer in `render/<view>/`, and an entry in `ui/views.ts` with its name,
-icon and picture.
+`ui/views/<view>/`, the renderer in `render/<view>/`, and an entry each in `ui/options/index.ts`, in
+`ui/App.tsx` and, under its subject, in `ui/gallery.ts`. Its picture in the menu is
+`ui/assets/<view>.jpg`.
 
 ## Costly pictures
 

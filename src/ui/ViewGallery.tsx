@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import type { View } from './state';
+import { GALLERY, pictureOf } from './gallery';
 import styles from './ViewGallery.module.css';
 import { ViewIcon } from './ViewIcon';
-import { GALLERY } from './views';
 
 /** Four squares: the gallery itself, when none of its views is shown. */
 const GRID = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z';
 
 /**
- * The views beyond those with a tab, in a menu of pictures. The button carries the name of the
+ * The views beyond those with a tab, in a menu by subject. The button carries the name of the
  * view when one of them is shown.
  */
 export function ViewGallery({ view, onView }: { view: View; onView: (view: View) => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const shown = GALLERY.find((v) => v.view === view);
+  const shown = GALLERY.flatMap((g) => g.views).find((v) => v.view === view);
 
   useEffect(() => {
     if (!open) return;
@@ -56,22 +56,27 @@ export function ViewGallery({ view, onView }: { view: View; onView: (view: View)
       </button>
       {open && (
         <div className={styles.gallery} role="group" aria-label="More views">
-          {GALLERY.map((v) => (
-            <button
-              key={v.view}
-              type="button"
-              className={styles.card}
-              aria-pressed={v.view === view}
-              title={v.title}
-              onClick={() => {
-                onView(v.view);
-                setOpen(false);
-              }}
-            >
-              <img src={v.picture} alt="" width="384" height="240" />
-              <strong>{v.label}</strong>
-              <span>{v.title}</span>
-            </button>
+          {GALLERY.map(({ subject, views }) => (
+            <section key={subject} aria-label={subject}>
+              <h2>{subject}</h2>
+              {views.map((v) => (
+                <button
+                  key={v.view}
+                  type="button"
+                  className={styles.card}
+                  aria-pressed={v.view === view}
+                  title={v.title}
+                  onClick={() => {
+                    onView(v.view);
+                    setOpen(false);
+                  }}
+                >
+                  <img src={pictureOf(v)} alt="" width="384" height="240" />
+                  <strong>{v.label}</strong>
+                  <span>{v.title}</span>
+                </button>
+              ))}
+            </section>
           ))}
         </div>
       )}

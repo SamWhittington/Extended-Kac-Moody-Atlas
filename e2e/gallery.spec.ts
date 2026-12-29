@@ -38,6 +38,21 @@ test('the gallery opens every further view and names the one shown', async ({ pa
   await expect(tabs(page).getByRole('button', { name: 'More views' })).toBeVisible();
 });
 
+test('the gallery sorts its views by subject', async ({ page }) => {
+  await page.goto('/#A1+1/spectrum');
+  await tabs(page).getByRole('button', { name: 'More views' }).click();
+  const subjects = gallery(page).getByRole('region');
+  await expect(subjects.getByRole('heading')).toHaveText([
+    'Reflection groups',
+    'Roots and lattices',
+    'Coxeter elements',
+    'Physics',
+  ]);
+  const under = (subject: string) => gallery(page).getByRole('region', { name: subject });
+  await expect(under('Reflection groups').getByRole('button', { name: 'Pearls' })).toBeVisible();
+  await expect(under('Physics').getByRole('button', { name: 'Toda waves' })).toBeVisible();
+});
+
 test('the gallery closes on Escape and on a click elsewhere', async ({ page }) => {
   await page.goto('/#A1+1/spectrum');
   const button = tabs(page).getByRole('button', { name: 'More views' });

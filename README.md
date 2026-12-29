@@ -31,23 +31,34 @@ Pick an algebra in the sidebar (type, rank, extension, twist) and switch between
 - **Spectrum.** The eigenvalues of the Coxeter element along a tower, its Salem numbers and their
   limit.
 
-Further views are in the gallery (_More views_):
+Further views are in the gallery (_More views_), by subject.
+
+_Reflection groups_
+
+- **Inside the honeycomb.** A flight through the honeycomb of a reflection group of 3-space.
+- **The geode.** A solid ball of space, cut open to show the cells of a reflection group like agate.
+- **Soap films.** Foams of soap bubbles that the mirrors of a reflection group cut out.
+- **Marble packings.** The orbit of a fundamental weight as a fractal packing of balls.
+- **Pearls.** The horoballs of the null roots, each inlaid with its affine tiling.
+- **Gold and enamel.** The sphere at infinity as a jewel: panels of enamel, and the limit set in gold.
+- **Stained glass.** The chambers coloured by the states of the automaton of the Weyl group.
+
+_Roots and lattices_
+
+- **The light cone.** Real, null and imaginary roots with their multiplicities in Minkowski space.
+- **Modular forms.** The theta function of the root lattice, drawn in colour.
+- **Character sponges.** Level surfaces of the character of a representation, inside a ball.
+- **Cluster fans.** The fan of the cluster algebra of the Cartan matrix.
+
+_Coxeter elements_
+
+- **Coxeter knots.** The orbits of the Coxeter element as knots on tori in four dimensions.
+
+_Physics_
 
 - **Quantum billiard.** The billiard as a wave: the standing waves of a Weyl chamber, which for
   AE<sub>3</sub> are Maass cusp forms.
-- **Inside the honeycomb.** A flight through the honeycomb of a reflection group of 3-space.
-- **Marble packings.** The orbit of a fundamental weight as a fractal packing of balls.
-- **Stained glass.** The chambers coloured by the states of the automaton of the Weyl group.
-- **The light cone.** Real, null and imaginary roots with their multiplicities in Minkowski space.
-- **Modular forms.** The theta function of the root lattice, drawn in colour.
 - **Toda waves.** Waves of the affine Toda field theory of the algebra.
-- **Cluster fans.** The fan of the cluster algebra of the Cartan matrix.
-- **The geode.** A solid ball of space, cut open to show the cells of a reflection group like agate.
-- **Gold and enamel.** The sphere at infinity as a jewel: panels of enamel, and the limit set in gold.
-- **Coxeter knots.** The orbits of the Coxeter element as knots on tori in four dimensions.
-- **Soap films.** Foams of soap bubbles that the mirrors of a reflection group cut out.
-- **Character sponges.** Level surfaces of the character of a representation, inside a ball.
-- **Pearls.** The horoballs of the null roots, each inlaid with its affine tiling.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
