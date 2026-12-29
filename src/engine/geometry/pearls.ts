@@ -3,7 +3,7 @@ import type { Algebra } from '../algebra/algebra';
 import { determinant as exactDeterminant } from '../linalg/exact';
 import { inverse, symmetricEigen } from '../linalg/eigen';
 import { form, identity, type Vec } from '../../math/forms';
-import { cosineMatrix, coxeterM, rootGram, type RootGram } from './gram';
+import { cartanOf, cosineMatrix, coxeterM, rootGram, type RootGram } from './gram';
 import { complement } from './honeycomb';
 import { horosphereSection, tetrahedronVolume } from './cuspVolume';
 import { orbits, pad, weightsOf } from './packing';
@@ -260,12 +260,9 @@ function segment(K: number[][], k: number): number {
  */
 function nullRoots(g: RootGram, labels: Int32Array, node: Uint8Array): Int32Array {
   const n = g.gram.length;
-  const cartan = g.gram.map((row, i) => row.map((x) => Math.round((2 * x) / g.gram[i][i])));
+  const cartan = cartanOf(g);
   const over = inverse(cartan);
-  const depth = cartan.map((row, k) => {
-    const marks = kernel(cartan, k);
-    return marks ? row.reduce((s, a, j) => s + a * marks[j], 0) : 0;
-  });
+  const depth = cuspDepths(cartan);
   const out = new Int32Array(labels.length);
   for (let b = 0; b < node.length; b++)
     for (let i = 0; i < n; i++) {
@@ -276,8 +273,12 @@ function nullRoots(g: RootGram, labels: Int32Array, node: Uint8Array): Int32Arra
   return out;
 }
 
+/** For each node k the number, below 0, by which δ_k = Σ_{j≠k} m_j β_j is a multiple of ω_k; 0 for none. */
+export const cuspDepths = (cartan: number[][]): number[] =>
+  cartan.map((row, k) => kernel(cartan, k)?.reduce((s, m, j) => s + row[j] * m, 0) ?? 0);
+
 /** The marks of the affine diagram without node k (all nodes, for −1): Σ_j a_ij m_j = 0. */
-function kernel(cartan: number[][], k: number): number[] | null {
+export function kernel(cartan: number[][], k: number): number[] | null {
   const nodes = cartan.flatMap((_, i) => (i === k ? [] : [i]));
   // No mark of an affine diagram with two or three nodes is above 4.
   const search = (m: number[]): number[] | null => {
@@ -304,8 +305,7 @@ function single(g: RootGram): Pearls {
   const n = g.gram.length;
   const K = cosineMatrix(g);
   const { values, vectors } = symmetricEigen(K);
-  const cartan = g.gram.map((row, i) => row.map((x) => Math.round((2 * x) / g.gram[i][i])));
-  const marks = kernel(cartan, -1);
+  const marks = kernel(cartanOf(g), -1);
   if (!marks || values.filter((v) => v > TOL).length !== n - 1)
     throw new RangeError('the group is not affine');
   // The longest of the roots has squared length 2.

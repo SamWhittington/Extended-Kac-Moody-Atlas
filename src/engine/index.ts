@@ -28,6 +28,7 @@ import { knots } from './algebra/knots';
 import { films } from './geometry/films';
 import { sponge } from './algebra/sponge';
 import { cuspGroups, pearls } from './geometry/pearls';
+import { sky } from './geometry/sky';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -75,6 +76,7 @@ export function createEngine(): Engine {
     sponge: (spec, query) => sponge(get(spec), query),
     cuspGroups: (spec) => cuspGroups(get(spec)),
     pearls: (spec, roots) => pearls(rootGram(get(spec), roots)),
+    sky: (spec, roots) => sky(rootGram(get(spec), roots), get(spec).den),
   };
 }
 

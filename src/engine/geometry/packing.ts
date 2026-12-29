@@ -3,7 +3,7 @@ import type { Algebra } from '../algebra/algebra';
 import { inverse } from '../linalg/eigen';
 import { form, identity, mul, type Mat, type Vec } from '../../math/forms';
 import { realiseChamber } from './chamber';
-import { cosineMatrix, coxeterM, rootGram, type RootGram } from './gram';
+import { cartanOf, cosineMatrix, coxeterM, rootGram, type RootGram } from './gram';
 import { complement, groupOrder } from './honeycomb';
 import { latticePacking } from './latticePacking';
 import { levelTwoGroups } from './level';
@@ -61,32 +61,32 @@ export function orbitPacking(g: RootGram, balls: number): OrbitPacking {
   };
 }
 
+/** What is told of an image v = scale Σ c_i ω_i: the c_i, a word that leads to it, and whose image it is. */
+type Visit = (c: number[], word: number[], node: number, scale: number) => void;
+
 /**
- * The orbits of some fundamental weights, each times its scale, as far as v0 ≤ reach.
+ * Walks the orbits of some fundamental weights, each times its scale, as far as v0 ≤ reach, which is
+ * chosen so that they have about `wanted` members.
  * A weight is Σ c_i ω_i with integers c_i = ⟨v, β_i^∨⟩, and s_i takes c_j to c_j − c_i a_ji. Each v other than a
  * dominant one is s_i u for the least i with c_i(v) < 0, and u has c_i(u) > 0: so the orbit is a tree,
  * walked without remembering what has been met. Since e_0 lies in the chamber, v0 grows from
- * u to s_i u, and a branch ends where it passes the reach. Of each v the labels c_i come besides.
+ * u to s_i u, and a branch ends where it passes the reach.
  */
-export function orbits(
+export function orbitWalk(
   g: RootGram,
-  { eta, normals, weights }: Weights,
+  weights: Vec[],
   seeds: { node: number; scale: number }[],
-  balls: number,
-): { list: Omit<OrbitPacking, 'shells'>; labels: Int32Array } {
-  const n = g.gram.length;
+  wanted: number,
+): { reach: number; walk: (visit: Visit) => void } {
   const nodes = g.gram.map((_, i) => i);
-  const cartan = g.gram.map((row, i) => row.map((x) => Math.round((2 * x) / g.gram[i][i])));
-  const walk = (
-    reach: number,
-    visit: (c: number[], word: number[], node: number, scale: number) => void,
-  ) => {
+  const cartan = cartanOf(g);
+  const walk = (reach: number, visit: Visit) => {
     for (const { node: k, scale } of seeds) {
       const time = weights.map((w) => w[0] * scale);
       const word: number[] = [];
       const step = (c: number[]) => {
         visit(c, word, k, scale);
-        for (let i = 0; i < n; i++) {
+        for (const i of nodes) {
           if (c[i] <= 0) continue;
           const next = c.map((x, j) => x - c[i] * cartan[j][i]);
           if (next.findIndex((x) => x < 0) !== i) continue;
@@ -99,15 +99,28 @@ export function orbits(
       step(nodes.map((i) => (i === k ? 1 : 0)));
     }
   };
-  const reach = reachFor(balls, (r) => {
+  const reach = reachFor(wanted, (r) => {
     let total = 0;
     walk(r, () => total++);
     return total;
   });
+  return { reach, walk: (visit) => walk(reach, visit) };
+}
+
+/** The orbits of some fundamental weights, listed: of each member v the labels c_i come besides. */
+export function orbits(
+  g: RootGram,
+  { eta, normals, weights }: Weights,
+  seeds: { node: number; scale: number }[],
+  balls: number,
+): { list: Omit<OrbitPacking, 'shells'>; labels: Int32Array } {
+  const n = g.gram.length;
+  const nodes = g.gram.map((_, i) => i);
+  const { reach, walk } = orbitWalk(g, weights, seeds, balls);
 
   const mirrors = nodes.map((i) => reflection(eta, normals[i]));
   const found: { v: Vec; c: number[]; node: number; word: number[] }[] = [];
-  walk(reach, (c, word, node, scale) => {
+  walk((c, word, node, scale) => {
     const v = eta.map((_, a) => scale * c.reduce((s, x, i) => s + x * weights[i][a], 0));
     found.push({ v, c, node, word: [...word] });
   });

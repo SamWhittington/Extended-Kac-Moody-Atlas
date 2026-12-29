@@ -1,11 +1,10 @@
 import type { Enamel, LimitSet, PanelPart } from '../api';
-import { coxeterOrder } from '../algebra/coxeter';
 import { inverse, symmetricEigen } from '../linalg/eigen';
-import { apply, form, identity, mul, transvection, type Mat, type Vec } from '../../math/forms';
+import { apply, form, identity, transvection, type Mat, type Vec } from '../../math/forms';
 import { centreWeights, realise, vertexOf, vertexPoint } from './geode';
 import { cosineMatrix, coxeterM, type RootGram } from './gram';
 import { complement, groupOrder } from './honeycomb';
-import { screwMotion } from './screw';
+import { coxeterScrew } from './screw';
 
 const TOL = 1e-9;
 const ETA = [-1, 1, 1, 1];
@@ -56,7 +55,7 @@ export function enamel(g: RootGram): Enamel {
     order: finite ? groupOrder(m, nodes) : null,
     longest: finite ? wordLength(normals, covectors, centre) : null,
     parts: K.length === 4 ? discs(K, m, normals) : [{ disc: null, round: about(centre, middle) }],
-    dive: least < -TOL ? dive(g, normals) : null,
+    dive: least < -TOL ? coxeterScrew(g, normals) : null,
   };
 }
 
@@ -264,13 +263,4 @@ function wordLength(normals: Vec[], covectors: Vec[], centre: Vec): number {
     if (i < 0) return n;
     x = x.map((v, a) => v - 2 * sides[i] * normals[i][a]);
   }
-}
-
-/** The Coxeter element, or its square where it turns the sphere inside out. */
-function dive(g: RootGram, normals: Vec[]): Enamel['dive'] {
-  const { order } = coxeterOrder(g.gram.map((row, i) => row.map((x) => (2 * x) / g.gram[i][i])));
-  const mirror = (n: Vec): Mat =>
-    identity(4).map((row, a) => row.map((x, b) => x - 2 * n[a] * ETA[b] * n[b]));
-  const w = order.reduce((product, i) => mul(product, mirror(normals[i])), identity(4));
-  return screwMotion('hyperbolic', normals.length % 2 ? mul(w, w) : w);
 }

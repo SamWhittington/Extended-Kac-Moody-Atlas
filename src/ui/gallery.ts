@@ -76,6 +76,12 @@ export const GALLERY: { subject: string; views: ViewEntry[] }[] = [
         title: 'The fan of the cluster algebra of the Cartan matrix',
         icon: 'M12 3L3 19h18zM12 3l-2.5 10L3 19M9.5 13l11.5 6M9.5 13l5-3.5',
       },
+      {
+        view: 'sky',
+        label: 'Lattice sky',
+        title: 'The null roots as the stars of a moving observer',
+        icon: 'M9 4c.6 3.6 1.4 4.4 5 5c-3.6.6-4.4 1.4-5 5c-.6-3.6-1.4-4.4-5-5c3.6-.6 4.4-1.4 5-5M17.5 13.5c.3 1.8.7 2.2 2.5 2.5c-1.8.3-2.2.7-2.5 2.5c-.3-1.8-.7-2.2-2.5-2.5c1.8-.3 2.2-.7 2.5-2.5M17 5h.01M8 19h.01',
+      },
     ],
   },
   {

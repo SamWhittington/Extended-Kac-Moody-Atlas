@@ -15,6 +15,10 @@ export function rootGram(alg: Algebra, roots: number[][]): RootGram {
   };
 }
 
+/** The generalised Cartan matrix a_ij = 2(β_i, β_j)/(β_i, β_i) of the roots. */
+export const cartanOf = ({ gram }: RootGram): number[][] =>
+  gram.map((row, i) => row.map((x) => Math.round((2 * x) / gram[i][i])));
+
 /**
  * The Cartan product a_ij a_ji = 4 g_ij² / (g_ii g_jj) of two real roots, an integer: 0, 1, 2, 3
  * when their mirrors meet at π/m with m = 2, 3, 4, 6; 4 when they are parallel (meet at

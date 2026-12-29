@@ -40,15 +40,19 @@ export class Space {
     return m;
   }
 
-  /** The pose moved by an element of the group so that it stands in the fundamental chamber. */
-  fold(pose: Mat): Mat {
+  /**
+   * The pose moved by an element of the group so that it stands in the fundamental chamber; `crossed`
+   * is told of each wall that it is reflected in.
+   */
+  fold(pose: Mat, crossed: (wall: number) => void = () => {}): Mat {
     let folded = pose;
     for (let n = 0; n < 2000; n++) {
       const at = folded.map((r) => r[0]);
       const sides = this.covectors.map((c) => c.reduce((s, x, i) => s + x * at[i], 0));
       const i = sides.indexOf(Math.min(...sides));
-      if (sides[i] >= -1e-12) break;
+      if (i < 0 || sides[i] >= -1e-12) break;
       folded = mul(this.mirrors[i], folded);
+      crossed(i);
     }
     return this.tidy(folded);
   }

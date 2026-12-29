@@ -1,7 +1,8 @@
 import type { Geometry } from '../api';
-import { rotationPlanes } from '../algebra/coxeter';
+import { coxeterOrder, rotationPlanes } from '../algebra/coxeter';
 import { symmetricEigen } from '../linalg/eigen';
-import { apply, form, type Mat, type Vec } from '../../math/forms';
+import { apply, form, identity, mul, type Mat, type Vec } from '../../math/forms';
+import { cartanOf, type RootGram } from './gram';
 import { complement } from './honeycomb';
 
 export interface Screw {
@@ -31,6 +32,19 @@ export function screwMotion(geometry: Geometry, w: Mat): Screw {
   const image = apply(w, right);
   const turn = Math.atan2(form(eta, image, up), form(eta, image, right));
   return { frame: [...at, ...right, ...up, ...forward], length, turn };
+}
+
+/**
+ * The motion of the Coxeter element w of a hyperbolic group with these unit normals along its axis;
+ * of its square for three mirrors, where w itself is a glide reflection.
+ */
+export function coxeterScrew(g: RootGram, normals: Vec[]): Screw {
+  const eta = [-1, 1, 1, 1];
+  const mirror = (n: Vec): Mat =>
+    identity(4).map((row, a) => row.map((x, b) => x - 2 * n[a] * eta[b] * n[b]));
+  const { order } = coxeterOrder(cartanOf(g));
+  const w = order.reduce((product, i) => mul(product, mirror(normals[i])), identity(4));
+  return screwMotion('hyperbolic', normals.length % 2 ? mul(w, w) : w);
 }
 
 const unit = (v: Vec) => v.map((x) => x / Math.hypot(...v));

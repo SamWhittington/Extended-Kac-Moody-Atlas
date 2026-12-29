@@ -49,6 +49,7 @@ _Roots and lattices_
 - **Modular forms.** The theta function of the root lattice, drawn in colour.
 - **Character sponges.** Level surfaces of the character of a representation, inside a ball.
 - **Cluster fans.** The fan of the cluster algebra of the Cartan matrix.
+- **Lattice sky.** The null roots as the stars that an observer sees who moves through the lattice.
 
 _Coxeter elements_
 
@@ -124,7 +125,8 @@ it:
   [Toda waves](docs/toda.md), [Cluster fans](docs/cluster.md),
   [The geode](docs/geode.md), [Gold and enamel](docs/enamel.md),
   [Coxeter knots](docs/knots.md), [Soap films](docs/films.md),
-  [Character sponges](docs/sponge.md), [Pearls](docs/pearls.md)
+  [Character sponges](docs/sponge.md), [Pearls](docs/pearls.md),
+  [The lattice sky](docs/sky.md)
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

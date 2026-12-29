@@ -1178,6 +1178,46 @@ export interface Pearls {
   density: number | null;
 }
 
+/* -------- Lattice sky -------- */
+
+/**
+ * The null roots as stars. An observer x, a unit timelike vector, sees the null root δ with the energy
+ * E = −⟨n, x⟩, for n = −δ. That is also how far off the lattice point −n of the past lies, from which
+ * the light comes. Vectors are in coordinates with the form −x0² + x1² + x2² + x3², which is that of
+ * the algebra; the observer (1, 0, 0, 0) is in the fundamental chamber.
+ */
+export interface LatticeSky {
+  /**
+   * Where the stars are: over the sphere of the sky, for four roots of a Lorentzian algebra; on a
+   * great circle, in the plane x3 = 0, for three; and for an affine algebra a single one.
+   */
+  shape: 'sphere' | 'circle' | 'point';
+  /** Whether they come near every point of the sphere or circle, and not of a fractal in it only. */
+  dense: boolean;
+  /** The generalised Cartan matrix of the generators. */
+  cartan: number[][];
+  count: number;
+  /** count × 4: the vectors n, those of least energy n0 first. */
+  stars: Float32Array;
+  /** Every star with n0 up to this is listed. */
+  reach: number;
+  /** Generators × 4: the products of these rows with n are the coefficients of δ over the roots. */
+  roots: Float64Array;
+  /** Generators × 4: the walls of the chamber as covectors, and the vectors that reflect. */
+  covectors: Float64Array;
+  vectors: Float64Array;
+  /** The largest inner product of two different null roots, below 0; null for a single one. */
+  product: number | null;
+  /**
+   * All pairs with that product among the stars with n0 up to `near`, as indices, the lesser first;
+   * sorted by the greater.
+   */
+  pairs: Uint32Array;
+  near: number;
+  /** The motion of the Coxeter element (its square, for three roots) along its axis, as in Enamel. */
+  flight: Enamel['dive'];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1219,4 +1259,6 @@ export interface Engine {
   /** The groups of an algebra that have pearls, for the list of the view. */
   cuspGroups(spec: AlgebraSpec): Subgroup[];
   pearls(spec: AlgebraSpec, generators: number[][]): Pearls;
+  /** The null roots of one of those groups as the stars of an observer. */
+  sky(spec: AlgebraSpec, generators: number[][]): LatticeSky;
 }
