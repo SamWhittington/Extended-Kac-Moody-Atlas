@@ -34,7 +34,9 @@ export function hereText(ball: BallState | null, value: number | null): string {
   if (ball?.gone) return 'The ball has left through an open end of the chamber';
   if (ball)
     return `The ball: energy ${number(ball.energy)}, of which ${number(ball.kinetic)} kinetic`;
-  return value === null ? 'Point at the ground to read V' : `V = ${number(value)} at the pointer`;
+  return value === null
+    ? 'Point at the ground to read V, tap it to drop a ball'
+    : `V = ${number(value)} at the pointer`;
 }
 
 /** The roots of the three that lie in an orbit. */

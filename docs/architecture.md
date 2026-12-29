@@ -9,11 +9,12 @@ src/
     roots/        enumeration, reflection graph, projections, cells, blocks
     layout/       stress layout (SGD, sparse pivot model for large graphs)
     geometry/     slices, disk and ball scenes, chambers, Coxeter axis, billiard
+    time/         the Toda chain in complex time: tau functions, tiles, resonances
     linalg/       exact integer algebra (BigInt) and eigenvalues
   worker/       the engine in a Web Worker, with a typed protocol
   render/       three.js renderers, independent of React
   ui/           React interface: state and URL, sidebar, views and panels
-  math/         small isometry helpers shared by the engine and the renderers
+  math/         isometries and functions shared by the engine and the renderers
   spec.ts       the catalogue of algebras: names, ranks, labels
 ```
 

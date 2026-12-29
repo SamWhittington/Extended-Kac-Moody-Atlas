@@ -115,7 +115,7 @@ The end-to-end tests need a browser the first time: `npx playwright install chro
   each point into the fundamental chamber, so they stay sharp at any zoom. The pictures that cost
   most per pixel lower their resolution while they move on machines that cannot keep up.
 - **Interface:** React and TypeScript, built with Vite.
-- **Tests:** about 500 unit tests checking the mathematics against the literature and the paper,
+- **Tests:** more than 2,600 unit tests checking the mathematics against the literature and the paper,
   and Playwright tests that drive every control of the built app.
 
 ## Documentation
