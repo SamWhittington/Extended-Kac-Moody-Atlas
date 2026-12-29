@@ -135,10 +135,9 @@ it:
   [The geode](docs/geode.md), [Gold and enamel](docs/enamel.md),
   [Coxeter knots](docs/knots.md), [Soap films](docs/films.md),
   [Character sponges](docs/sponge.md), [Pearls](docs/pearls.md),
-  [The lattice sky](docs/sky.md)
-  [Knotted cosmologies](docs/cosmologies.md)
-  [Monodromy surfaces](docs/monodromy.md)
-  [Complex time](docs/time.md)
+  [The lattice sky](docs/sky.md), [Knotted cosmologies](docs/cosmologies.md),
+  [Monodromy surfaces](docs/monodromy.md), [Potential landscape](docs/landscape.md),
+  [Complex time](docs/time.md), [Lehmer's map](docs/lehmer.md)
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence
