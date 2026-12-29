@@ -11,6 +11,7 @@ import {
   Vector4,
   type IUniform,
 } from 'three';
+import { lessMotion } from '../clock';
 import type { ModularKnot } from '../../engine/api';
 import { unit } from '../../math/flow';
 import { apply, type Vec } from '../../math/forms';
@@ -67,8 +68,10 @@ export class CosmologiesRenderer {
   private readonly bead = new Mesh(new SphereGeometry(1, 40, 28), this.material(tubeFragment));
   private readonly beadCaster = new Mesh(this.bead.geometry, this.material(shadowFragment));
   private readonly scene = new Scene();
+  /** What casts shadows: the tubes, and the bead that runs along them. */
   private readonly casters = new Scene();
-  private readonly quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly beadCasters = new Scene();
+  private readonly quiet = lessMotion();
   private compiled = false;
   private knot: ModularKnot | null = null;
   private others: ModularKnot[] = [];
@@ -79,7 +82,8 @@ export class CosmologiesRenderer {
   private had = 0;
   private running = false;
   private speed = 1;
-  private hovered = false;
+  /** The knot under the pointer. */
+  private picked: ModularKnot | null = null;
 
   constructor(
     host: HTMLElement,
@@ -102,10 +106,12 @@ export class CosmologiesRenderer {
     });
     this.view.ball.setHome(VIEW);
     this.view.turning.setHome(HOME);
-    this.gold.set([trefoil()]);
+    if (this.view.stage.software) this.studio.spare();
+    this.take(this.gold, [trefoil()]);
     const tubes = [this.gold, this.threads, this.own, this.last];
     this.scene.add(new Group().add(this.bead, ...tubes.map((t) => t.mesh)));
-    this.casters.add(new Group().add(this.beadCaster, ...tubes.map((t) => t.caster)));
+    this.casters.add(new Group().add(...tubes.map((t) => t.caster)));
+    this.beadCasters.add(new Group().add(this.beadCaster));
     for (const m of [this.bead, this.beadCaster]) m.frustumCulled = false;
     void this.compile();
   }
@@ -117,7 +123,7 @@ export class CosmologiesRenderer {
     this.had = this.knot ? ease(this.tied) : 0;
     this.knot = knot;
     [this.own, this.last] = [this.last, this.own];
-    this.own.set([curveOf(knot)]);
+    this.take(this.own, [curveOf(knot)]);
     this.tied = this.quiet ? 1 : 0;
     this.shared.uTime.value = 0;
     this.view.stage.invalidate();
@@ -129,7 +135,7 @@ export class CosmologiesRenderer {
     // Every algebra has the same list.
     if (this.others.length !== knots.flatMap(both).length) {
       this.others = knots.flatMap(both);
-      this.threads.set(this.others.map(curveOf));
+      this.take(this.threads, this.others.map(curveOf));
     }
     this.count.asked = knots.slice(0, shown).flatMap(both).length;
     this.view.stage.invalidate();
@@ -153,9 +159,29 @@ export class CosmologiesRenderer {
     const { renderer } = this.view.stage;
     await Promise.all([
       this.studio.compile(renderer, this.casters),
+      this.studio.compile(renderer, this.beadCasters),
       renderer.compileAsync(this.scene, this.view.ball.camera),
     ]);
     this.compiled = true;
+  }
+
+  private take(tube: Tube, curves: Curve[]): void {
+    tube.set(curves, this.view.stage.software);
+  }
+
+  /** All that the shadows of the tubes depend on. */
+  private state(): string {
+    const { ball, turning } = this.view;
+    const { eras } = this.knot!;
+    return [
+      ball.view.toArray(),
+      turning.matrix,
+      eras,
+      this.tied,
+      this.had,
+      this.count.now,
+      this.picked?.eras,
+    ].join(';');
   }
 
   private material(fragmentShader: string): ShaderMaterial {
@@ -182,8 +208,9 @@ export class CosmologiesRenderer {
     u.uTurn.value.set(...turning.matrix.flat());
     const bead = apply(turning.matrix, this.pointAt(u.uTime.value));
     u.uBead.value.set(...(placeOf(bead) as [number, number, number]), BEAD * swell(bead));
-    for (const scene of [this.scene, this.casters]) scene.children[0].quaternion.copy(ball.view);
-    this.studio.cast(stage.renderer, this.casters);
+    for (const scene of [this.scene, this.casters, this.beadCasters])
+      scene.children[0].quaternion.copy(ball.view);
+    this.studio.cast(stage.renderer, this.casters, this.beadCasters, this.state());
     stage.renderer.render(this.scene, ball.camera);
     return tying || fading || this.running;
   }
@@ -229,8 +256,8 @@ export class CosmologiesRenderer {
   /** Name the knot under the pointer. */
   private point(at: Point | null): void {
     const found = at && this.pick(at);
-    if (!found && !this.hovered) return;
-    this.hovered = found !== null;
+    if (!found && !this.picked) return;
+    this.picked = found;
     this.threads.pick(found ? this.others.indexOf(found) : -1);
     const { canvas, invalidate } = this.view.stage;
     canvas.style.cursor = found && found !== this.knot ? 'pointer' : '';

@@ -18,20 +18,17 @@ async function middle(page: Page) {
   return { x: box.x + (box.width - 314) / 2, y: box.y + box.height / 2 };
 }
 
-/** Open the view and stop the bead where it starts. */
+/** Open the view with nothing moving by itself: a knot is there at once, the bead at its start. */
 async function open(page: Page, hash: string): Promise<Buffer> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`/#${hash}`);
-  await toggle(page, 'Run').click();
-  await atRest(page);
-  const { x, y } = await middle(page);
-  await page.mouse.dblclick(x, y - 330);
-  await page.mouse.move(2, 2);
   return atRest(page);
 }
 
 test('every kind of algebra has its triangle, and says whose it is', async ({ page }) => {
   test.slow();
   const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [name, text] of [
     ['A1+1', 'The whole billiard of A₁⁺¹, the triangle (2, 3, ∞) of PGL₂(ℤ)'],
     ['A2(2)+1', 'The whole billiard of A₂⁽²⁾⁺¹'],
@@ -79,16 +76,11 @@ test('step the eras, add one and take it away: the knot follows, and the URL', a
   await expect(status(page)).toContainText('Eras 1, … · trace 1');
   await page.mouse.move(2, 2);
   await restsAs(page, first);
-  none(errors);
-});
-
-test('the eras are kept in the URL, and eight of nine epochs are the most', async ({ page }) => {
-  test.slow();
-  const errors = watchErrors(page);
   await page.goto('/#A1+1/cosmologies?eras=2111&others=0');
   await expect(status(page)).toContainText('The curve itself is a trefoil');
   await page.reload();
   await expect(eras(page)).toHaveText(['2', '1', '1', '1']);
+  // Eight eras of nine epochs are the most.
   await page.goto('/#A1+1/cosmologies?eras=99999998&others=0');
   await expect(eras(page)).toHaveCount(8);
   await expect(button(page, 'Add an era')).toHaveCount(0);
@@ -118,24 +110,43 @@ test('the list of the shortest, and how many are drawn', async ({ page }) => {
   none(errors);
 });
 
-test('the bead runs, and the ball in the triangle with it', async ({ page }) => {
+test('the bead ties a knot and runs, and the ball in the triangle with it', async ({ page }) => {
   test.slow();
   const errors = watchErrors(page);
-  const first = await open(page, 'A1+1/cosmologies?eras=31&others=0');
-  const start = await ball(page).getAttribute('transform');
-  await slider(page, 'Speed').fill('200');
-  await expect(page).toHaveURL(/speed=200/);
-  await toggle(page, 'Run').click();
-  await moves(page, first);
-  await expect.poll(() => ball(page).getAttribute('transform')).not.toBe(start);
+  await page.goto('/#A1+1/cosmologies?eras=31&others=0');
+  await expect(toggle(page, 'Run').locator('input')).toBeChecked();
   // The era that the bead is in is marked, one after the other.
   await expect(page.locator('main [data-current=true] output')).toHaveText('1');
   await expect(page.locator('main [data-current=true] output')).toHaveText('3');
   await toggle(page, 'Run').click();
   await atRest(page);
-  const there = await ball(page).getAttribute('transform');
+  const { x, y } = await middle(page);
+  await page.mouse.dblclick(x, y - 330);
+  await page.mouse.move(2, 2);
+  const first = await atRest(page);
+  const start = (await ball(page).getAttribute('transform'))!;
+  // Another knot is tied, and the last one leaves nothing behind.
+  await chips(page).first().click();
+  await changed(page, first);
+  await page.goto('/#A1+1/cosmologies?eras=31&others=0');
+  await page.mouse.move(2, 2);
+  await restsAs(page, first);
+  await expect(ball(page)).toHaveAttribute('transform', start);
+  // Threads appear one after another, and go.
+  await slider(page, 'Others').fill('3');
+  await changed(page, first);
+  await slider(page, 'Others').fill('0');
+  await restsAs(page, first);
+  await slider(page, 'Speed').fill('200');
+  await expect(page).toHaveURL(/speed=200/);
+  await toggle(page, 'Run').click();
+  await moves(page, first);
+  await expect(ball(page)).not.toHaveAttribute('transform', start);
+  await toggle(page, 'Run').click();
+  await atRest(page);
+  const there = (await ball(page).getAttribute('transform'))!;
   await page.waitForTimeout(300);
-  expect(await ball(page).getAttribute('transform')).toBe(there);
+  await expect(ball(page)).toHaveAttribute('transform', there);
   none(errors);
 });
 

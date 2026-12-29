@@ -53,14 +53,17 @@ export const STRAND_TEXEL = /* glsl */ `
 
 /**
  * The triangles between the rings of vertices round the points of each strand, vertex k of the ring
- * at point i being number i · sides + k; or a coarser tube through every second of either.
+ * at point i being number i · sides + k; or a coarser tube through every second of either. Each
+ * strand is a group.
  */
 export function strandGeometry(starts: number[], sides: number, every: 1 | 2 = 1): BufferGeometry {
   const lengths = starts.slice(1).map((end, c) => Math.ceil((end - starts[c] - 1) / every));
   const rings = lengths.reduce((s, n) => s + n, 0);
   const index = new Uint32Array((6 * sides * rings) / every);
+  const g = new BufferGeometry();
   let at = 0;
-  for (let c = 0; c + 1 < starts.length; c++)
+  for (let c = 0; c + 1 < starts.length; c++) {
+    g.addGroup(at, (6 * sides * lengths[c]) / every);
     for (let i = starts[c]; i + 1 < starts[c + 1]; i += every) {
       const next = Math.min(i + every, starts[c + 1] - 1);
       for (let k = 0; k < sides; k += every) {
@@ -71,7 +74,7 @@ export function strandGeometry(starts: number[], sides: number, every: 1 | 2 = 1
         at += 6;
       }
     }
-  const g = new BufferGeometry();
+  }
   g.setIndex(new BufferAttribute(index, 1));
   return g;
 }

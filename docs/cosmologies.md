@@ -82,7 +82,8 @@ infinity. Only the point opposite the centre is torn. It is $(X, Y) = (0, -1)$, 
 straight for a cusp, and short trajectories keep away from it. Shift-drag turns the 3-sphere.
 
 **Light.** The tubes are real geometry, lacquered, about a trefoil of polished gold. Twelve lamps with a shadow map each stand for a large
-window, two coloured lights and the room. Together they make soft shadows and the dark where tubes touch.
+window, two coloured lights and the room. Together they make soft shadows and the dark where tubes touch. The shadows of the tubes are
+kept while only the bead moves. Without a graphics card one lamp of each light casts shadows, and the tubes are coarser.
 
 **The bead** ties a new knot by running along it once, while the last knot is drawn in. Then it runs at the speed of the ball in the
 card, and both are computed from the same time. The walls of the triangle light up as they are hit, and the era that the ball is in

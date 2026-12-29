@@ -57,14 +57,15 @@ export class Tube {
     this.caster = this.tube(shared, shadowFragment);
   }
 
-  set(curves: Curve[]): void {
+  /** Take other curves; `coarse` draws them with a quarter of the triangles. */
+  set(curves: Curve[], coarse: boolean): void {
     this.clear();
     const { texture, starts } = strandTexture(curves.map(strandOf));
     this.own.uPoints.value = texture;
     curves.forEach(({ colour }, c) => this.own.uTone.value[c].set(colour));
     this.lengths = lengthsOf(curves[0]);
-    this.mesh.geometry = strandGeometry(starts, this.look.sides);
     this.caster.geometry = strandGeometry(starts, this.look.sides, 2);
+    this.mesh.geometry = coarse ? this.caster.geometry : strandGeometry(starts, this.look.sides);
   }
 
   set visible(on: boolean) {
@@ -79,6 +80,10 @@ export class Tube {
   /** Draw so many of the curves, a fraction of one as a thinner tube. */
   count(curves: number): void {
     this.own.uCount.value = curves;
+    for (const { geometry } of [this.mesh, this.caster]) {
+      const last = geometry.groups[Math.ceil(curves) - 1];
+      geometry.setDrawRange(0, last ? last.start + last.count : 0);
+    }
   }
 
   /** Draw one of the curves thicker, or none for −1. */

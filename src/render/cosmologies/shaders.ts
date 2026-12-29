@@ -107,6 +107,7 @@ export const tubeFragment = /* glsl */ `
   uniform mat4 uLamp[${LAMPS.length}];
   uniform vec3 uTowards[${LAMPS.length}];
   uniform vec3 uLight[${LAMPS.length}];
+  uniform int uCaster[${LAMPS.length}]; // the lamp whose shadows each has
   uniform vec3 uTone[${TONES}];
   uniform float uEye;       // the distance of the camera
   uniform float uTime;      // of the bead
@@ -159,7 +160,7 @@ export const tubeFragment = /* glsl */ `
     vec3 light = vec3(0.0);
     float open[${LAMPS.length}];
     for (int i = 0; i < ${LAMPS.length}; i++) {
-      open[i] = lit(i, vPlace + 0.012 * n);
+      open[i] = uCaster[i] == i ? lit(i, vPlace + 0.012 * n) : open[uCaster[i]];
       light += uLight[i] * max(dot(n, uTowards[i]), 0.0) * open[i];
     }
     vec3 clear = vec3(

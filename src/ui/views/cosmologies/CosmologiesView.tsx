@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { lessMotion } from '../../../render/clock';
 import {
   CosmologiesRenderer,
   type KnotHover,
@@ -28,7 +29,7 @@ export default function CosmologiesView({
   options,
   dispatch,
 }: ViewProps<CosmologiesOptions>) {
-  const [run, setRun] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [run, setRun] = useState(() => !lessMotion());
   const [hover, setHover] = useState<KnotHover | null>(null);
   const [era, setEra] = useState(0);
   const set = (patch: Partial<CosmologiesOptions>) => dispatch({ type: 'cosmologies', patch });

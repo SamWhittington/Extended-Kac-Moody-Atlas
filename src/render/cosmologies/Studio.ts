@@ -39,18 +39,20 @@ export const LAMPS: [number[], number[]][] = [
   [[0.35, 0.9, -0.2], SKY],
 ];
 
-/** Twelve lamps that each cast shadows: together a soft light, and dark where little of it comes. */
+/**
+ * Twelve lamps that each cast shadows: together a soft light, and dark where little of it comes. The
+ * shadows of what stands still are kept from frame to frame, and those of the rest added to them.
+ */
 export class Studio {
   private readonly cameras: OrthographicCamera[];
-  private readonly shadows: WebGLRenderTarget;
+  private readonly shadows = maps();
+  private readonly kept = maps();
+  /** What the kept shadows are of. */
+  private of = '';
+  private side = SIDE;
   readonly uniforms;
 
   constructor() {
-    const depthTexture = new DepthTexture(ACROSS * SIDE, DOWN * SIDE);
-    depthTexture.compareFunction = LessEqualCompare;
-    depthTexture.minFilter = depthTexture.magFilter = LinearFilter;
-    this.shadows = new WebGLRenderTarget(ACROSS * SIDE, DOWN * SIDE, { depthTexture });
-    this.shadows.scissorTest = true;
     const towards = LAMPS.map(([d]) => new Vector3().fromArray(d).normalize());
     this.cameras = towards.map((d) => {
       const camera = new OrthographicCamera(-SPAN, SPAN, SPAN, -SPAN, 0.1, 6);
@@ -60,9 +62,11 @@ export class Studio {
       return camera;
     });
     this.uniforms = {
-      uShadow: { value: depthTexture },
+      uShadow: { value: this.shadows.depthTexture },
       uTowards: { value: towards },
       uLight: { value: LAMPS.map(([, c]) => new Vector3().fromArray(c)) },
+      // The lamp whose shadows each has, itself or one before it.
+      uCaster: { value: LAMPS.map((_, i) => i) },
       // Into the map of the shadows of each lamp.
       uLamp: {
         value: this.cameras.map((c) =>
@@ -76,6 +80,13 @@ export class Studio {
     };
   }
 
+  /** Where drawing is slow: one lamp of each light casts shadows, on a smaller map. */
+  spare(): void {
+    this.uniforms.uCaster.value = [0, 0, 0, 0, 0, 5, 5, 7, 7, 9, 9, 9];
+    this.side = SIDE / 2;
+    for (const t of [this.shadows, this.kept]) t.setSize(ACROSS * this.side, DOWN * this.side);
+  }
+
   /** Get the shaders of what casts shadows ready, without holding up the page. */
   async compile(renderer: WebGLRenderer, scene: Scene): Promise<void> {
     renderer.setRenderTarget(this.shadows);
@@ -84,19 +95,43 @@ export class Studio {
     await ready;
   }
 
-  cast(renderer: WebGLRenderer, scene: Scene): void {
+  /** The shadows of both scenes. Those of the first are as before while `state` is the same. */
+  cast(renderer: WebGLRenderer, still: Scene, moving: Scene, state: string): void {
+    if (state !== this.of) this.draw(renderer, still, this.kept);
+    this.of = state;
+    renderer.copyTextureToTexture(this.kept.depthTexture!, this.shadows.depthTexture!);
+    renderer.autoClear = false;
+    this.draw(renderer, moving, this.shadows);
+    renderer.autoClear = true;
+  }
+
+  dispose(): void {
+    for (const t of [this.shadows, this.kept]) {
+      t.depthTexture?.dispose();
+      t.dispose();
+    }
+  }
+
+  private draw(renderer: WebGLRenderer, scene: Scene, to: WebGLRenderTarget): void {
+    const { side } = this;
     this.cameras.forEach((camera, i) => {
-      const [x, y] = [i % ACROSS, Math.floor(i / ACROSS)];
-      this.shadows.viewport.set(x * SIDE, y * SIDE, SIDE, SIDE);
-      this.shadows.scissor.copy(this.shadows.viewport);
-      renderer.setRenderTarget(this.shadows);
+      if (this.uniforms.uCaster.value[i] !== i) return;
+      to.viewport.set((i % ACROSS) * side, Math.floor(i / ACROSS) * side, side, side);
+      to.scissor.copy(to.viewport);
+      renderer.setRenderTarget(to);
       renderer.render(scene, camera);
     });
     renderer.setRenderTarget(null);
   }
+}
 
-  dispose(): void {
-    this.shadows.depthTexture?.dispose();
-    this.shadows.dispose();
-  }
+/** A map of shadows for each lamp, side by side. */
+function maps(): WebGLRenderTarget {
+  const [width, height] = [ACROSS * SIDE, DOWN * SIDE];
+  const depthTexture = new DepthTexture(width, height);
+  depthTexture.compareFunction = LessEqualCompare;
+  depthTexture.minFilter = depthTexture.magFilter = LinearFilter;
+  const target = new WebGLRenderTarget(width, height, { depthTexture });
+  target.scissorTest = true;
+  return target;
 }
