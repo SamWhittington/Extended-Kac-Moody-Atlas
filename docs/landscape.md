@@ -75,7 +75,8 @@ a larger chamber is a deeper bowl. The term $\tfrac12 V_0$ keeps the depth finit
 
 Each pixel follows its line of sight to the ground, and three reflections from there. This is cheap
 because the ridges are all as high as the rim: a ray that has gone below cannot leave its chamber, and
-needs no more folding. Where mirrors come closer than a pixel or two, the ground fades into the mean of
+needs no more folding. One found beyond a mirror has met the ridge there, however narrow a weak coupling
+makes it. Where mirrors come closer than a pixel or two, the ground fades into the mean of
 what its slopes reflect.
 
 A picture at rest is the mean of sixteen such lines through every pixel. While it moves there are four on

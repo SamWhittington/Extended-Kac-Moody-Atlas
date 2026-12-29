@@ -10,13 +10,14 @@ import { potentialChunk } from './potentialShader';
  * cannot leave: it ends in the chamber where it began, and is followed with little folding.
  */
 export const groundChunk = /* glsl */ `
-  ${foldingChunk()}
+  uniform vec3 uFree;         // 1 for each wall of the chamber without a coupling
+  bool crossed;               // whether the last point folded was beyond a wall that repels
+  ${foldingChunk('if (uFree[i] == 0.0) crossed = true;')}
   ${potentialChunk}
   uniform vec4 uTilt;         // cos and sin of the angle, one over the distance of the eye, and how
                               // far the plane is raised in the picture (see Tilt)
   uniform float uDepth;       // of the ground where V = level, in units of length of the model
 
-  uniform vec3 uFree;         // 1 for each wall of the chamber without a coupling
   uniform vec2 uShift;        // of the line of sight from the middle of its pixel
 
   /** How far below a pixel chambers are still looked for. */
@@ -74,12 +75,6 @@ export const groundChunk = /* glsl */ `
     return vec3(dot(uCov[0], x), dot(uCov[1], x), dot(uCov[2], x)) + 1e3 * uFree;
   }
 
-  /** About how wide the chamber is at one of its points: the two nearest walls' distances. */
-  float widthAt(vec3 x) {
-    vec3 walls = wallsAt(x);
-    return walls.x + walls.y + walls.z - max(walls.x, max(walls.y, walls.z));
-  }
-
   /** Lengths of the picture per length of the model. */
   float unitAt(vec3 at) {
     return uGeometry == 2 ? 0.5 - 0.5 * dot(at.xy, at.xy) : 1.0;
@@ -99,10 +94,15 @@ export const groundChunk = /* glsl */ `
     return g;
   }
 
-  /** How far that point is over the ground. */
+  /**
+   * How far that point is over the ground. One beyond a mirror counts as under its ridge, whose crest
+   * is as high as the plane: so none is missed, however narrow.
+   */
   float gapAfter(Folded f, vec3 q, vec3 ray, float t) {
     vec3 at = q + t * ray;
-    float ground = uDepth * depthOf(valueAt(after(f, q, ray, t).x));
+    crossed = false;
+    float V = valueAt(after(f, q, ray, t).x);
+    float ground = crossed ? 0.0 : uDepth * depthOf(V);
     return uGeometry == 0 ? length(at) - 1.0 + ground : at.z + ground * unitAt(at);
   }
 
@@ -116,10 +116,8 @@ export const groundChunk = /* glsl */ `
     // A ray from the ground may begin a little under it.
     float raised = max(0.0, -1.5 * below) + 2e-6;
     below += raised;
-    // No step is longer than the narrowest ridge it may come upon. Steps differ from sample to
-    // sample, so that what they miss is spread evenly.
-    float narrow = clamp(widthAt(f.x), 0.25 * uInradius, 2.8 / sqrt(uLevel));
-    float least = min(0.1 * reach, 0.07 * narrow * unitAt(q)) * (1.0 + uShift.x);
+    // Steps differ from sample to sample, so that the slopes they miss are spread evenly.
+    float least = min(0.1 * reach, 0.07 * uInradius * unitAt(q)) * (1.0 + uShift.x);
     float growing = (uGeometry == 0 ? 0.04 : 0.1) * (1.0 + uShift.y);
     for (int k = 0; k < 64; k++) {
       before = behind;
@@ -129,18 +127,21 @@ export const groundChunk = /* glsl */ `
       if (below < 0.0 || behind == reach) break;
     }
     if (below > 0.0 && (behind == reach || ray.z > 0.0)) return false;
-    // … then back to where it entered, by the secant of the last two points tried.
+    // … then back to where it entered, by the secant of the last two points tried, and by halves where
+    // a narrow ridge is too steep for that.
     vec2 last = vec2(before, above);
     vec2 now = vec2(behind, below);
     float t;
-    for (int k = 0; k < 3; k++) {
+    float near = 0.01 * uDepth * unitAt(q);
+    for (int k = 0; k < 14 && (k < 3 || abs(now.y) > near); k++) {
       t = now.x - now.y * (now.x - last.x) / (now.y - last.y);
-      if (!(t > before && t < behind)) t = 0.5 * (before + behind);
+      if (k > 3 || !(t > before && t < behind)) t = 0.5 * (before + behind);
       last = now;
       now = vec2(t, raised + gapAfter(f, q, ray, t));
       if (now.y < 0.0) behind = t;
       else before = t;
     }
+    if (crossed) t = before;
     Folded g = after(f, q, ray, t);
     Potential V = potentialAt(g.x);
     s.f = g;
