@@ -13,6 +13,7 @@ import type { GeodeOptions } from '../../options/geode';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
 import { DepthLegend, OrbitLegend } from '../Legend';
 import { SubgroupList } from '../SubgroupList';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
@@ -201,17 +202,9 @@ export default function GeodeView({ spec, info, options, dispatch }: ViewProps<G
         </Hints>
       )}
       {hover && cells && group && info && (
-        <div
-          className={views.tooltip}
-          style={{
-            top: hover.y + 14,
-            ...(hover.x > hover.width - 300
-              ? { right: hover.width - hover.x + 12 }
-              : { left: hover.x + 14 }),
-          }}
-        >
+        <Tooltip at={hover}>
           <Cell pick={hover} cells={cells} names={generatorNames(group, info)} />
-        </div>
+        </Tooltip>
       )}
       {info && empty && <Notice>{emptyReason(info)}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}

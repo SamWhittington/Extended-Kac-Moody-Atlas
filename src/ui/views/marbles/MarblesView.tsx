@@ -13,6 +13,7 @@ import type { MarblesOptions } from '../../options/marbles';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
 import { coxeterSymbol } from '../coxeterSymbol';
 import { SubgroupList } from '../SubgroupList';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
@@ -211,17 +212,9 @@ export default function MarblesView({ spec, info, options, dispatch }: ViewProps
         </Hints>
       )}
       {hover && shown && (
-        <div
-          className={views.tooltip}
-          style={{
-            top: hover.y + 14,
-            ...(hover.x > hover.width - 260
-              ? { right: hover.width - hover.x + 12 }
-              : { left: hover.x + 14 }),
-          }}
-        >
+        <Tooltip at={hover}>
           <Marble data={shown} index={hover.index} names={names} />
-        </div>
+        </Tooltip>
       )}
       {info && empty && <Notice>{emptyReason(info)}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}

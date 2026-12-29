@@ -10,6 +10,7 @@ import { useEngine } from '../../engine';
 import type { KnotsOptions } from '../../options/knots';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
 import { OrbitLegend } from '../Legend';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
@@ -146,20 +147,13 @@ function BeadTooltip({ hover, data, info }: { hover: BeadHover; data: Knots; inf
   const roots = Array.from(data.rootBead, (b, i) => (b === hover.bead ? i : -1)).filter(
     (i) => i >= 0,
   );
-  const flip = hover.x > hover.width - 420;
   return (
-    <div
-      className={`${views.tooltip} ${styles.tooltip}`}
-      style={{
-        top: hover.y + 14,
-        ...(flip ? { right: hover.width - hover.x + 12 } : { left: hover.x + 14 }),
-      }}
-    >
+    <Tooltip at={hover} className={styles.tooltip}>
       {roots.slice(0, NAMED).flatMap((i) => {
         const { name, orbit } = rootText(data, i, info);
         return [<b key={`${i}b`}>{name}</b>, <span key={`${i}s`}>{orbit}</span>];
       })}
       {roots.length > NAMED && <b>and {roots.length - NAMED} more</b>}
-    </div>
+    </Tooltip>
   );
 }

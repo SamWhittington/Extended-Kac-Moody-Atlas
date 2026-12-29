@@ -51,7 +51,6 @@ export interface GeodeLook {
 export interface GeodePick extends Found {
   x: number;
   y: number;
-  width: number;
 }
 
 /** A solid ball of a 3-dimensional space filled with the chambers of a reflection group. */
@@ -412,7 +411,7 @@ export class GeodeRenderer {
     const pointed = found ? [at.x, at.y, found.cell, ...found.word].join() : '';
     if (pointed === this.pointed) return;
     this.pointed = pointed;
-    this.on.hover(found && { ...found, ...at, width: this.stage.width });
+    this.on.hover(found && { ...found, ...at });
   }
 
   private leave = (): void => {

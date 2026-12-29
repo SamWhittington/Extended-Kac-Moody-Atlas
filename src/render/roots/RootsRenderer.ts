@@ -33,7 +33,6 @@ export interface Hover {
   /** Position in CSS pixels relative to the canvas, and the canvas width. */
   x: number;
   y: number;
-  width: number;
 }
 
 const VIEW_RADIUS = 1.18;
@@ -385,7 +384,6 @@ export class RootsRenderer {
       index,
       x: this.pointer?.x ?? 0,
       y: this.pointer?.y ?? 0,
-      width: this.stage.width,
     });
     this.stage.invalidate();
   }

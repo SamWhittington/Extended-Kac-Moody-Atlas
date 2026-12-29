@@ -100,7 +100,6 @@ export interface Pick {
   index: number;
   x: number;
   y: number;
-  width: number;
 }
 
 /** The Pearls view draws the horoballs of an orbit in nacre, and in a ball of glass: see there. */
@@ -878,7 +877,7 @@ export class MarblesRenderer {
     const hit = this.trace(at);
     const turns = this.orbit && this.setting !== 'single';
     this.stage.canvas.style.cursor = hit && turns ? 'pointer' : 'grab';
-    this.on.hover(hit && { index: hit.index, ...at, width: this.stage.width });
+    this.on.hover(hit && { index: hit.index, ...at });
   };
 
   private leave = (): void => this.on.hover(null);

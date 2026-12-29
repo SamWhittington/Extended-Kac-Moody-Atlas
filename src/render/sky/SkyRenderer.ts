@@ -24,8 +24,6 @@ export interface StarPick extends Omit<Seen, 'star'> {
   root: Vec | null;
   /** The logarithm of its energy over that at the start. */
   shift: number;
-  /** The width of the screen. */
-  width: number;
 }
 
 /** The null roots of a Lorentzian group as the stars that an observer sees. */
@@ -252,7 +250,6 @@ export class SkyRenderer {
         energy: seen.energy * unit,
         root: journey.rootOf(seen.star),
         shift: journey.shift(directionAt(frame, seen)),
-        width: this.stage.width,
       },
     );
   }

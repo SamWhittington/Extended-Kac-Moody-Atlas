@@ -199,7 +199,7 @@ export class DiskRenderer {
       const d = (cx + z[0] * scale - x) ** 2 + (cy - z[1] * scale - y) ** 2;
       if (d < bestD) [best, bestD] = [v, d];
     }
-    this.onHover(best < 0 ? null : { index: best, x, y, width: this.plane.stage.width });
+    this.onHover(best < 0 ? null : { index: best, x, y });
   };
 
   private unhover = (): void => this.onHover(null);

@@ -56,7 +56,6 @@ const REACH = 11;
 
 export interface BeadHover extends Point {
   bead: number;
-  width: number;
 }
 
 export interface KnotLook {
@@ -257,7 +256,7 @@ export class KnotsRenderer {
     u.uHover.value = bead;
     this.view.pointing = bead >= 0;
     u.uPicked.value = bead < 0 ? -1 : this.data!.beadCurve[bead];
-    this.onHover(bead < 0 ? null : { bead, ...at, width: this.view.stage.width });
+    this.onHover(bead < 0 ? null : { bead, ...at });
     if (changed) this.view.stage.invalidate();
   }
 }

@@ -45,7 +45,6 @@ export interface EnamelPick {
   panel: Panel | null;
   x: number;
   y: number;
-  width: number;
 }
 
 /** The sphere at infinity of a reflection group, in enamel and gold. */
@@ -312,7 +311,7 @@ export class EnamelRenderer {
     const pointed = u ? [at.x, at.y, panel?.part, ...(panel?.word ?? [])].join() : '';
     if (pointed === this.pointed) return;
     this.pointed = pointed;
-    this.on.hover(u && { panel, ...at, width: this.stage.width });
+    this.on.hover(u && { panel, ...at });
   }
 
   private leave = (): void => {

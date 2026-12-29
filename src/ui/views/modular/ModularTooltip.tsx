@@ -3,7 +3,7 @@ import { characterValue, thetaValue, type Value } from '../../../math/theta';
 import type { ModularHover } from '../../../render/modular/ModularRenderer';
 import { phaseColour } from '../../../render/modular/palette';
 import { superscript } from '../../format';
-import views from '../views.module.css';
+import { Tooltip } from '../Tooltip';
 import styles from './ModularView.module.css';
 
 const SPOKES = 48;
@@ -18,15 +18,11 @@ export function ModularTooltip({
   tables: ThetaTables;
   character: boolean;
 }) {
-  const { tau, x, y, width } = hover;
+  const { tau } = hover;
   const value = character ? characterValue(tables, tau) : thetaValue(tables, tau);
-  const flip = x > width - 560;
   const angle = 2 * Math.PI * value.phase;
   return (
-    <div
-      className={`${views.tooltip} ${styles.tooltip}`}
-      style={flip ? { right: width - x + 16, top: y + 16 } : { left: x + 16, top: y + 16 }}
-    >
+    <Tooltip at={hover} className={styles.tooltip}>
       <svg viewBox="-20 -20 40 40" width="40" height="40" aria-hidden>
         {Array.from({ length: SPOKES }, (_, i) => {
           const [a, b] = [i, i + 1.06].map((k) => (2 * Math.PI * k) / SPOKES);
@@ -55,7 +51,7 @@ export function ModularTooltip({
         </b>
         <span>τ = {complex(tau)}</span>
       </div>
-    </div>
+    </Tooltip>
   );
 }
 

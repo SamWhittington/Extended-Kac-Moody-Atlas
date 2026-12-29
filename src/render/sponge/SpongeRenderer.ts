@@ -53,7 +53,6 @@ export interface SpongeHover {
   /** The pointer, in CSS pixels, and the width of the picture. */
   x: number;
   y: number;
-  width: number;
 }
 
 export interface SpongeLook {
@@ -280,7 +279,7 @@ export class SpongeRenderer {
       ray.map((v) => v / size),
     );
     const hit = trace(this.data, this.look.fill, { centre: this.centre, radius: R }, eye, d);
-    this.on.hover(hit && { at: hit.x, skin: hit.skin, x, y, width: this.stage.width });
+    this.on.hover(hit && { at: hit.x, skin: hit.skin, x, y });
   }
 
   private setUniforms(data: Sponge): void {

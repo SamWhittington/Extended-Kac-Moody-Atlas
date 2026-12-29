@@ -9,6 +9,7 @@ import { Hints, Notice, Progress, Status } from './Chrome';
 import { DepthLegend, OrbitLegend } from './Legend';
 import { BlockTreeCard } from './BlockTreeCard';
 import { RootsPanel } from './RootsPanel';
+import { Tooltip } from './Tooltip';
 import type { ViewProps } from './types';
 import { useRenderer } from './useRenderer';
 import styles from './views.module.css';
@@ -124,15 +125,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
         · Double-click to reset
       </Hints>
       {hover && data && info && (
-        <div
-          className={styles.tooltip}
-          // Left of the pointer when the right of the canvas is near (or under the panel).
-          style={
-            hover.x > hover.width - 620
-              ? { right: hover.width - hover.x + 14, top: hover.y + 14 }
-              : { left: hover.x + 14, top: hover.y + 14 }
-          }
-        >
+        <Tooltip at={hover}>
           <b>
             {rootString(
               data.coords.subarray(hover.index * data.size, (hover.index + 1) * data.size),
@@ -144,7 +137,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
             {normLabel(info.norms[info.orbits.indexOf(data.orbit[hover.index])])}
           </span>
           {info.parity !== null && <span>{parityText(info, data, hover.index)}</span>}
-        </div>
+        </Tooltip>
       )}
       {scene.error && <Notice tone="error">{scene.error}</Notice>}
     </>

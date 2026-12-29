@@ -13,6 +13,7 @@ import { MAX_STEPS, type ClusterOptions } from '../../options/cluster';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
 import { coxeterSymbol } from '../coxeterSymbol';
 import { SubgroupList } from '../SubgroupList';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import styles from '../views.module.css';
@@ -207,14 +208,7 @@ export default function ClusterView({
         </Hints>
       )}
       {hover && fan && query.current && info && group && hover.cone < fan.count && (
-        <div
-          className={styles.tooltip}
-          style={
-            hover.x > hover.width - 620
-              ? { right: hover.width - hover.x + 14, top: hover.y + 14 }
-              : { left: hover.x + 14, top: hover.y + 14 }
-          }
-        >
+        <Tooltip at={hover}>
           {[0, 1, 2].map((k) => (
             <b key={k}>{variableName(fan, hover.cone, k, info, group)}</b>
           ))}
@@ -223,7 +217,7 @@ export default function ClusterView({
               ? 'the first cluster'
               : `${count(fan.steps[hover.cone])} mutation${fan.steps[hover.cone] === 1 ? '' : 's'} from the first`}
           </span>
-        </div>
+        </Tooltip>
       )}
       {list && empty && (
         <Notice>

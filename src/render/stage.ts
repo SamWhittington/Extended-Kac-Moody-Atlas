@@ -1,5 +1,5 @@
 import { WebGLRenderer } from 'three';
-import { INSET_MIN_WIDTH, PANEL_INSET } from '../theme';
+import { panelInset } from '../theme';
 import { Pace, STILL_MS } from './pace';
 
 /** The names of renderers that draw without a graphics card. */
@@ -59,7 +59,7 @@ export class Stage {
 
   /** Pixels on the right covered by the control panel; pictures centre in the rest. */
   get inset(): number {
-    return this.width >= INSET_MIN_WIDTH ? PANEL_INSET : 0;
+    return panelInset(this.width);
   }
 
   invalidate = (): void => {

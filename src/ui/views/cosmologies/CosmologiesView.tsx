@@ -11,6 +11,7 @@ import { Toggle } from '../../controls/Toggle';
 import { useEngine } from '../../engine';
 import { erasOf, type CosmologiesOptions } from '../../options/cosmologies';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
@@ -146,18 +147,10 @@ export default function CosmologiesView({
         tie its knot · Double-click to reset
       </Hints>
       {hover && (
-        <div
-          className={views.tooltip}
-          style={{
-            top: hover.y + 14,
-            ...(hover.x > hover.width - 420
-              ? { right: hover.width - hover.x + 12 }
-              : { left: hover.x + 14 }),
-          }}
-        >
+        <Tooltip at={hover}>
           <b>Eras {erasText(hover.knot.eras)}</b>
           <span>{knotText(hover.knot)}</span>
-        </div>
+        </Tooltip>
       )}
       {error && <Notice tone="error">{error}</Notice>}
     </>

@@ -10,6 +10,7 @@ import { alpha } from '../../format';
 import type { EnamelOptions } from '../../options/enamel';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
 import { SubgroupList } from '../SubgroupList';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
@@ -152,22 +153,14 @@ export default function EnamelView({ spec, info, options, dispatch }: ViewProps<
       )}
       <Hints>Drag to turn · Scroll to zoom, without end · Double-click to reset</Hints>
       {hover && text && (
-        <div
-          className={views.tooltip}
-          style={{
-            top: hover.y + 14,
-            ...(hover.x > hover.width - 300
-              ? { right: hover.width - hover.x + 12 }
-              : { left: hover.x + 14 }),
-          }}
-        >
+        <Tooltip at={hover}>
           <b>{text[0]}</b>
           {text.slice(1).map((line) => (
             <span key={line} style={{ display: 'block' }}>
               {line}
             </span>
           ))}
-        </div>
+        </Tooltip>
       )}
       {error && <Notice tone="error">{error}</Notice>}
     </>

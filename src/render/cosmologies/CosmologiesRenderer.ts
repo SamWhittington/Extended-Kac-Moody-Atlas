@@ -42,7 +42,6 @@ const EVERY = 4;
 
 export interface KnotHover extends Point {
   knot: ModularKnot;
-  width: number;
 }
 
 /**
@@ -233,9 +232,9 @@ export class CosmologiesRenderer {
     if (!found && !this.hovered) return;
     this.hovered = found !== null;
     this.threads.pick(found ? this.others.indexOf(found) : -1);
-    const { canvas, invalidate, width } = this.view.stage;
+    const { canvas, invalidate } = this.view.stage;
     canvas.style.cursor = found && found !== this.knot ? 'pointer' : '';
-    this.on.hover(found && { knot: found, ...at!, width });
+    this.on.hover(found && { knot: found, ...at! });
     invalidate();
   }
 

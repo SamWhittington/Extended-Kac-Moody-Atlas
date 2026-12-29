@@ -8,6 +8,7 @@ import { useEngine } from '../../engine';
 import { SPEED, type SkyOptions } from '../../options/sky';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
 import { SubgroupList } from '../SubgroupList';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
@@ -150,18 +151,10 @@ export default function SkyView({ spec, info, options, dispatch }: ViewProps<Sky
               height: 2 * hover.radius,
             }}
           />
-          <div
-            className={views.tooltip}
-            style={{
-              top: hover.y + hover.radius + 8,
-              ...(hover.x > hover.width - 620
-                ? { right: hover.width - hover.x + 8 }
-                : { left: hover.x + 8 }),
-            }}
-          >
+          <Tooltip at={hover}>
             <b>{star[0]}</b>
             <span>{star[1]}</span>
-          </div>
+          </Tooltip>
         </>
       )}
       {finite && (

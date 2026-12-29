@@ -11,6 +11,7 @@ import type { FilmsOptions } from '../../options/films';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
 import { OrbitLegend } from '../Legend';
 import { SubgroupList } from '../SubgroupList';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
@@ -180,18 +181,10 @@ export default function FilmsView({ spec, info, options, dispatch }: ViewProps<F
         Scroll to zoom · Double-click to reset
       </Hints>
       {hover && shown && group && info && (
-        <div
-          className={`${views.tooltip} ${styles.tooltip}`}
-          style={{
-            top: hover.y + 14,
-            ...(hover.x > hover.width - 440
-              ? { right: hover.width - hover.x + 12 }
-              : { left: hover.x + 14 }),
-          }}
-        >
+        <Tooltip at={hover} className={styles.tooltip}>
           <b>{filmText(rootOfFilm(group, hover.word, hover.wall), info)}</b>
           <span>the root of this mirror, an image of {names[hover.wall]}</span>
-        </div>
+        </Tooltip>
       )}
       {error && <Notice tone="error">{error}</Notice>}
     </>

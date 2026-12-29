@@ -19,6 +19,5 @@ export const DEPTH_RAMP = ['#3b6fd8', '#2bb3c0', '#7ad48a', '#f2c94c', '#f2805a'
 
 export const BACKGROUND = '#07090d';
 
-/** Width the floating control panel covers on the right of wide stages (CSS pixels). */
-export const PANEL_INSET = 314;
-export const INSET_MIN_WIDTH = 1000;
+/** Width that the control panel covers on the right of a stage as wide as this (CSS pixels). */
+export const panelInset = (width: number): number => (width >= 680 ? 314 : 0);

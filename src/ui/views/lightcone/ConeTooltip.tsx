@@ -1,7 +1,7 @@
 import type { AlgebraInfo, RootCone, Subgroup } from '../../../engine/api';
 import type { ConeHover } from '../../../render/lightcone/LightconeRenderer';
 import { count, normLabel, rootString } from '../../format';
-import styles from '../views.module.css';
+import { Tooltip } from '../Tooltip';
 
 /** The root under the pointer in the simple roots of the algebra, its norm and multiplicity. */
 export function ConeTooltip({
@@ -23,22 +23,14 @@ export function ConeTooltip({
   );
   const norm = cone.norms[r];
   const kind = norm > 0 ? 'real' : norm === 0 ? 'null' : 'imaginary';
-  const flip = hover.x > hover.width - 620;
   return (
-    <div
-      className={styles.tooltip}
-      style={
-        flip
-          ? { right: hover.width - hover.x + 14, top: hover.y + 14 }
-          : { left: hover.x + 14, top: hover.y + 14 }
-      }
-    >
+    <Tooltip at={hover}>
       <b>{rootString(root, info.labels)}</b>
       <span>
         {kind} · (β, β) = {norm < 0 ? '−' : ''}
         {normLabel(Math.abs(norm))} · height {c[0] + c[1] + c[2]} · multiplicity{' '}
         {count(cone.mult[r])}
       </span>
-    </div>
+    </Tooltip>
   );
 }

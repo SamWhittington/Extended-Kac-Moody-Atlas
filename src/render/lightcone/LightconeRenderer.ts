@@ -40,7 +40,6 @@ export interface ConeHover {
   negative: boolean;
   x: number;
   y: number;
-  width: number;
 }
 
 const GEOMETRY: Record<Geometry, number> = { spherical: 0, euclidean: 1, hyperbolic: 2 };
@@ -475,7 +474,7 @@ export class LightconeRenderer {
     const [x, y] = [e.clientX - rect.left, e.clientY - rect.top];
     const found = this.pick(cone, x, y);
     this.name(found);
-    this.onHover(found && { ...found, x, y, width: this.stage.width });
+    this.onHover(found && { ...found, x, y });
     this.stage.invalidate();
   };
 

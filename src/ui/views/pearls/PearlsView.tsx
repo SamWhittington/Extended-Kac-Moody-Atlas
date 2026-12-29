@@ -10,6 +10,7 @@ import { useEngine } from '../../engine';
 import { SIZE, type PearlsOptions } from '../../options/pearls';
 import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
 import { SubgroupList } from '../SubgroupList';
+import { Tooltip } from '../Tooltip';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
@@ -202,15 +203,7 @@ export default function PearlsView({ spec, info, options, dispatch }: ViewProps<
         </Hints>
       )}
       {hover && shown && group && info && hover.index < shown.orbit.count && (
-        <div
-          className={views.tooltip}
-          style={{
-            top: hover.y + 14,
-            ...(hover.x > hover.width - 620
-              ? { right: hover.width - hover.x + 12 }
-              : { left: hover.x + 14 }),
-          }}
-        >
+        <Tooltip at={hover}>
           <b>{nullRoot(shown, group, info, hover.index)}</b>
           <span>
             {shown.kind === 'single'
@@ -221,7 +214,7 @@ export default function PearlsView({ spec, info, options, dispatch }: ViewProps<
                 ? `a null root, the image of the first by a word of length ${shown.orbit.length[hover.index]}`
                 : 'the null root of a vertex of the chamber'}
           </span>
-        </div>
+        </Tooltip>
       )}
       {finite && (
         <Notice>

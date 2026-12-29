@@ -62,7 +62,6 @@ export interface FilmLook {
 export interface FilmHover extends Point {
   word: number[];
   wall: number;
-  width: number;
 }
 
 /**
@@ -328,7 +327,6 @@ export class FilmsRenderer {
       word: [...this.place!.word, ...met.word],
       wall: met.wall,
       ...at,
-      width: this.stage.width,
     };
     // While the picture moves this happens at every frame, and mostly brings nothing new.
     const news = JSON.stringify(hover);

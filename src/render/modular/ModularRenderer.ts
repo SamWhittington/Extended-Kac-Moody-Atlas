@@ -31,7 +31,6 @@ export interface ModularHover {
   tau: Complex;
   x: number;
   y: number;
-  width: number;
 }
 
 /** Disk radius as a fraction of the smaller side of the free area. */
@@ -357,7 +356,7 @@ export class ModularRenderer {
     const rect = this.stage.canvas.getBoundingClientRect();
     const [x, y] = [e.clientX - rect.left, e.clientY - rect.top];
     const tau = this.tauAt(this.toDisk({ x, y }));
-    this.onHover(tau && tau[1] > 1e-10 ? { tau, x, y, width: this.stage.width } : null);
+    this.onHover(tau && tau[1] > 1e-10 ? { tau, x, y } : null);
   };
 
   private unhover = (): void => this.onHover(null);

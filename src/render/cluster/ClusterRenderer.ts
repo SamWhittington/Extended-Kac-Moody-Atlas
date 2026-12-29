@@ -28,7 +28,6 @@ export interface FanHover {
   cone: number;
   x: number;
   y: number;
-  width: number;
 }
 
 /**
@@ -412,7 +411,7 @@ export class ClusterRenderer {
     const at = this.local(e);
     const cone = this.place === this.wanted ? this.coneAt(at) : -1;
     if (cone !== this.shared.uHover.value) this.highlight(cone);
-    this.onHover(cone < 0 ? null : { cone, ...at, width: this.stage.width });
+    this.onHover(cone < 0 ? null : { cone, ...at });
   };
 
   private unhover = (): void => {
