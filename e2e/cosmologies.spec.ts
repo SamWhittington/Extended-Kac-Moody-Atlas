@@ -113,7 +113,8 @@ test('the list of the shortest, and how many are drawn', async ({ page }) => {
 test('the bead ties a knot and runs, and the ball in the triangle with it', async ({ page }) => {
   test.slow();
   const errors = watchErrors(page);
-  await page.goto('/#A1+1/cosmologies?eras=31&others=0');
+  // Fast, for a slow machine draws few frames, and time does not run on without them.
+  await page.goto('/#A1+1/cosmologies?eras=31&others=0&speed=400');
   await expect(toggle(page, 'Run').locator('input')).toBeChecked();
   // The era that the bead is in is marked, one after the other.
   await expect(page.locator('main [data-current=true] output')).toHaveText('1');
