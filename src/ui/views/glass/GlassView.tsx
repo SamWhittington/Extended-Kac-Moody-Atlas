@@ -7,7 +7,7 @@ import { Segmented } from '../../controls/Segmented';
 import { Toggle } from '../../controls/Toggle';
 import { useEngine } from '../../engine';
 import type { GlassOptions } from '../../options/glass';
-import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
+import { Hints, Notice, Panel, Progress, Status, TooFewRoots } from '../Chrome';
 import { SubgroupList } from '../SubgroupList';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
@@ -169,11 +169,7 @@ export default function GlassView({ spec, info, options, dispatch }: ViewProps<G
           Double-click to reset
         </Hints>
       )}
-      {empty && (
-        <Notice>
-          The roots of {info?.name} span fewer than three dimensions: there is no triangle group.
-        </Notice>
-      )}
+      {empty && <TooFewRoots spec={spec} missing="triangle group" />}
       {error && <Notice tone="error">{error}</Notice>}
     </>
   );

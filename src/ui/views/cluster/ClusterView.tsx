@@ -10,7 +10,7 @@ import { Toggle } from '../../controls/Toggle';
 import { useEngine } from '../../engine';
 import { count } from '../../format';
 import { MAX_STEPS, type ClusterOptions } from '../../options/cluster';
-import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
+import { Hints, Notice, Panel, Progress, Status, TooFewRoots } from '../Chrome';
 import { coxeterSymbol } from '../coxeterSymbol';
 import { SubgroupList } from '../SubgroupList';
 import { Tooltip } from '../Tooltip';
@@ -219,11 +219,7 @@ export default function ClusterView({
           </span>
         </Tooltip>
       )}
-      {list && empty && (
-        <Notice>
-          The roots of {info?.name} span fewer than three dimensions: there is no fan on a sphere.
-        </Notice>
-      )}
+      {list && empty && <TooFewRoots spec={spec} missing="fan on a sphere" />}
       {error && <Notice tone="error">{error}</Notice>}
     </>
   );

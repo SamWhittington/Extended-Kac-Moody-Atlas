@@ -8,7 +8,7 @@ import { Toggle } from '../../controls/Toggle';
 import { useEngine } from '../../engine';
 import { algebraName } from '../../format';
 import { LANDSCAPE, type LandscapeOptions } from '../../options/landscape';
-import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
+import { Hints, Notice, Panel, Progress, Status, TooFewRoots } from '../Chrome';
 import { SubgroupList } from '../SubgroupList';
 import type { ViewProps } from '../types';
 import { useRenderer } from '../useRenderer';
@@ -158,12 +158,7 @@ export default function LandscapeView({
           Double-click to reset
         </Hints>
       )}
-      {empty && (
-        <Notice>
-          The roots of {info?.name} span fewer than three dimensions: there is no slice with three
-          mirrors.
-        </Notice>
-      )}
+      {empty && <TooFewRoots spec={spec} missing="slice with three mirrors" />}
       {error && <Notice tone="error">{error}</Notice>}
     </>
   );

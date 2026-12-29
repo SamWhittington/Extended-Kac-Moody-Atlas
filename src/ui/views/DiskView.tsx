@@ -7,7 +7,7 @@ import { orbitColour } from '../../theme';
 import { useEngine } from '../engine';
 import { algebraName, count, rootString } from '../format';
 import { SHEET, type DiskOptions } from '../state';
-import { Hints, Notice, Progress, Status } from './Chrome';
+import { Hints, Notice, Progress, Status, TooFewRoots } from './Chrome';
 import { coxeterSymbol } from './coxeterSymbol';
 import { BilliardFacts } from './BilliardFacts';
 import { DiskPanel, sliceUnavailable } from './DiskPanel';
@@ -211,11 +211,7 @@ export default function DiskView({
       {hover && drawn && info && group && (
         <RootTooltip hover={hover} graph={drawn} beta={beta} info={info} group={group} />
       )}
-      {list && list.length === 0 && (
-        <Notice>
-          The roots of {info?.name} span fewer than three dimensions: there is no triangle group.
-        </Notice>
-      )}
+      {list && list.length === 0 && <TooFewRoots spec={spec} missing="triangle group" />}
       {table && info && (!lorentzian || (group && group.geometry !== 'hyperbolic')) && (
         <Notice>
           {lorentzian

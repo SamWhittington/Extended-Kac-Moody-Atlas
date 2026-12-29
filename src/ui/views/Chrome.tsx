@@ -1,4 +1,6 @@
 import { useState, type MouseEvent, type ReactNode } from 'react';
+import type { AlgebraSpec } from '../../engine/api';
+import { algebraName } from '../format';
 import styles from './views.module.css';
 
 /** Floating control panel, with an account of the view on top; collapsible on small screens. */
@@ -114,6 +116,13 @@ export function Notice({
     </div>
   );
 }
+
+/** Of an algebra whose roots span less than the three dimensions that a view needs. */
+export const TooFewRoots = ({ spec, missing }: { spec: AlgebraSpec; missing: string }) => (
+  <Notice>
+    The roots of {algebraName(spec)} span fewer than three dimensions: there is no {missing}.
+  </Notice>
+);
 
 export interface Fact {
   title: string;

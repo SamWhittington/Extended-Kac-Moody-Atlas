@@ -10,7 +10,7 @@ import { Toggle } from '../../controls/Toggle';
 import { useEngine } from '../../engine';
 import { count } from '../../format';
 import type { LightconeOptions } from '../../options/lightcone';
-import { Hints, Notice, Panel, Progress, Status } from '../Chrome';
+import { Hints, Notice, Panel, Progress, Status, TooFewRoots } from '../Chrome';
 import { coxeterSymbol } from '../coxeterSymbol';
 import { OrbitLegend } from '../Legend';
 import { SubgroupList } from '../SubgroupList';
@@ -173,11 +173,7 @@ export default function LightconeView({
       {hover && shown && info && group && (
         <ConeTooltip hover={hover} cone={shown} info={info} group={group} />
       )}
-      {list && empty && (
-        <Notice>
-          The roots of {info?.name} span fewer than three dimensions: there is no slice to draw.
-        </Notice>
-      )}
+      {list && empty && <TooFewRoots spec={spec} missing="slice to draw" />}
       {error && <Notice tone="error">{error}</Notice>}
     </>
   );

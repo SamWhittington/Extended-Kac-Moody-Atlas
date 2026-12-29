@@ -76,7 +76,8 @@
   padding: 6px 10px;
   border-radius: 8px;
   /* Readable over any picture, including the full-screen Euclidean tilings. */
-  background: rgba(7, 9, 13, 0.62);
+  background: rgba(7, 9, 13, 0.84);
+  color: var(--muted);
   backdrop-filter: blur(6px);
   pointer-events: none;
 }
@@ -84,12 +85,10 @@
 .status {
   display: grid;
   gap: 6px;
-  color: var(--muted);
   font: 12px var(--mono);
 }
 
 .hints {
-  color: var(--faint);
   font-size: 11.5px;
 }
 
