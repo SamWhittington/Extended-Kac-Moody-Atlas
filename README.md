@@ -54,6 +54,8 @@ _Roots and lattices_
 _Coxeter elements_
 
 - **Coxeter knots.** The orbits of the Coxeter element as knots on tori in four dimensions.
+- **Monodromy surfaces.** A surface that turns about its knotted edge: one turn is the Coxeter
+  element, up to a sign.
 
 _Physics_
 
@@ -129,6 +131,7 @@ it:
   [Character sponges](docs/sponge.md), [Pearls](docs/pearls.md),
   [The lattice sky](docs/sky.md)
   [Knotted cosmologies](docs/cosmologies.md)
+  [Monodromy surfaces](docs/monodromy.md)
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

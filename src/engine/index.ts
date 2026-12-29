@@ -30,6 +30,7 @@ import { sponge } from './algebra/sponge';
 import { cuspGroups, pearls } from './geometry/pearls';
 import { sky } from './geometry/sky';
 import { cosmologies, cosmology } from './geometry/cosmology';
+import { monodromy } from './geometry/monodromy';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -80,6 +81,7 @@ export function createEngine(): Engine {
     sky: (spec, roots) => sky(rootGram(get(spec), roots), get(spec).den),
     cosmologies: (spec) => cosmologies(get(extended(spec))),
     cosmology: (spec, eras) => cosmology(get(extended(spec)), eras),
+    monodromy: (spec) => monodromy(get(spec)),
   };
 }
 

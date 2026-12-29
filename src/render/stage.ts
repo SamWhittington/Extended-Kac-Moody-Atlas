@@ -20,7 +20,8 @@ export class Stage {
   private readonly observer: ResizeObserver;
   private readonly fullRatio = Math.min(window.devicePixelRatio, 2);
   private readonly pace: Pace | null;
-  private readonly software: boolean;
+  /** It draws without a graphics card, and slowly. */
+  readonly software: boolean;
   private rest = 0;
   private watch = 0;
 

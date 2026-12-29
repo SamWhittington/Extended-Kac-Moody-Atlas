@@ -1,18 +1,10 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   FloatType,
-  GLSL3,
   HalfFloatType,
   LinearFilter,
   LinearMipmapNearestFilter,
-  Mesh,
   NearestFilter,
-  NoBlending,
-  OrthographicCamera,
-  RawShaderMaterial,
   RGBAFormat,
-  Scene,
   Vector3,
   Vector4,
   WebGLRenderTarget,
@@ -21,7 +13,8 @@ import {
   type WebGLRenderer,
 } from 'three';
 import type { TodaModel } from '../../engine/api';
-import { dropShader, groupsOf, MAX_DROPS, planeShader, stepShader, vertexShader } from './shaders';
+import { Pass } from '../Pass';
+import { dropShader, groupsOf, MAX_DROPS, planeShader, stepShader } from './shaders';
 
 /** A bump of the field: where (cells), how large, and the u_i of its direction. */
 export interface Drop {
@@ -46,42 +39,6 @@ const COURANT = 0.4;
 const FORMING = 0.32;
 /** The width of a drop: exp(−d²/WIDTH). */
 const WIDTH = 0.16;
-
-/** A full-screen pass with a shader of its own. */
-export class Pass {
-  readonly material: RawShaderMaterial;
-  private readonly scene = new Scene();
-
-  constructor(fragmentShader: string, uniforms: Record<string, IUniform>) {
-    this.material = new RawShaderMaterial({
-      glslVersion: GLSL3,
-      vertexShader,
-      fragmentShader,
-      uniforms,
-      blending: NoBlending,
-      depthTest: false,
-      depthWrite: false,
-    });
-    this.scene.add(new Mesh(TRIANGLE, this.material));
-  }
-
-  render(renderer: WebGLRenderer, target: WebGLRenderTarget | null): void {
-    renderer.setRenderTarget(target);
-    renderer.render(this.scene, CAMERA);
-    renderer.setRenderTarget(null);
-  }
-
-  dispose(): void {
-    this.material.dispose();
-  }
-}
-
-const CAMERA = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-const TRIANGLE = new BufferGeometry();
-TRIANGLE.setAttribute(
-  'position',
-  new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-);
 
 /** The fields at one time: render targets of a few textures each, as many as can be written at once. */
 type Fields = WebGLRenderTarget[];

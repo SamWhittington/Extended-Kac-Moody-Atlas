@@ -160,3 +160,33 @@
   text-align: center;
   font: 500 13px var(--mono);
 }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chips button {
+  min-width: 29px;
+  padding: 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-solid);
+  color: var(--muted);
+  font: 500 12px var(--mono);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.chips button:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.chips button[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  background: var(--raised);
+  color: var(--text);
+}

@@ -1275,6 +1275,44 @@ export interface Cosmologies {
   shortest: ModularKnot[];
 }
 
+/* -------- Monodromy surfaces -------- */
+
+/**
+ * The page {arg f = 0} of a simple curve singularity f = xᵃyᶜ + yᵇ on the unit 3-sphere of C². The
+ * others are the same page turned: (x, y) → (e^{iuθ}x, e^{ivθ}y) with the weights u, v carries it to
+ * {arg f = θ}. Points of the 3-sphere are (Re x, Im x, Re y, Im y).
+ */
+export interface Monodromy {
+  /**
+   * The simply laced algebra of the singularity: that of the finite part g, or if g has roots of
+   * two lengths the one of which g is the part fixed by a symmetry of the diagram.
+   */
+  diagram: AlgebraSpec;
+  /** a, c and b. */
+  exponents: [number, number, number];
+  weights: [number, number];
+  /** A point to project from: that of the opposite page farthest from this one. */
+  pole: number[];
+  /** A piece of the page, vertices × 9: a point, the unit normal there in the 3-sphere, and |f|. */
+  tile: Float32Array;
+  /** The rows and columns of its vertices. */
+  grid: [number, number];
+  /**
+   * The pieces, count × 3: the angles by which x and y are turned, and −1 for the mirror image,
+   * where x, y and the normal are first conjugated and the normal is reversed.
+   */
+  sheets: Float32Array;
+  /** The components of the link f = 0, the edge of every page: points × 9, as the tile. */
+  link: Float32Array[];
+  /** A closed curve on the page for each simple root of the diagram: points × 9, as the tile. */
+  loops: Float32Array[];
+  /**
+   * What each loop is homologous to after k turns of the page, k from 0 until all are back: the
+   * coefficients [i][j] of α_i in the image of α_j.
+   */
+  turns: number[][][];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1321,4 +1359,5 @@ export interface Engine {
   /** The modular slice of an extended algebra; for others that of the over-extended one. */
   cosmologies(spec: AlgebraSpec): Cosmologies;
   cosmology(spec: AlgebraSpec, eras: number[]): Cosmology;
+  monodromy(spec: AlgebraSpec): Monodromy;
 }

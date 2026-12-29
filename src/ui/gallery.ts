@@ -93,6 +93,12 @@ export const GALLERY: { subject: string; views: ViewEntry[] }[] = [
         title: 'Orbits of the Coxeter element as knots in 4-space',
         icon: 'M7 5c6-3 12 2 9 7s-9 9-11 5s4-9 9-9s8 5 5 9s-9 3-11-2s-4-8-1-10',
       },
+      {
+        view: 'monodromy',
+        label: 'Monodromy surfaces',
+        title: 'A surface that turns about its knotted edge',
+        icon: 'M5 8a7 4.5 0 0 1 14 0c0 4-14 4-14 8a7 4.5 0 0 0 14 0c0-4-14-4-14-8',
+      },
     ],
   },
   {

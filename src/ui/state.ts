@@ -155,8 +155,9 @@ export function reducer(state: AppState, action: Action): AppState {
 
 /** The further views back on the first subgroup of their list, for an algebra with another list. */
 function firstGroup(state: AppState): Partial<AppState> {
-  // The cluster picked out belongs to the list too, and the pair of planes to the algebra.
-  const own = ['group', 'seed', 'pair'];
+  // The cluster picked out belongs to the list too, and to the algebra the pair of planes and the
+  // number of turns of its surface.
+  const own = ['group', 'seed', 'pair', 'turns'];
   const first = (v: MoreView) =>
     Object.fromEntries(own.flatMap((k) => (k in MORE[v].defaults ? [[k, 0]] : [])));
   return Object.fromEntries(MORE_VIEWS.map((v) => [v, { ...state[v], ...first(v) }]));

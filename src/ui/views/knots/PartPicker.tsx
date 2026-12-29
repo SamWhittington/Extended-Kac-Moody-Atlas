@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { KnotPart } from '../../../engine/api';
-import styles from './knots.module.css';
+import { Chips } from '../../controls/Chips';
 import { partLabel, partTitle } from './text';
 
 /** The parts of the space, two of them chosen: a click takes another in place of the older. */
@@ -22,19 +22,16 @@ export function PartPicker({
     onChange([Math.min(k, kept), Math.max(k, kept)]);
   };
   return (
-    <div className={styles.parts} role="group" aria-label="Planes">
-      {parts.map((part, k) => (
-        <button
-          key={k}
-          type="button"
-          aria-pressed={pair.includes(k)}
-          title={partTitle(part, coxeterNumber)}
-          disabled={parts.length === 1}
-          onClick={() => !pair.includes(k) && choose(k)}
-        >
-          {partLabel(part, coxeterNumber)}
-        </button>
-      ))}
-    </div>
+    <Chips
+      label="Planes"
+      options={parts.map((part, k) => ({
+        value: k,
+        label: partLabel(part, coxeterNumber),
+        title: partTitle(part, coxeterNumber),
+        disabled: parts.length === 1,
+      }))}
+      chosen={pair}
+      onChoose={(k) => !pair.includes(k) && choose(k)}
+    />
   );
 }

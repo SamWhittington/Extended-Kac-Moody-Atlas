@@ -24,6 +24,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Character sponges](sponge.md)             | Characters and theta functions on a 3-dimensional torus, level surfaces    |
 | [Pearls](pearls.md)                        | Horoballs of null roots, Ford circles and spheres, density                 |
 | [The lattice sky](sky.md)                  | Null roots as stars, aberration and Doppler shift, a catalogue without end |
+| [Monodromy surfaces](monodromy.md)         | Pages of the simple singularities, their loops and the Coxeter element     |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                   |
 | Page                                       | Contents                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------  |
