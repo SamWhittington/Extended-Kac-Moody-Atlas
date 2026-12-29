@@ -112,7 +112,7 @@ export default function TimeView({ spec, info, options, dispatch }: ViewProps<Ti
             {turns.list.map(wall)}
             {turns.after && ' …'}
           </div>
-          <span className={styles.turns}>{lifetime(shown)}</span>
+          <span>{lifetime(shown)}</span>
         </Status>
       )}
       <Hints>Drag to move · Scroll to zoom · Double-click to reset</Hints>

@@ -15,10 +15,10 @@
   gap: 4px 9px;
 }
 
-/* One line, beside the panel and not under it. */
+/* One line. */
 .turns {
   display: block;
-  max-width: min(640px, calc(100vw - 680px));
+  max-width: 640px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -26,18 +26,6 @@
 
 .turns span {
   margin-left: 9px;
-}
-
-@media (max-width: 860px) {
-  .turns {
-    max-width: calc(100vw - 370px);
-  }
-}
-
-@media (max-width: 640px) {
-  .turns {
-    max-width: none;
-  }
 }
 
 .walls span {
