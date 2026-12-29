@@ -14,6 +14,7 @@ import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
 import { ABOUT_MONODROMY } from './about';
 import { describeSurface, whose } from './text';
+import { lessMotion } from '../../../render/clock';
 
 /** The surfaces about the link of a simple singularity, whose monodromy is the Coxeter element. */
 export default function MonodromyView({
@@ -26,7 +27,7 @@ export default function MonodromyView({
   const [here, setHere] = useState<number | null>(null);
   const [host, renderer] = useRenderer((el) => new MonodromyRenderer(el, setHere));
   // Where less motion is asked for, it stands still until it is let go.
-  const [calm, setCalm] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [calm, setCalm] = useState(() => lessMotion());
   const playing = options.play && !calm;
   const query = useEngine('scene', 'monodromy', info ? [spec] : null);
   const data = query.data;

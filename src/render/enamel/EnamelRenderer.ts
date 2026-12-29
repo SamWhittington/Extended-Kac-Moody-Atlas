@@ -1,6 +1,4 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   Color,
   Matrix4,
   Mesh,
@@ -12,7 +10,7 @@ import {
 } from 'three';
 import type { Enamel } from '../../engine/api';
 import { identity, mul, type Mat, type Vec } from '../../math/forms';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Gestures, type Point } from '../disk/gestures';
 import { rotationAbout } from '../marbles/moebius';
 import type { Row16 } from '../matrix';
@@ -20,6 +18,7 @@ import { Stage } from '../stage';
 import { ENAMELS, type EnamelName } from './palette';
 import { fragmentShader, vertexShader } from './shader';
 import { boost, Sphere, spun, type Panel } from './sphere';
+import { screenTriangle } from '../screen';
 
 /** The camera stands here on the z axis; the ball fits this slope of the picture. */
 const EYE = 4.6;
@@ -96,12 +95,7 @@ export class EnamelRenderer {
     private readonly on: { hover(pick: EnamelPick | null): void },
   ) {
     this.stage = new Stage(host, () => this.draw(), undefined, { adaptive: true });
-    const quad = new BufferGeometry();
-    quad.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-    );
-    this.scene.add(new Mesh(quad, this.material));
+    this.scene.add(new Mesh(screenTriangle(), this.material));
     const canvas = this.stage.canvas;
     this.gestures = new Gestures(canvas, {
       drag: (from, to) => this.roll(from, to),
@@ -192,7 +186,7 @@ export class EnamelRenderer {
     if (!sphere) return false;
     const ms = this.clock.tick();
     let moving = this.gestures.step();
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     if (this.diving && sphere.data.dive) {
       moving = true;
       this.advanceDive(ms);

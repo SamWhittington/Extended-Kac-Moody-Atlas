@@ -1,6 +1,6 @@
 import type { LatticeSky } from '../../engine/api';
 import type { Vec } from '../../math/forms';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Gestures, type Point } from '../disk/gestures';
 import { Stage } from '../stage';
 import { Journey } from './journey';
@@ -155,7 +155,7 @@ export class SkyRenderer {
   }
 
   private get still(): boolean {
-    return matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return lessMotion();
   }
 
   /** The middle of the free area and pixels per unit of z, in CSS pixels. */

@@ -1,5 +1,4 @@
 import {
-  BufferAttribute,
   BufferGeometry,
   Matrix3,
   Mesh,
@@ -13,6 +12,7 @@ import type { DiskScene } from '../../engine/api';
 import { Stage } from '../stage';
 import { Gestures, type Point } from './gestures';
 import { Navigation } from './navigation';
+import { screenTriangle } from '../screen';
 
 export const GEOMETRY = { spherical: 0, euclidean: 1, hyperbolic: 2 };
 /** Disk radius as a fraction of the smaller side of the free area. */
@@ -78,7 +78,7 @@ export class PlaneView {
     private readonly options: Options = {},
   ) {
     this.stage = new Stage(host, () => on.draw(), undefined, options);
-    this.geometry = options.geometry ?? wholePicture();
+    this.geometry = options.geometry ?? screenTriangle();
     const mesh = new Mesh(this.geometry, material);
     mesh.frustumCulled = false;
     this.scene.add(mesh);
@@ -194,10 +194,4 @@ export class PlaneView {
     this.zoom = zoom;
     this.stage.invalidate();
   }
-}
-
-/** A triangle that covers the whole picture. */
-function wholePicture(): BufferGeometry {
-  const corners = new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]);
-  return new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3));
 }

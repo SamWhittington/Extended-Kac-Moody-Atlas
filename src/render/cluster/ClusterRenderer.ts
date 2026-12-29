@@ -18,7 +18,7 @@ import {
 import type { ClusterFan } from '../../engine/api';
 import { Gestures, type Point } from '../disk/gestures';
 import { rgb } from '../lightcone/palette';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Stage } from '../stage';
 import { coneTexture, fanMesh, WIDTH } from './mesh';
 import { STEP_COLOURS } from './palette';
@@ -75,7 +75,7 @@ export class ClusterRenderer {
   private readonly far = this.side(BackSide, true);
   private readonly near = this.side(FrontSide, false);
   private readonly gestures: Gestures;
-  private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly still = lessMotion();
 
   private fan: ClusterFan | null = null;
   /** Turns the camera's axes (right, up, back) into the fan's space, before the flight's turn. */

@@ -24,3 +24,6 @@ export class FrameClock {
     return moving;
   }
 }
+
+/** Whether less motion is asked for. */
+export const lessMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;

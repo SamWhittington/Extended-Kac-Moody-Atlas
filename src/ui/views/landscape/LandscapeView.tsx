@@ -16,6 +16,7 @@ import styles from '../views.module.css';
 import { rootNames } from '../words';
 import { ABOUT } from './about';
 import { diverges, hereText, orbitText, sumText, valleyText } from './text';
+import { lessMotion } from '../../../render/clock';
 
 /** The largest coupling, in hundredths. */
 const STRONGEST = 400;
@@ -29,9 +30,7 @@ export default function LandscapeView({
   const [value, setValue] = useState<number | null>(null);
   const [ball, setBall] = useState<BallState | null>(null);
   // Where less motion is asked for, a ball waits until it is let go.
-  const [playing, setPlaying] = useState(
-    () => !matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
+  const [playing, setPlaying] = useState(() => !lessMotion());
   const [speed, setSpeed] = useState(10);
   const set = (patch: Partial<LandscapeOptions>) => dispatch({ type: 'landscape', patch });
   const [host, renderer] = useRenderer(

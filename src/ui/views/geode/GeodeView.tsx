@@ -235,7 +235,6 @@ function Cell({ pick, cells, names }: { pick: GeodePick; cells: CellName[]; name
     <>
       <b>{one[0].toUpperCase() + one.slice(1)}</b>
       <span>{about}</span>
-      <br />
       <span>
         in the chamber of w = {w}, of length {pick.word.length}
       </span>

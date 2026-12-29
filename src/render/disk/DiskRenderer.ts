@@ -18,6 +18,7 @@ import { GEOMETRY, PlaneView, planeUniforms } from './PlaneView';
 import { overlayUniforms } from './primitives';
 import { projectPoint } from './projection';
 import { fragmentShader } from './shader';
+import { lessMotion } from '../clock';
 
 export type DiskMode = 'mirrors' | 'tiling' | 'graph';
 
@@ -174,7 +175,7 @@ export class DiskRenderer {
 
   /** Moves the billiard's balls by the time since the last frame, unless motion is reduced. */
   private runBilliard(): boolean {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (lessMotion()) return false;
     const now = performance.now();
     const seconds = this.lastFrame === null ? 0 : Math.min(0.1, (now - this.lastFrame) / 1000);
     this.lastFrame = now;

@@ -1,5 +1,4 @@
 import {
-  BufferAttribute,
   BufferGeometry,
   Color,
   CustomBlending,
@@ -27,7 +26,7 @@ import type { LatticePacking, OrbitPacking, Packing, Pearls } from '../../engine
 import { apply, identity, mul, type Mat, type Vec } from '../../math/forms';
 import { DEPTH_RAMP, ORBIT_COLOURS } from '../../theme';
 import { Gestures, type Point } from '../disk/gestures';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Stage } from '../stage';
 import { glassFragment } from '../pearls/nacre';
 import {
@@ -65,6 +64,7 @@ import {
   occlusionFragment,
   screenVertex,
 } from './shaders';
+import { screenTriangle } from '../screen';
 
 /** The camera stands here on the z axis and sees this half angle's slope of the picture. */
 const EYE = 4.6;
@@ -246,12 +246,7 @@ export class MarblesRenderer {
     this.balls = new Mesh<InstancedBufferGeometry, ShaderMaterial>(squares(0), this.nearest);
     this.balls.frustumCulled = false;
     this.instances.add(this.balls);
-    const quad = new BufferGeometry();
-    quad.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-    );
-    this.screen = new Mesh<BufferGeometry, ShaderMaterial>(quad, this.occlusion);
+    this.screen = new Mesh<BufferGeometry, ShaderMaterial>(screenTriangle(), this.occlusion);
     this.screen.frustumCulled = false;
     this.full.add(this.screen);
     this.shared.uShadow.value = this.targets.shadow.depthTexture;
@@ -737,7 +732,7 @@ export class MarblesRenderer {
     if (!this.orbit && !this.lattice) return false;
     const now = performance.now();
     const ms = this.clock.tick(now);
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     let moving = this.gestures.step();
     if (this.turnTo) {
       moving = true;

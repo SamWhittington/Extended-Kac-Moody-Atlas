@@ -1,6 +1,4 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   Color,
   Matrix4,
   Mesh,
@@ -14,10 +12,11 @@ import type { Honeycomb, Wythoffian } from '../../engine/api';
 import { identity, mul, type Mat } from '../../math/forms';
 import { ORBIT_COLOURS, orbitColour } from '../../theme';
 import { Gestures, type Point } from '../disk/gestures';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Stage } from '../stage';
 import { handedness, Space, turn } from './flight';
 import { fragmentShader, vertexShader } from './shader';
+import { screenTriangle } from '../screen';
 
 /** Directions of flight that keys and buttons ask for. */
 export type Heading = 'forward' | 'back' | 'left' | 'right' | 'up' | 'down';
@@ -146,12 +145,7 @@ export class HoneycombRenderer {
 
   constructor(host: HTMLElement) {
     this.stage = new Stage(host, () => this.draw(), undefined, { adaptive: true });
-    const quad = new BufferGeometry();
-    quad.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-    );
-    this.scene.add(new Mesh(quad, this.material));
+    this.scene.add(new Mesh(screenTriangle(), this.material));
     this.gestures = new Gestures(this.stage.canvas, {
       drag: (from, to) => this.look(from, to),
       rotate: (from, to) => {
@@ -358,7 +352,7 @@ export class HoneycombRenderer {
     const { cx, cy, scale } = this.frame();
     u.uCentre.value.set(cx * dpr, (this.stage.height - cy) * dpr);
     u.uScale.value = scale * dpr;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     const swaying = this.swaying && !still && !this.riding;
     if (swaying) this.swayed += ms / SWAY_MS;
     const pose = swaying ? mul(this.pose, this.sway(this.swayed)) : this.pose;

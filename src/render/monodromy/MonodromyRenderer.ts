@@ -21,7 +21,7 @@ import {
 } from 'three';
 import type { Monodromy } from '../../engine/api';
 import { apply, mul, type Vec } from '../../math/forms';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Gestures } from '../disk/gestures';
 import type { Row16 } from '../matrix';
 import { BallCamera } from '../sphere3/BallCamera';
@@ -69,7 +69,7 @@ export class MonodromyRenderer {
   private readonly gestures: Gestures;
   private readonly clock = new FrameClock();
   private readonly page = new PageTurn();
-  private readonly quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly quiet = lessMotion();
   private readonly shared: Record<string, IUniform> = {
     ...this.studio.uniforms,
     uTurn: { value: new Matrix4() },
@@ -107,7 +107,13 @@ export class MonodromyRenderer {
       host,
       () => this.draw(),
       () => this.studio.renew(false),
-      { adaptive: true },
+      {
+        adaptive: true,
+        refine: () => {
+          this.draw();
+          return this.data !== null && this.studio.frames < FRAMES;
+        },
+      },
     );
     this.step = this.stage.software ? ROUGH : 1;
     if (this.stage.software) this.studio.spare();
@@ -242,7 +248,7 @@ export class MonodromyRenderer {
     if (this.page.playing) this.onAngle(Math.floor(this.page.angle));
     this.place(this.data);
     this.studio.take(this.stage.renderer, this.lit, this.scene, this.ball.camera);
-    return this.clock.goesOn(moving) || (!software && this.studio.frames < FRAMES);
+    return this.clock.goesOn(moving);
   }
 
   /** Bring the camera and the uniforms up to date. */

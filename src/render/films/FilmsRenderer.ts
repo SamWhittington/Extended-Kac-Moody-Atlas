@@ -16,7 +16,7 @@ import {
 import type { Films } from '../../engine/api';
 import type { Vec } from '../../math/forms';
 import { ORBIT_COLOURS } from '../../theme';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Gestures, type Point } from '../disk/gestures';
 import { BallCamera } from '../sphere3/BallCamera';
 import { Inertia } from '../sphere3/Inertia';
@@ -74,7 +74,7 @@ export class FilmsRenderer {
   private readonly gestures: Gestures;
   private readonly inertia = new Inertia((d) => this.move(d));
   private readonly clock = new FrameClock();
-  private readonly quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly quiet = lessMotion();
   private readonly uniforms: Record<string, IUniform> = {
     uSize: { value: new Vector2(1, 1) },
     uInverse: { value: new Matrix4() },

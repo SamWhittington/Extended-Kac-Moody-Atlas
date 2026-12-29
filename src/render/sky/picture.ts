@@ -1,6 +1,5 @@
 import {
   AdditiveBlending,
-  BufferAttribute,
   BufferGeometry,
   DoubleSide,
   HalfFloatType,
@@ -32,6 +31,7 @@ import {
   starFragment,
   starVertex,
 } from './shaders';
+import { screenTriangle } from '../screen';
 
 /** The stars that are seen have this many device pixels each, on the average … */
 const ROOM = 100;
@@ -78,7 +78,7 @@ export class SkyPicture {
     this.glowing(lineVertex, lineFragment),
   );
   private readonly screen = new Mesh(
-    new BufferGeometry(),
+    screenTriangle(),
     new ShaderMaterial({
       vertexShader: screenVertex,
       fragmentShader: screenFragment,
@@ -91,8 +91,6 @@ export class SkyPicture {
   private readonly eye = new Scene();
 
   constructor() {
-    const corners = new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]);
-    this.screen.geometry.setAttribute('position', new BufferAttribute(corners, 3));
     this.uniforms.uLight.value = this.light.texture;
     for (const o of this.objects) o.frustumCulled = false;
     this.stars.add(this.small, this.large, this.lines);

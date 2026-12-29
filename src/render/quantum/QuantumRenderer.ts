@@ -1,6 +1,4 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   Color,
   DataArrayTexture,
   HalfFloatType,
@@ -25,6 +23,8 @@ import { fromCentre } from '../disk/navigation';
 import { PlaneView, planeUniforms } from '../disk/PlaneView';
 import { MAX_LAYERS, sumShader, waveShader } from './shader';
 import { gainOf, packet, type Packet, type Superposition } from './waves';
+import { screenTriangle } from '../screen';
+import { lessMotion } from '../clock';
 
 /** What is shown: one standing wave, two that beat, or a packet. */
 export type Motion =
@@ -107,12 +107,7 @@ export class QuantumRenderer {
       },
       { adaptive: true },
     );
-    const quad = new BufferGeometry();
-    quad.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-    );
-    const mesh = new Mesh(quad, this.adder);
+    const mesh = new Mesh(screenTriangle(), this.adder);
     mesh.frustumCulled = false;
     this.sumScene.add(mesh);
   }
@@ -171,7 +166,7 @@ export class QuantumRenderer {
   setMotion(motion: Motion): void {
     // From one standing wave to another the picture turns over smoothly.
     const smooth = this.motion.mode === 'wave' && motion.mode === 'wave' && this.state;
-    this.before = smooth && !still() ? { state: this.state!, since: performance.now() } : null;
+    this.before = smooth && !lessMotion() ? { state: this.state!, since: performance.now() } : null;
     this.motion = motion;
     this.restart();
   }
@@ -267,7 +262,7 @@ export class QuantumRenderer {
     if (!state || !drum || !this.sum) return false;
     const gliding = this.plane.update();
     const now = performance.now();
-    const moving = this.motion.mode !== 'wave' && this.playing && !still();
+    const moving = this.motion.mode !== 'wave' && this.playing && !lessMotion();
     if (moving && this.last !== null) {
       this.time += this.speed * Math.min(0.05, (now - this.last) / 1000);
     }
@@ -315,6 +310,3 @@ export class QuantumRenderer {
     return this.before !== null;
   }
 }
-
-/** Whether the reader asked for less motion. */
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -13,13 +13,14 @@ import {
 } from 'three';
 import type { Blowup } from '../../engine/api';
 import type { Mat, Vec } from '../../math/forms';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Gestures, type Point } from '../disk/gestures';
 import { Pass } from '../Pass';
 import { Stage } from '../stage';
 import { Globe } from './globe';
 import { Names } from './names';
 import { developShader, lightShader, measureShader, PLANES, POINTS } from './shader';
+import { withinPixel } from '../screen';
 
 /** Steps that discs are followed where the map has no period; else half of the period. */
 const STEPS = 34;
@@ -121,7 +122,7 @@ export class LehmerRenderer {
   ) {
     this.stage = new Stage(host, () => this.draw(), undefined, {
       adaptive: true,
-      refine: () => this.sample(),
+      refine: () => this.map !== null && this.sample(),
     });
     this.stage.renderer.autoClear = false;
     this.globe = new Globe(this.stage);
@@ -213,7 +214,7 @@ export class LehmerRenderer {
   /** Go on with what changes by itself; true while something does. */
   private advance(ms: number): boolean {
     const { uDim } = this.draws.material.uniforms;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     const nearer = (from: number, to: number) =>
       still || Math.abs(to - from) < 0.004 ? to : to + (from - to) * Math.exp(-ms / CHANGE_MS);
     const dim = this.ink.spot ? DIM : 1;
@@ -256,9 +257,7 @@ export class LehmerRenderer {
   private sample(share = 1 / (this.samples + 1)): boolean {
     const { renderer } = this.stage;
     const { material } = this.draws;
-    // Points that fill the pixel evenly, however many there are, the first in its middle.
-    const aside = (step: number) => ((this.samples * step + 0.5) % 1) - 0.5;
-    material.uniforms.uJitter.value.set(aside(0.7548776662), aside(0.569840291));
+    material.uniforms.uJitter.value.fromArray(withinPixel(this.samples));
     material.blendAlpha = share;
     this.draws.render(renderer, this.light);
     this.develop.render(renderer, null);

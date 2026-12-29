@@ -11,11 +11,12 @@ import {
 } from 'three';
 import type { Sponge, SpongeField } from '../../engine/api';
 import { apply, identity, mul, type Mat, type Vec } from '../../math/forms';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Gestures, type Point } from '../disk/gestures';
 import { rotationAbout } from '../marbles/moebius';
 import { Stage } from '../stage';
-import { FieldTexture, screenTriangle } from './FieldTexture';
+import { FieldTexture } from './FieldTexture';
+import { screenTriangle } from '../screen';
 import { screenVertex, spongeFragment } from './shaders';
 import { levelAt, trace } from './trace';
 
@@ -233,7 +234,7 @@ export class SpongeRenderer {
     if (!data) return false;
     const ms = this.clock.tick();
     const gliding = this.gestures.step();
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     const flooding = this.flooding && !still;
     const drifting = this.drifting && !still;
     if (flooding) {

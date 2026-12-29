@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FrameClock } from '../../../render/clock';
+import { FrameClock, lessMotion } from '../../../render/clock';
 
 /** The pull of the spring (1/ms): it settles in about a second. */
 const PULL = 0.008;
@@ -13,7 +13,7 @@ const FAR = 4;
  */
 export function useGlide(target: number): number {
   const [now, setNow] = useState(target);
-  const [quiet] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [quiet] = useState(() => lessMotion());
   const jump = quiet || Math.abs(target - now) > FAR;
   const state = useRef({ x: target, v: 0 });
   useEffect(() => {

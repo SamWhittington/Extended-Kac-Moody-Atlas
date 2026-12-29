@@ -14,6 +14,7 @@ import { vertexShader } from '../disk/folding';
 import type { PlaneView } from '../disk/PlaneView';
 import type { Stage } from '../stage';
 import { copyShader, reliefShader } from './shader';
+import { withinPixel } from '../screen';
 
 /** Lines of sight through each pixel of a picture at rest. */
 const SAMPLES = 16;
@@ -82,7 +83,7 @@ export class Gathering {
     renderer.setRenderTarget(this.picture);
     for (let n = 0; n < each && this.samples < wanted; n++) {
       const k = this.samples++;
-      this.shift.fromArray(offset(k));
+      this.shift.fromArray(withinPixel(k));
       this.material.blendAlpha = 1 / (k + 1);
       plane.render();
     }
@@ -98,6 +99,3 @@ export class Gathering {
     this.copy.dispose();
   }
 }
-
-/** Points spread evenly over a pixel, the first in its middle (a lattice made of the plastic number). */
-const offset = (k: number) => [0.7548776662, 0.569840291].map((a) => ((k * a + 0.5) % 1) - 0.5);

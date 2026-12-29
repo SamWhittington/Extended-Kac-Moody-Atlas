@@ -1,6 +1,4 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   Matrix3,
   Matrix4,
   Mesh,
@@ -13,7 +11,7 @@ import {
 import type { Geode } from '../../engine/api';
 import { identity, mul, orthonormalise, type Mat, type Vec } from '../../math/forms';
 import { DEPTH_RAMP, orbitColour } from '../../theme';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Gestures, type Point } from '../disk/gestures';
 import { rotationAbout } from '../marbles/moebius';
 import type { Row16 } from '../matrix';
@@ -21,6 +19,7 @@ import { Stage } from '../stage';
 import { Crystal, FIRST, type Found } from './crystal';
 import { cellColours, stone } from './palette';
 import { fragmentShader, vertexShader } from './shader';
+import { screenTriangle } from '../screen';
 
 /** The camera stands here on the z axis; the largest ball fits this slope of the picture. */
 const EYE = 4.6;
@@ -131,12 +130,7 @@ export class GeodeRenderer {
     },
   ) {
     this.stage = new Stage(host, () => this.draw(), undefined, { adaptive: true });
-    const quad = new BufferGeometry();
-    quad.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-    );
-    this.scene.add(new Mesh(quad, this.material));
+    this.scene.add(new Mesh(screenTriangle(), this.material));
     const canvas = this.stage.canvas;
     this.gestures = new Gestures(canvas, {
       drag: (from, to) => this.roll(from, to),
@@ -291,7 +285,7 @@ export class GeodeRenderer {
 
   private advanceTurn(ms: number): void {
     const t = this.turning!;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     t.part = still ? 1 : Math.min(1, t.part + ms / TURN_MS);
     this.turn = partWay(t.from, t.to, t.part * t.part * (3 - 2 * t.part));
     if (t.part === 1) this.turning = null;

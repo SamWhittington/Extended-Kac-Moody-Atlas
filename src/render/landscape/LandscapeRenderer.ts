@@ -2,7 +2,7 @@ import { Camera, Scene, Vector2, Vector3, Vector4 } from 'three';
 import type { DiskScene, Geometry, Landscape } from '../../engine/api';
 import { apply, type Vec } from '../../math/forms';
 import { couple, dot, onModel } from '../../math/potential';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import type { Point } from '../disk/gestures';
 import { fromCentre } from '../disk/navigation';
 import { PlaneView, planeUniforms } from '../disk/PlaneView';
@@ -164,7 +164,7 @@ export class LandscapeRenderer {
   private ease(ms: number): boolean {
     const { tilt, least, couplings } = this.wanted;
     const wanted = [tilt, least, ...couplings];
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     const part = this.now.length === wanted.length && !still ? 1 - Math.exp(-ms / EASE_MS) : 1;
     const next = wanted.map((goal, k) => {
       const from = this.now[k] ?? goal;

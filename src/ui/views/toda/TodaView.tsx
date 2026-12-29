@@ -15,13 +15,14 @@ import views from '../views.module.css';
 import { ABOUT } from './about';
 import { MassSpectrum } from './MassSpectrum';
 import { facts, massName, rootLabels } from './text';
+import { lessMotion } from '../../../render/clock';
 
 /** Waves of the Toda field theory of the algebra, simulated live. */
 export default function TodaView({ spec, info, options, dispatch }: ViewProps<TodaOptions>) {
   const [time, setTime] = useState(0);
   const [host, renderer] = useRenderer((el) => new TodaRenderer(el, setTime));
   // Where less motion is asked for, time stands still until it is let go.
-  const [calm, setCalm] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [calm, setCalm] = useState(() => lessMotion());
   const playing = options.play && !calm;
   const query = useEngine('scene', 'toda', [spec]);
   const model = query.data;

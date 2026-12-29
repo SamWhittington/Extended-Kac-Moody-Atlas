@@ -1,6 +1,4 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   GLSL3,
   Mesh,
   NoBlending,
@@ -11,6 +9,7 @@ import {
   type WebGLRenderer,
   type WebGLRenderTarget,
 } from 'three';
+import { screenTriangle } from './screen';
 
 const vertexShader = /* glsl */ `
   in vec3 position;
@@ -49,8 +48,4 @@ export class Pass {
 }
 
 const CAMERA = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-const TRIANGLE = new BufferGeometry();
-TRIANGLE.setAttribute(
-  'position',
-  new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-);
+const TRIANGLE = screenTriangle();

@@ -21,7 +21,7 @@ import type { Geometry, RootCone } from '../../engine/api';
 import { apply, identity, inverse3, type Mat, type Vec } from '../../math/forms';
 import { orbitColour } from '../../theme';
 import { Gestures, type Point } from '../disk/gestures';
-import { FrameClock } from '../clock';
+import { FrameClock, lessMotion } from '../clock';
 import { Stage } from '../stage';
 import { boost, clampBoost, dragDisk, rapidity, relax } from './motion';
 import { IMAGINARY_RAMP, NULL_COLOUR, rgb } from './palette';
@@ -95,7 +95,7 @@ export class LightconeRenderer {
   private readonly sheet = new PlaneGeometry(1, 1, 144, 72).translate(0.5, 0.5, 0);
   private shells: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
   private readonly gestures: Gestures;
-  private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly still = lessMotion();
 
   private cone: RootCone | null = null;
   private move: Mat = identity(3);

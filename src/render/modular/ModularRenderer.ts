@@ -1,6 +1,4 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   DataTexture,
   FloatType,
   Mesh,
@@ -16,6 +14,8 @@ import { Gestures, type Point } from '../disk/gestures';
 import { Stage } from '../stage';
 import { approachFrom, glide, Window, type Approach } from './frame';
 import { fragmentShader, vertexShader } from './shader';
+import { screenTriangle } from '../screen';
+import { lessMotion } from '../clock';
 
 export interface ModularPicture {
   /** The Poincaré disk, or the rosette in which q = z^petals. */
@@ -106,12 +106,7 @@ export class ModularRenderer {
       () => {},
       { adaptive: true },
     );
-    const quad = new BufferGeometry();
-    quad.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-    );
-    this.scene.add(new Mesh(quad, this.material));
+    this.scene.add(new Mesh(screenTriangle(), this.material));
     this.gestures = new Gestures(this.stage.canvas, {
       drag: (from, to) => this.drag(from, to),
       rotate: (from, to) => {
@@ -173,7 +168,7 @@ export class ModularRenderer {
   }
 
   setDrift(on: boolean): void {
-    this.drifting = on && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.drifting = on && !lessMotion();
     this.last = 0;
     this.stage.invalidate();
   }

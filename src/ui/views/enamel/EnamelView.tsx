@@ -156,9 +156,7 @@ export default function EnamelView({ spec, info, options, dispatch }: ViewProps<
         <Tooltip at={hover}>
           <b>{text[0]}</b>
           {text.slice(1).map((line) => (
-            <span key={line} style={{ display: 'block' }}>
-              {line}
-            </span>
+            <span key={line}>{line}</span>
           ))}
         </Tooltip>
       )}

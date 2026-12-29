@@ -1,6 +1,4 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   DataTexture,
   FloatType,
   HalfFloatType,
@@ -17,16 +15,7 @@ import {
 } from 'three';
 import type { SpongeField } from '../../engine/api';
 import { bakeFragment, screenVertex } from './shaders';
-
-/** A triangle that covers the screen. */
-export function screenTriangle(): BufferGeometry {
-  const triangle = new BufferGeometry();
-  triangle.setAttribute(
-    'position',
-    new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
-  );
-  return triangle;
-}
+import { screenTriangle } from '../screen';
 
 /**
  * A periodic function and its gradient over a cell of its periods, summed on the graphics card into

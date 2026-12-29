@@ -42,6 +42,7 @@ import {
   strandVertex,
 } from './shaders';
 import { pairOf, phases, strands } from './strands';
+import { lessMotion } from '../clock';
 
 const SHADOW = 2048;
 /** Half the width of what the lamp lights. */
@@ -70,7 +71,7 @@ export interface KnotLook {
  */
 export class KnotsRenderer {
   private readonly view: SphereView;
-  private readonly quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly quiet = lessMotion();
   private readonly lamp = new OrthographicCamera(-SPAN, SPAN, SPAN, -SPAN, 0.1, 6);
   private readonly shadow: WebGLRenderTarget;
   private readonly shared: Record<string, IUniform> = {

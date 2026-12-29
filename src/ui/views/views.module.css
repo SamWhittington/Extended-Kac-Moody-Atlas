@@ -180,6 +180,7 @@
 }
 
 .tooltip span {
+  display: block;
   color: var(--muted);
 }
 

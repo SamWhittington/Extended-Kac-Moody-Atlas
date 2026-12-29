@@ -16,6 +16,7 @@ import { useRenderer } from '../useRenderer';
 import views from '../views.module.css';
 import { ABOUT_LEHMER } from './about';
 import { describe, memberName, pointName, starText } from './text';
+import { lessMotion } from '../../../render/clock';
 
 /** Steps offered for a map without a period. */
 const MOST = 30;
@@ -55,8 +56,7 @@ export default function LehmerView({ spec, options, dispatch }: ViewProps<Lehmer
   useEffect(() => {
     handlers.current = {
       // It runs by itself, but not for those who ask for less motion.
-      drop: (p) =>
-        drop(inkAt(p), playing || !matchMedia('(prefers-reduced-motion: reduce)').matches),
+      drop: (p) => drop(inkAt(p), playing || !lessMotion()),
       undo: () => {
         set(before.current.options);
         setPlaying(before.current.playing);
@@ -187,11 +187,7 @@ export default function LehmerView({ spec, options, dispatch }: ViewProps<Lehmer
         <Tooltip at={hover}>
           {text.map(([name, ...lines]) => [
             <b key={name}>{name}</b>,
-            ...lines.map((line) => (
-              <span key={name + line} style={{ display: 'block' }}>
-                {line}
-              </span>
-            )),
+            ...lines.map((line) => <span key={name + line}>{line}</span>),
           ])}
         </Tooltip>
       )}

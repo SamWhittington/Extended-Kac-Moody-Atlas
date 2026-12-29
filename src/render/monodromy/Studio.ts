@@ -18,6 +18,7 @@ import {
 import { Pass } from '../Pass';
 import { LAMPS, lamps, lit, ROOM } from './lights';
 import { frameFragment, ROW } from './shaders';
+import { withinPixel } from '../screen';
 
 /** The side of the map of the shadows of one lamp (pixels). */
 const MAP = 384;
@@ -76,10 +77,9 @@ export class Studio {
     if (this.frame.width !== width || this.frame.height !== height)
       for (const target of [this.frame, this.sum]) target.setSize(width, height);
     if (this.drawn !== this.frames) this.light(renderer, casters, camera);
-    // Within a pixel the frames are spread evenly; the first is in its middle.
-    const shift = (step: number) => ((0.5 + this.frames * step) % 1) - 0.5;
-    camera.projectionMatrix.elements[8] += (2 * shift(0.754878)) / width;
-    camera.projectionMatrix.elements[9] += (2 * shift(0.569841)) / height;
+    const [x, y] = withinPixel(this.frames);
+    camera.projectionMatrix.elements[8] += (2 * x) / width;
+    camera.projectionMatrix.elements[9] += (2 * y) / height;
     // The first frame is shown as it is, and begins the sum when there is a second.
     if (this.frames === 1) this.collect(renderer, NoBlending);
     renderer.setRenderTarget(this.frame);

@@ -12,6 +12,7 @@ import { vertexShader } from '../disk/folding';
 import type { Point } from '../disk/gestures';
 import { PlaneView, planeUniforms } from '../disk/PlaneView';
 import { glassShader, MAX_PATH, MAX_SMALL } from './shader';
+import { lessMotion } from '../clock';
 
 /** What the colour of a pane tells: its state, its cone type, or the region it lies in. */
 export type Colouring = 'state' | 'cone' | 'region';
@@ -182,7 +183,7 @@ export class GlassRenderer {
         u.uStates.value[k + 1] = state;
       });
     }
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = lessMotion();
     const part = still ? 1 : Math.min(1, (performance.now() - this.changed) / LIGHT_MS);
     u.uPicked.value = this.picked ? part : 1 - part;
     this.plane.render();
