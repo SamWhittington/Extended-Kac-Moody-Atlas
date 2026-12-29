@@ -36,8 +36,8 @@ resolution follows what the machine manages (`render/pace.ts`). It starts at ful
 the picture moves the stage watches how soon the browser offers the next frame after each one it
 draws. A run of late frames lowers the resolution as far as they were late, and scattered ones by a
 step. It rises again while frames are on time, more warily after each failure. When the picture
-comes to rest a sharp frame follows. A small frame timed at the start tells a machine that draws by
-software, which begins low.
+comes to rest a sharp frame follows, and more of them if the picture gathers samples. A small frame
+timed at the start tells a machine that draws by software, which begins low.
 
 A canvas carries the attribute `data-still` while its picture is at rest. The end-to-end tests wait
 for it before they compare pictures (`e2e/picture.ts`), and a recording can do the same.

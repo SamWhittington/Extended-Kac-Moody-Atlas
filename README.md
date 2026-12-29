@@ -63,6 +63,8 @@ _Physics_
   AE<sub>3</sub> are Maass cusp forms.
 - **Toda waves.** Waves of the affine Toda field theory of the algebra.
 - **Knotted cosmologies.** Periodic trajectories of the billiard as knots about a golden trefoil.
+- **Potential landscape.** The inverse-square potential of the real roots as a relief in polished
+  metal, with a ball rolling in it. For AE<sub>3</sub> it is the model of Lechtenfeld and Zagier.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short

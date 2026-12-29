@@ -25,6 +25,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Pearls](pearls.md)                        | Horoballs of null roots, Ford circles and spheres, density                 |
 | [The lattice sky](sky.md)                  | Null roots as stars, aberration and Doppler shift, a catalogue without end |
 | [Monodromy surfaces](monodromy.md)         | Pages of the simple singularities, their loops and the Coxeter element     |
+| [Potential landscape](landscape.md)        | Inverse-square sums over real roots, their least values, a ball in them    |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                   |
 | Page                                       | Contents                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------  |

@@ -19,6 +19,7 @@ const VIEWS = [
   ['sky', 'Lattice sky'],
   ['cosmologies', 'Knotted cosmologies'],
   ['monodromy', 'Monodromy surfaces'],
+  ['landscape', 'Potential landscape'],
 ] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });

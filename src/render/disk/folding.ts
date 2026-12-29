@@ -84,21 +84,12 @@ export const foldingChunk = (onFold = ''): string => /* glsl */ `
     bool inside;
   };
 
-  /** Folds the pixel at z; the chamber is not looked for where it is below a pixel. */
-  Folded foldPixel(vec2 z) {
-    float r = length(z);
-    // Pixels just outside the rim fold a point just inside, so that derivatives stay defined.
-    vec2 zc = uGeometry != 1 && r > 0.9999 ? z * (0.9999 / r) : z;
-    vec3 y = lift(zc);
-    Folded f;
-    f.x = uView * y;
-    f.height = y.x;
-    tangents(zc, f.tx, f.ty);
-    f.tx = uView * f.tx;
-    f.ty = uView * f.ty;
-    f.flips = uParity;
-    f.inside = false;
-    f.detail = uInradius / footprint(z, y.x);
+  /**
+   * Folds a point of the model space and its two tangents, seen where the chamber's inradius spans
+   * so many pixels; the chamber is not looked for where it is below a pixel.
+   */
+  Folded foldPoint(vec3 x, vec3 tx, vec3 ty, float detail) {
+    Folded f = Folded(x, tx, ty, 1.0, uParity, detail, false);
     int folds = f.detail < 1.2 ? 0 : MAX_FOLDS;
     for (int k = 0; k < folds; k++) {
       float d0 = dot(uCov[0], f.x);
@@ -118,6 +109,20 @@ export const foldingChunk = (onFold = ''): string => /* glsl */ `
       else if (uGeometry == 0) f.x = normalize(f.x);
       ${onFold}
     }
+    return f;
+  }
+
+  /** Folds the pixel at z. */
+  Folded foldPixel(vec2 z) {
+    float r = length(z);
+    // Pixels just outside the rim fold a point just inside, so that derivatives stay defined.
+    vec2 zc = uGeometry != 1 && r > 0.9999 ? z * (0.9999 / r) : z;
+    vec3 y = lift(zc);
+    vec3 tx;
+    vec3 ty;
+    tangents(zc, tx, ty);
+    Folded f = foldPoint(uView * y, uView * tx, uView * ty, uInradius / footprint(z, y.x));
+    f.height = y.x;
     return f;
   }
 

@@ -35,6 +35,7 @@ const VIEWS: { [V in View]: ComponentType<ViewProps<AppState[V]>> } = {
   sky: lazy(() => import('./views/sky/SkyView')),
   cosmologies: lazy(() => import('./views/cosmologies/CosmologiesView')),
   monodromy: lazy(() => import('./views/monodromy/MonodromyView')),
+  landscape: lazy(() => import('./views/landscape/LandscapeView')),
 };
 
 export function App() {

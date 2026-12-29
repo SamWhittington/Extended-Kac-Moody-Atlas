@@ -31,6 +31,7 @@ import { cuspGroups, pearls } from './geometry/pearls';
 import { sky } from './geometry/sky';
 import { cosmologies, cosmology } from './geometry/cosmology';
 import { monodromy } from './geometry/monodromy';
+import { landscape, valley } from './geometry/landscape';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -45,6 +46,13 @@ export function createEngine(): Engine {
     (_: string, spec: AlgebraSpec, roots: number[][]) => limitDimension(rootGram(get(spec), roots)),
     64,
   );
+  const slope = memo(
+    (_: string, spec: AlgebraSpec, roots: number[][]) =>
+      landscape(rootGram(get(spec), roots), get(spec).den),
+    16,
+  );
+  const landscapeOf = (spec: AlgebraSpec, roots: number[][]) =>
+    slope(`${specName(spec)}/${roots.join(';')}`, spec, roots);
   return {
     describe: (spec) => info(specName(spec), spec),
     rootScene: (spec, query, progress) => rootScene(get(spec), query, progress),
@@ -82,6 +90,8 @@ export function createEngine(): Engine {
     cosmologies: (spec) => cosmologies(get(extended(spec))),
     cosmology: (spec, eras) => cosmology(get(extended(spec)), eras),
     monodromy: (spec) => monodromy(get(spec)),
+    landscape: landscapeOf,
+    valley: (spec, roots, couplings) => valley(landscapeOf(spec, roots), couplings),
   };
 }
 

@@ -20,7 +20,7 @@ export class Stage {
   private readonly observer: ResizeObserver;
   private readonly fullRatio = Math.min(window.devicePixelRatio, 2);
   private readonly pace: Pace | null;
-  /** It draws without a graphics card, and slowly. */
+  /** Whether pictures are drawn without a graphics card, and so slowly. */
   readonly software: boolean;
   private rest = 0;
   private watch = 0;
@@ -104,11 +104,14 @@ export class Stage {
     // Drawing may itself have asked for another frame, which then brings the picture to rest.
     if (this.frame) return;
     if (pace.moving >= pace.still) return this.markStill();
-    this.rest = window.setTimeout(() => {
-      this.setScale(pace.still);
-      this.draw();
-      this.markStill();
-    }, STILL_MS);
+    this.rest = window.setTimeout(() => this.sharpen(pace), STILL_MS);
+  }
+
+  /** The sharp frame of a picture at rest, and more of them while it asks for more. */
+  private sharpen(pace: Pace): void {
+    this.setScale(pace.still);
+    if (this.draw() && !this.frame) this.rest = window.setTimeout(() => this.sharpen(pace), 16);
+    else this.markStill();
   }
 
   /** `data-still` on the canvas tells tests and recordings that the last frame has been drawn. */

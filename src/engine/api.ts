@@ -1313,6 +1313,53 @@ export interface Monodromy {
   turns: number[][][];
 }
 
+/* -------- Potential landscape -------- */
+
+/**
+ * The inverse-square potential of a rank-3 slice, V(y) = Σ_β g_β / (β, y)², over all real roots β of
+ * its reflection group, with one coupling g for each orbit of them. The point y = x runs over the
+ * model space of the DiskScene, with (y, y) = −1 on the hyperboloid and 1 on the sphere; the plane
+ * of an affine slice is that of the y with (δ, y) = 1, δ being the primitive null root.
+ *
+ * V is invariant under the group. At a point x of the chamber it is the sum of the near terms, each
+ * times the coupling of its orbit, and of Σ_k g_k P_k(s, t) / S^power for the far mirrors, where S is
+ * the sum of the three wall values c_i = cov_i · x, s = 3c₀/S − 1 and t = 3c₁/S − 1.
+ */
+export interface Landscape {
+  disk: DiskScene;
+  /** The orbit under the group of the slice, from 0, of the root of each wall. */
+  orbits: number[];
+  /** (β_i, y) = lengths[i] · c_i. */
+  lengths: number[];
+  near: MirrorTerm[];
+  /** The coefficients of P_k, those of s^i t^j by i and then by j, for i + j ≤ 6. */
+  far: number[][];
+  power: number;
+  /** The least value of V when every coupling is 1; 0 where it falls to 0 without end. */
+  least: number;
+}
+
+/**
+ * The part of a mirror and of its two roots, 1 / (covector · x)²; or, with a step, of all the mirrors
+ * covector + n · step, n ∈ ℤ, which is (π / step · x)² / sin²(π covector · x / step · x).
+ */
+export interface MirrorTerm {
+  orbit: number;
+  covector: number[];
+  step: number[] | null;
+  /** 1, or −1 for a mirror that two families have in common. */
+  times: number;
+}
+
+/** The point of the chamber where the potential is least. */
+export interface Valley {
+  value: number;
+  /** (β_i, y) for the roots of the three walls. */
+  pairings: number[];
+  /** For the triangle (2, 3, ∞) as {0 < x < ½, |z| > 1}: the point z = x + iy. */
+  modular: [number, number] | null;
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1360,4 +1407,7 @@ export interface Engine {
   cosmologies(spec: AlgebraSpec): Cosmologies;
   cosmology(spec: AlgebraSpec, eras: number[]): Cosmology;
   monodromy(spec: AlgebraSpec): Monodromy;
+  landscape(spec: AlgebraSpec, generators: number[][]): Landscape;
+  /** Where that potential is least for given couplings; null where it falls to 0 without end. */
+  valley(spec: AlgebraSpec, generators: number[][], couplings: number[]): Valley | null;
 }

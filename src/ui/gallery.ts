@@ -122,6 +122,12 @@ export const GALLERY: { subject: string; views: ViewEntry[] }[] = [
         title: 'Periodic universes as knots about a golden trefoil',
         icon: 'M9.5 13.5C6 9 7 3 12 3s6.500 6 1 11.500M10.500 17C5 18.500 2 14 4 10.500M14 11.500c6 1 8 5.500 5 8s-8 .5-9.500-6',
       },
+      {
+        view: 'landscape',
+        label: 'Potential landscape',
+        title: 'The inverse-square potential of real roots, in relief',
+        icon: 'M3 5c2.5 0 2.5 11 5.5 11s2-7 4-7s1.5 7 4 7s2-11 4.5-11M3 20h18',
+      },
     ],
   },
 ];
