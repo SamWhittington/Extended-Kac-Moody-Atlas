@@ -7,8 +7,6 @@ import { Turning } from './Turning';
 
 /** Turning by itself, the centre of the ball moves this way (radians per second). */
 const DRIFT = [0.022, 0.05, 0.03];
-/** A press that moves less than this (CSS pixels) is a tap. */
-const TAP = 5;
 
 interface Handlers {
   /** Draw a frame, `ms` after the last; true to go on with another. */
@@ -36,7 +34,7 @@ export class SphereView {
   private pointer: Point | null = null;
   /** The pointer has moved over the picture, or the picture under it. */
   private moved = false;
-  private held: Point | null = null;
+  private held = false;
 
   constructor(
     host: HTMLElement,
@@ -54,6 +52,7 @@ export class SphereView {
         invalidate();
       },
       reset: this.reset,
+      tap: (at) => this.on.tap?.(at),
       changed: invalidate,
     });
     canvas.addEventListener('pointerdown', this.press);
@@ -89,7 +88,7 @@ export class SphereView {
   private draw(): boolean {
     const ms = this.clock.tick();
     const gliding = this.gestures.step();
-    const turning = this.inertia.glide(ms, this.held !== null);
+    const turning = this.inertia.glide(ms, this.held);
     if (this.drifts && !this.held && !this.pointing && !turning)
       this.turning.move(DRIFT.map((v) => (v * ms) / 1000));
     this.ball.update();
@@ -105,18 +104,16 @@ export class SphereView {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
-  private press = (e: PointerEvent): void => {
-    this.held = this.at(e);
+  private press = (): void => {
+    this.held = true;
     this.inertia.stop();
     this.leave();
   };
 
   private release = (e: PointerEvent): void => {
-    const [from, to] = [this.held, this.at(e)];
-    this.held = null;
+    this.held = false;
     // A finger points at what it taps; a mouse has done so already.
     this.move(e);
-    if (from && e.button === 0 && Math.hypot(to.x - from.x, to.y - from.y) < TAP) this.on.tap?.(to);
   };
 
   private move = (e: PointerEvent): void => {

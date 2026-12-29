@@ -84,6 +84,8 @@ export class CosmologiesRenderer {
   private speed = 1;
   /** The knot under the pointer. */
   private picked: ModularKnot | null = null;
+  /** The knot that gave way to another at the last click. */
+  private replaced: ModularKnot | null = null;
 
   constructor(
     host: HTMLElement,
@@ -100,9 +102,14 @@ export class CosmologiesRenderer {
       point: (at) => this.point(at),
       tap: (at) => {
         const found = this.pick(at);
-        if (found && found !== this.knot) this.on.choose(found.eras);
+        const another = found && found !== this.knot;
+        this.replaced = another ? this.knot : null;
+        if (another) this.on.choose(found.eras);
       },
-      reset: () => (this.shared.uTime.value = 0),
+      reset: () => {
+        if (this.replaced) this.putBack(this.replaced);
+        this.shared.uTime.value = 0;
+      },
     });
     this.view.ball.setHome(VIEW);
     this.view.turning.setHome(HOME);
@@ -127,6 +134,13 @@ export class CosmologiesRenderer {
     this.tied = this.quiet ? 1 : 0;
     this.shared.uTime.value = 0;
     this.view.stage.invalidate();
+  }
+
+  /** Take back what the first click of a double-click did. */
+  private putBack(knot: ModularKnot): void {
+    this.show(knot);
+    this.tied = 1;
+    this.on.choose(knot.eras);
   }
 
   /** The trajectories whose knots are drawn as threads, one of each two that are mirror images. */

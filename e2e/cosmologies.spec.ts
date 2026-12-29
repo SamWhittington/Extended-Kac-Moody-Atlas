@@ -185,6 +185,11 @@ test('turn, zoom, name a knot, tie it with a click and come back', async ({ page
   await page.mouse.dblclick(x, y - 330);
   await page.mouse.move(2, 2);
   await restsAs(page, home);
+  // A double-click on a thread takes back what its first click did.
+  await page.mouse.dblclick(700, 640);
+  await page.mouse.move(2, 2);
+  await restsAs(page, home);
+  await expect(page).toHaveURL(/eras=4&/);
   await page.mouse.click(700, 640);
   await expect(page).toHaveURL(/eras=1&/);
   await expect(status(page)).toContainText('Eras 1, …');
