@@ -32,6 +32,8 @@ import { sky } from './geometry/sky';
 import { cosmologies, cosmology } from './geometry/cosmology';
 import { monodromy } from './geometry/monodromy';
 import { landscape, valley } from './geometry/landscape';
+import { complexTime } from './time/complexTime';
+import { resonances } from './time/resonances';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -92,6 +94,8 @@ export function createEngine(): Engine {
     monodromy: (spec) => monodromy(get(spec)),
     landscape: landscapeOf,
     valley: (spec, roots, couplings) => valley(landscapeOf(spec, roots), couplings),
+    complexTime: (spec, query) => complexTime(get(spec), query),
+    resonances: (spec) => resonances(get(spec)),
   };
 }
 

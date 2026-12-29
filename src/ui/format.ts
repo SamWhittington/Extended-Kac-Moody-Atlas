@@ -1,4 +1,5 @@
 import type { AlgebraSpec } from '../engine/api';
+import type { Value } from '../math/theta';
 
 const SUB: Record<string, string> = { '-': '₋', '+': '₊' };
 const SUP: Record<string, string> = { '-': '⁻', '+': '⁺', '(': '⁽', ')': '⁾' };
@@ -54,6 +55,9 @@ export function polynomial(coeffs: number[], x = 't'): string {
 /** An integer with a true minus sign. */
 export const int = (n: number): string => (n < 0 ? `−${-n}` : String(n));
 
+/** A number with so many decimals and a true minus sign. */
+export const fixed = (x: number, digits: number) => x.toFixed(digits).replace('-', '−');
+
 export const count = (n: number): string => grouping.format(n);
 
 /**
@@ -72,4 +76,22 @@ export function normLabel(n: number): string {
     if (Math.abs(n * d - k) < 1e-9) return d === 1 ? String(k) : `${k}/${d}`;
   }
   return n.toFixed(3);
+}
+
+/** A positive number to four figures, with a power of ten when it is very large or small. */
+export function size(x: number): string {
+  if (x === 0) return '0';
+  const e = Math.floor(Math.log10(x));
+  if (e >= -3 && e < 5) return x.toPrecision(4);
+  return `${(x / 10 ** e).toFixed(3)} × 10${superscript(e)}`;
+}
+
+/** Modulus and argument, the modulus from its logarithm: it may be beyond a double. */
+export function polar({ phase, log }: Value): string {
+  const e = Math.floor(log / Math.LN10);
+  const modulus =
+    Math.abs(log) < 600
+      ? size(Math.exp(log))
+      : `${Math.exp(log - e * Math.LN10).toFixed(3)} × 10${superscript(e)}`;
+  return `${modulus} ∠ ${fixed(360 * phase, 1)}°`;
 }

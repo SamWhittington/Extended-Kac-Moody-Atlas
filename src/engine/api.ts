@@ -1360,6 +1360,84 @@ export interface Valley {
   modular: [number, number] | null;
 }
 
+/* -------- Complex time -------- */
+
+export interface ComplexTimeQuery {
+  /** Starting data: those of a whole number, or a mixture of the two whole numbers next to it. */
+  seed: number;
+  /** A factor for the starting velocities. */
+  speed: number;
+  /**
+   * The part of the plane that is wanted: its centre and half its sides, and how near to each
+   * other the poles may be drawn, roughly; all from the centre of `home` and in units of its radius.
+   */
+  window: { x: number; y: number; w: number; h: number; least: number };
+  /** Quickly, for a picture that is gone in a moment: larger tiles, and only the times seen at first. */
+  rough: boolean;
+}
+
+/**
+ * The Toda chain of an algebra with a complex time t. With ½(φ′, φ′) − Σ_i (2/(α_i, α_i)) e^{u_i} as
+ * its Lagrangian, u_j = (α_j, φ) obeys
+ *
+ *   u_j″ = −Σ_i ⟨α_j, α_i^∨⟩ e^{u_i}.
+ *
+ * φ = −Σ_i log τ_i α_i^∨ in functions τ_i that are holomorphic also where the exponentials have
+ * poles. The plane is covered by square tiles, as far as the solution could be continued. In the
+ * tile about c with the half side s, at t = c + sζ,
+ *
+ *   u_j = u_k(c) + a_j + b_j ζ − Σ_i ⟨α_j, α_i^∨⟩ log T_i(ζ),   T_i = 1 + Σ_{m=1}^{12} c_{im} ζ^m,
+ *
+ * where e^{u_k} is the largest of the exponentials at c. Only tiles in the upper half plane are
+ * given: the others are their mirror images.
+ */
+export interface ComplexTime {
+  /** cartan[i][j] = ⟨α_j, α_i^∨⟩. */
+  cartan: number[][];
+  /** The interval of real times that is seen at first, from its centre. */
+  home: { x: number; r: number };
+  /** The real times between which the solution exists, ±∞ if it never ends. */
+  from: number;
+  to: number;
+  /** Where on the real axis another exponential becomes the largest; and the largest in turn. */
+  changes: Float64Array;
+  walls: Uint8Array;
+  /** tiles × 3: the centre and the side. */
+  tiles: Float64Array;
+  /** So many of them, the first, have a series; the others are shut in where the poles are too close. */
+  solved: number;
+  /**
+   * tiles × 4: at the corners (−, −), (+, −), (−, +), (+, +) 0 at the edge, 1 further in, where the
+   * poles are still too close together to be told apart, and up to 2 where there is room.
+   */
+  corners: Float32Array;
+  /**
+   * tiles × 3: the band n and the rest r of Re u_k(c) = (n + r) log 4, |r| ≤ ½, and Im u_k(c)
+   * between −π and π.
+   */
+  levels: Float32Array;
+  /** tiles × size × 28: a_j, b_j and c_{j1} … c_{j12}, real and imaginary parts by turns. */
+  series: Float32Array;
+}
+
+/**
+ * The balance of the Toda chain in which every exponential has a double pole at the same t₀,
+ *
+ *   e^{u_i} ≈ −(α_i, α_i) d_i / (t − t₀)²,   Σ_i d_i α_i = the Weyl vector, (Σ_i d_i α_i, α_j) = 1.
+ *
+ * Free constants enter it with the powers r of t − t₀ for which r(r − 1) is an eigenvalue of
+ * 2 diag(d) K, where K_ij = (α_i, α_j).
+ */
+export interface Resonances {
+  /** d. */
+  covector: number[];
+  /**
+   * The powers r with real part at least ½ and imaginary part at least 0, 2 first. The others are
+   * their complex conjugates, and 1 − r for each.
+   */
+  powers: [number, number][];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1410,4 +1488,7 @@ export interface Engine {
   landscape(spec: AlgebraSpec, generators: number[][]): Landscape;
   /** Where that potential is least for given couplings; null where it falls to 0 without end. */
   valley(spec: AlgebraSpec, generators: number[][], couplings: number[]): Valley | null;
+  complexTime(spec: AlgebraSpec, query: ComplexTimeQuery): ComplexTime;
+  /** Null where no such balance exists: K is singular, or some d_i vanishes. */
+  resonances(spec: AlgebraSpec): Resonances | null;
 }

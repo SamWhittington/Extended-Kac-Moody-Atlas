@@ -16,6 +16,7 @@ import { SKY, SKY_CHOICES } from './sky';
 import { COSMOLOGIES } from './cosmologies';
 import { MONODROMY, MONODROMY_CHOICES } from './monodromy';
 import { LANDSCAPE, LANDSCAPE_CHOICES } from './landscape';
+import { TIME, TIME_CHOICES } from './time';
 
 /** The views of the gallery: their options, and the admissible values of the string options. */
 export const MORE = {
@@ -37,6 +38,7 @@ export const MORE = {
   cosmologies: { defaults: COSMOLOGIES, choices: {} },
   monodromy: { defaults: MONODROMY, choices: MONODROMY_CHOICES },
   landscape: { defaults: LANDSCAPE, choices: LANDSCAPE_CHOICES },
+  time: { defaults: TIME, choices: TIME_CHOICES },
 };
 
 export type MoreView = keyof typeof MORE;

@@ -1,0 +1,49 @@
+.tooltip span {
+  display: block;
+}
+
+.tooltip i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.tooltip sup {
+  font-size: 0.82em;
+  line-height: 0;
+}
+
+.walls {
+  gap: 4px 9px;
+}
+
+/* One line, beside the panel and not under it. */
+.turns {
+  display: block;
+  max-width: min(640px, calc(100vw - 680px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.turns span {
+  margin-left: 9px;
+}
+
+@media (max-width: 860px) {
+  .turns {
+    max-width: calc(100vw - 370px);
+  }
+}
+
+@media (max-width: 640px) {
+  .turns {
+    max-width: none;
+  }
+}
+
+.walls span {
+  gap: 4px;
+}

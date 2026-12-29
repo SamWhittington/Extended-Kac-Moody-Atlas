@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TodaRenderer, type Direction } from '../../../render/toda/TodaRenderer';
 import { specName } from '../../../spec';
+import { Buttons } from '../../controls/Buttons';
 import { Field } from '../../controls/Field';
 import { Segmented } from '../../controls/Segmented';
 import { Slider } from '../../controls/Slider';
@@ -14,7 +15,6 @@ import views from '../views.module.css';
 import { ABOUT } from './about';
 import { MassSpectrum } from './MassSpectrum';
 import { facts, massName, rootLabels } from './text';
-import styles from './TodaView.module.css';
 
 /** Waves of the Toda field theory of the algebra, simulated live. */
 export default function TodaView({ spec, info, options, dispatch }: ViewProps<TodaOptions>) {
@@ -56,27 +56,23 @@ export default function TodaView({ spec, info, options, dispatch }: ViewProps<To
       />
       <Progress active={query.loading} fraction={null} />
       <Panel title="Toda waves" about={ABOUT}>
-        <div className={styles.buttons}>
-          <button
-            type="button"
-            className={styles.play}
-            title={playing ? 'Hold the waves still' : 'Let time pass'}
-            onClick={() => {
-              setCalm(false);
-              set({ play: !playing });
-            }}
-          >
-            {playing ? 'Pause' : 'Play'}
-          </button>
-          <button
-            type="button"
-            className={styles.play}
-            title="Still water, and the first drops again"
-            onClick={() => renderer?.restart()}
-          >
-            Restart
-          </button>
-        </div>
+        <Buttons
+          actions={[
+            {
+              label: playing ? 'Pause' : 'Play',
+              title: playing ? 'Hold the waves still' : 'Let time pass',
+              onClick: () => {
+                setCalm(false);
+                set({ play: !playing });
+              },
+            },
+            {
+              label: 'Restart',
+              title: 'Still water, and the first drops again',
+              onClick: () => renderer?.restart(),
+            },
+          ]}
+        />
         <Field label="Drops">
           <Segmented
             label="Drops"

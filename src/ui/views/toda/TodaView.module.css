@@ -39,22 +39,3 @@
   font: 500 11.5px var(--mono);
   text-align: right;
 }
-
-.play {
-  padding: 7px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--raised);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.play:hover {
-  border-color: var(--accent);
-}
-
-.buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}

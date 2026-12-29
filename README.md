@@ -65,6 +65,8 @@ _Physics_
 - **Knotted cosmologies.** Periodic trajectories of the billiard as knots about a golden trefoil.
 - **Potential landscape.** The inverse-square potential of the real roots as a relief in polished
   metal, with a ball rolling in it. For AE<sub>3</sub> it is the model of Lechtenfeld and Zagier.
+- **Complex time.** The Toda chain of the algebra, a billiard with soft walls, when time is a complex
+  number: a landscape of poles.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
@@ -134,6 +136,7 @@ it:
   [The lattice sky](docs/sky.md)
   [Knotted cosmologies](docs/cosmologies.md)
   [Monodromy surfaces](docs/monodromy.md)
+  [Complex time](docs/time.md)
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

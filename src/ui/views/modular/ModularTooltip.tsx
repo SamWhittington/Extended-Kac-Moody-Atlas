@@ -1,8 +1,8 @@
 import type { ThetaTables } from '../../../engine/api';
-import { characterValue, thetaValue, type Value } from '../../../math/theta';
+import { characterValue, thetaValue } from '../../../math/theta';
 import type { ModularHover } from '../../../render/modular/ModularRenderer';
 import { phaseColour } from '../../../render/modular/palette';
-import { superscript } from '../../format';
+import { fixed, polar, size } from '../../format';
 import { Tooltip } from '../Tooltip';
 import styles from './ModularView.module.css';
 
@@ -55,25 +55,5 @@ export function ModularTooltip({
   );
 }
 
-const fixed = (x: number, digits: number) => x.toFixed(digits).replace('-', '−');
-
 const complex = ([a, b]: [number, number]) =>
   `${fixed(a, 4)} + ${b < 0.001 ? size(b) : fixed(b, 4)}i`;
-
-/** A positive number to four figures, with a power of ten when it is very large or small. */
-function size(x: number): string {
-  if (x === 0) return '0';
-  const e = Math.floor(Math.log10(x));
-  if (e >= -3 && e < 5) return x.toPrecision(4);
-  return `${(x / 10 ** e).toFixed(3)} × 10${superscript(e)}`;
-}
-
-/** Modulus and argument, the modulus from its logarithm: it may be beyond a double. */
-function polar({ phase, log }: Value): string {
-  const e = Math.floor(log / Math.LN10);
-  const modulus =
-    Math.abs(log) < 600
-      ? size(Math.exp(log))
-      : `${Math.exp(log - e * Math.LN10).toFixed(3)} × 10${superscript(e)}`;
-  return `${modulus} ∠ ${fixed(360 * phase, 1)}°`;
-}
