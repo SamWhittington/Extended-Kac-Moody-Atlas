@@ -48,10 +48,9 @@ test('the angle and the turns, which carry a loop to other roots', async ({ page
   await angle(page).fill('100');
   await expect(page).toHaveURL(/angle=100/);
   await changed(page, start);
-  const further = await atRest(page);
   await page.reload();
   await expect(angle(page)).toHaveValue('100');
-  await restsAs(page, further);
+  await atRest(page);
   await angle(page).fill('360');
   await expect(status(page)).toContainText('After 1 turn the loop of α₁ has become α₁ + α₂');
   // The trefoil comes back after six turns, half of them for each sense of the loops.

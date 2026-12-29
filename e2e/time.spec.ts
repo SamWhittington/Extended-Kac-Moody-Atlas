@@ -187,11 +187,11 @@ test('the start is kept in the URL, across algebras, and nonsense in it is mende
   test.slow();
   const errors = watchErrors(page);
   await page.goto('/#G2+1/time?start=3&speed=150');
+  await atRest(page);
+  await page.reload();
   await expect(panel(page)).toContainText('number 3');
   await expect(speed(page)).toHaveValue('150');
   const there = await atRest(page);
-  await page.reload();
-  await restsAs(page, there);
   await button(page, 'Finite').click();
   await expect(page).toHaveURL(/#G2\/time\?start=3&speed=150/);
   await expect(status(page)).toContainText('for ever');

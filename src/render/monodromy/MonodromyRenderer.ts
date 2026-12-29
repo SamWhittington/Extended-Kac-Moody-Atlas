@@ -154,6 +154,7 @@ export class MonodromyRenderer {
       this.shared.uFrame.value.set(...frameOf(this.points, home));
       replace([this.depth, ...this.pages], pageGeometry(data, this.step));
       replace([this.casters[0]], pageGeometry(data, 3 * this.step, this.studio.count));
+      this.stage.recalibrate();
     }
     this.data = data;
     const loops = data.loops.flatMap((curve, i) =>
@@ -165,7 +166,6 @@ export class MonodromyRenderer {
     replace([this.casters[1]], tubeGeometry(strands, 8 * this.step, 5, this.studio.count));
     this.glowing = data.loops[chosen] ? spread(data.loops[chosen]) : [];
     this.rise = this.quiet ? 1 : 0;
-    this.stage.recalibrate();
     this.moved();
   }
 
