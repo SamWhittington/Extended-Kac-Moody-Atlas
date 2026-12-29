@@ -17,9 +17,6 @@ import { Navigation } from './navigation';
 export const GEOMETRY = { spherical: 0, euclidean: 1, hyperbolic: 2 };
 /** Disk radius as a fraction of the smaller side of the free area. */
 const FIT = 0.46;
-/** A press this short (ms) that moves less than this (CSS pixels) is a tap. */
-const TAP_MS = 400;
-const TAP_MOVE = 5;
 
 /** The uniforms of the folding chunk. */
 export function planeUniforms() {
@@ -39,13 +36,14 @@ export function planeUniforms() {
 interface Handlers {
   /** Draw a frame; true to go on with another. */
   draw(): boolean;
-  /** The second press of a double-click is not a tap. */
   tap?(at: Point): void;
   reset?(): void;
 }
 
 interface Options {
   adaptive?: boolean;
+  /** Improves the picture at rest, frame by frame, until it returns false. */
+  refine?(): boolean;
   /** What the material is drawn on, in place of a triangle over the whole picture. */
   geometry?: BufferGeometry;
   /** The point of the plane seen at a point of the picture, where the plane is looked at askew. */
@@ -72,7 +70,6 @@ export class PlaneView {
   private home = 1;
   private turn = 0;
   private pan = { x: 0, y: 0 };
-  private press: (Point & { t: number }) | null = null;
 
   constructor(
     host: HTMLElement,
@@ -90,10 +87,9 @@ export class PlaneView {
       rotate: options.rotate ?? ((from, to) => this.rotate(from, to)),
       zoom: (at, factor) => this.zoomAt(at, factor),
       reset: () => this.reset(),
+      tap: (at) => on.tap?.(at),
       changed: this.stage.invalidate,
     });
-    this.stage.canvas.addEventListener('pointerdown', this.down);
-    this.stage.canvas.addEventListener('pointerup', this.up);
   }
 
   /**
@@ -167,8 +163,6 @@ export class PlaneView {
   }
 
   dispose(): void {
-    this.stage.canvas.removeEventListener('pointerdown', this.down);
-    this.stage.canvas.removeEventListener('pointerup', this.up);
     this.gestures.dispose();
     this.geometry.dispose();
     this.material.dispose();
@@ -200,23 +194,6 @@ export class PlaneView {
     this.zoom = zoom;
     this.stage.invalidate();
   }
-
-  private at(e: PointerEvent): Point {
-    const rect = this.stage.canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }
-
-  private down = (e: PointerEvent): void => {
-    const p = this.at(e);
-    const { press } = this;
-    const again = press && e.timeStamp - press.t < TAP_MS && near(p, press);
-    this.press = e.isPrimary && e.button === 0 && !again ? { ...p, t: e.timeStamp } : null;
-  };
-
-  private up = (e: PointerEvent): void => {
-    const p = this.at(e);
-    if (this.press && e.timeStamp - this.press.t < TAP_MS && near(p, this.press)) this.on.tap?.(p);
-  };
 }
 
 /** A triangle that covers the whole picture. */
@@ -224,5 +201,3 @@ function wholePicture(): BufferGeometry {
   const corners = new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]);
   return new BufferGeometry().setAttribute('position', new BufferAttribute(corners, 3));
 }
-
-const near = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y) < TAP_MOVE;

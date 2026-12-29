@@ -1,8 +1,8 @@
 import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, Vector2 } from 'three';
 import type { TodaModel } from '../../engine/api';
+import { Pass } from '../Pass';
 import { Stage } from '../stage';
 import { shadeShader } from './shaders';
-import { Pass } from '../Pass';
 import { Simulation, type Grid } from './Simulation';
 
 /** Which way a drop pushes the field. */

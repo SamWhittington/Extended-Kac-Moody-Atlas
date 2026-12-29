@@ -13,6 +13,8 @@ export interface GestureTarget {
   rotate(from: Point, to: Point): void;
   zoom(at: Point, factor: number): void;
   reset(): void;
+  /** A click; the second press of a double-click is none. */
+  tap?(at: Point): void;
   /** Something changed: draw a frame. */
   changed(): void;
 }
@@ -20,6 +22,10 @@ export interface GestureTarget {
 /** Inertia decays with this time constant (ms) and stops below this speed (px/ms). */
 const GLIDE_MS = 320;
 const MIN_SPEED = 0.01;
+
+/** A press this short (ms) that moves less than this (CSS pixels) is a tap. */
+const TAP_MS = 400;
+const TAP_MOVE = 5;
 
 /**
  * Pointer gestures on an element: drag with inertia, shift- or right-drag to rotate, wheel and
@@ -30,6 +36,7 @@ export class Gestures {
   private velocity = { x: 0, y: 0, t: 0 };
   private glide: (Point & { vx: number; vy: number; t: number }) | null = null;
   private rotating = false;
+  private press: (Point & { t: number }) | null = null;
 
   constructor(
     private readonly el: HTMLElement,
@@ -81,8 +88,12 @@ export class Gestures {
   }
 
   private down = (e: PointerEvent): void => {
+    const p = this.local(e);
+    const { press } = this;
+    const again = press && e.timeStamp - press.t < TAP_MS && near(p, press);
+    this.press = e.isPrimary && e.button === 0 && !again ? { ...p, t: e.timeStamp } : null;
     this.el.setPointerCapture(e.pointerId);
-    this.pointers.set(e.pointerId, this.local(e));
+    this.pointers.set(e.pointerId, p);
     this.rotating = e.shiftKey || e.button === 2;
     this.glide = null;
     this.velocity = { x: 0, y: 0, t: performance.now() };
@@ -120,6 +131,10 @@ export class Gestures {
   };
 
   private up = (e: PointerEvent): void => {
+    const { press } = this;
+    const end = this.local(e);
+    if (e.type === 'pointerup' && press && e.timeStamp - press.t < TAP_MS && near(end, press))
+      this.target.tap?.(end);
     const p = this.pointers.get(e.pointerId);
     this.pointers.delete(e.pointerId);
     const recent = performance.now() - this.velocity.t < 80;
@@ -136,4 +151,5 @@ export class Gestures {
   };
 }
 
+const near = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y) < TAP_MOVE;
 const prevent = (e: Event) => e.preventDefault();

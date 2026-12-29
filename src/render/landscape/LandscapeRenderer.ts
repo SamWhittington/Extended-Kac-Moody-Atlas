@@ -69,6 +69,8 @@ export class LandscapeRenderer {
   private speed = 1;
   private told = 0;
   private turned = false;
+  /** Whether the picture at rest can still grow sharper. */
+  private more = false;
 
   constructor(
     host: HTMLElement,
@@ -80,6 +82,10 @@ export class LandscapeRenderer {
       { draw: () => this.draw(), tap: (at) => this.drop(at), reset: () => this.reset() },
       {
         adaptive: true,
+        refine: () => {
+          this.draw();
+          return this.more;
+        },
         unproject: (p) => this.tilt.unproject(p),
         rotate: (from, to) => this.turn(from, to),
         fit: (width, height) => {
@@ -140,13 +146,13 @@ export class LandscapeRenderer {
     const { width, height, pixelRatio, renderer } = stage;
     const relief = this.relief!;
     this.uniforms.uSize.value.set(width, height).multiplyScalar(pixelRatio);
-    const more = this.gathering.draw(this.plane, this.now.join());
+    this.more = this.gathering.draw(this.plane, this.now.join());
     const rolling = this.playing && this.ball.rolls;
     if (rolling) this.ball.run(ms * this.speed, relief);
     this.ball.place(relief, nav!, this.tilt, { ...this.plane.frame(), width, height });
     renderer.render(this.overlay, this.camera);
     if (performance.now() - this.told > TELL_MS || !rolling) this.report();
-    return this.clock.goesOn(easing || gliding || rolling) || more;
+    return this.clock.goesOn(easing || gliding || rolling);
   }
 
   private report(): void {

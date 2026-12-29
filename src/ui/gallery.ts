@@ -99,6 +99,12 @@ export const GALLERY: { subject: string; views: ViewEntry[] }[] = [
         title: 'A surface that turns about its knotted edge',
         icon: 'M5 8a7 4.5 0 0 1 14 0c0 4-14 4-14 8a7 4.5 0 0 0 14 0c0-4-14-4-14-8',
       },
+      {
+        view: 'lehmer',
+        label: 'Lehmer’s map',
+        title: 'The Coxeter element of Eₘ as a map of a blown-up plane',
+        icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M4 8.2c5 1.4 11 1.4 16 0M9 9.2c-1 4-.5 8 2 11.7M9 9.2c3 3 6 6 7.5 10.6',
+      },
     ],
   },
   {

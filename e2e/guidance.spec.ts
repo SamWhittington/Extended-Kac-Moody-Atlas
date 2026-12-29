@@ -26,6 +26,7 @@ const VIEWS = [
   'monodromy',
   'landscape',
   'time',
+  'lehmer',
 ];
 
 for (const view of VIEWS) {
@@ -73,6 +74,7 @@ for (const url of [
   'E8/monodromy?play=false',
   'A1+1/landscape',
   'A1+1/time',
+  'E8/lehmer',
 ]) {
   test(`${url}: every visible control has a hover description`, async ({ page }) => {
     test.slow();

@@ -1438,6 +1438,44 @@ export interface Resonances {
   powers: [number, number][];
 }
 
+/* -------- Lehmer’s map -------- */
+
+/** A real projective plane with the points that are blown up in it, and the step to the next one. */
+export interface BlowupPlane {
+  /** p_1 … p_m, each a unit vector along (x : y : z); the point (x, y) of the plane is (x : y : 1). */
+  points: number[][];
+  /** The step f(x, y) = (a + c y, b + d y/x). */
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  /**
+   * Takes (x, y, z) to coordinates (u, v, w) in which v³ = u²w is a cubic with a cusp through all the
+   * points, which the step takes to that of the next plane; null for E_4, where it is not real.
+   */
+  cubic: number[][] | null;
+}
+
+/**
+ * The Coxeter element of an algebra E_m as a quadratic map f of the plane blown up at m points. It
+ * takes the lines p_1p_2, p_1p_3 and p_2p_3 to p_4, p_3 and p_2, each p_i from p_4 on to p_{i+1}, and p_m
+ * to p_1.
+ */
+export interface Blowup {
+  m: number;
+  /** The Coxeter number h of a finite algebra, for which f^h = 1; else null. */
+  order: number | null;
+  /** The greatest eigenvalue λ of f on the classes of curves; log λ is its entropy. */
+  radius: number;
+  /** The degree of λ, a Salem number, over the rationals; 0 where λ = 1. */
+  degree: number;
+  /**
+   * The planes that the steps lead to in turn, and then to the first again. There is one, taken to
+   * itself, but for D_5, E_6, E_7 and E_8: no such map of theirs has real points.
+   */
+  planes: BlowupPlane[];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1491,4 +1529,6 @@ export interface Engine {
   complexTime(spec: AlgebraSpec, query: ComplexTimeQuery): ComplexTime;
   /** Null where no such balance exists: K is singular, or some d_i vanishes. */
   resonances(spec: AlgebraSpec): Resonances | null;
+  /** The map of E_m; for an algebra outside this series, which has none, that of E_10. */
+  blowup(spec: AlgebraSpec): Blowup;
 }

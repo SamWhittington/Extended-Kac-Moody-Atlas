@@ -21,6 +21,7 @@ const VIEWS = [
   ['monodromy', 'Monodromy surfaces'],
   ['landscape', 'Potential landscape'],
   ['time', 'Complex time'],
+  ['lehmer', 'Lehmer’s map'],
 ] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });

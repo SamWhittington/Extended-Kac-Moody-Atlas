@@ -100,3 +100,18 @@ export function parseSpec(name: string): AlgebraSpec | null {
 export function nodeLabel(i: number, rank: number): string {
   return i < rank ? String(i + 1) : String(rank - i);
 }
+
+/**
+ * The series E_m, m = 4, 5, …, of the diagrams T_{2,3,m−3}: E_4 = A_4, E_5 = D_5, then E_6, E_7, E_8, the
+ * affine E_9, and E_{9+n} = E_8^{+n}.
+ */
+export const E_SERIES: readonly AlgebraSpec[] = [
+  ...['A4', 'D5', 'E6', 'E7', 'E8'],
+  ...Array.from({ length: MAX_EXT + 1 }, (_, n) => `E8+${n}`),
+].map((name) => parseSpec(name)!);
+
+/** The m of an algebra E_m, or null for one outside the series. */
+export function seriesIndex(spec: AlgebraSpec): number | null {
+  const i = E_SERIES.findIndex((s) => specName(s) === specName(spec));
+  return i < 0 ? null : i + 4;
+}

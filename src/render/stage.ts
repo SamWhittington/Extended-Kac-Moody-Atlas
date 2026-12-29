@@ -10,7 +10,9 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
  * frame callback returns true to request another (inertia, damping, auto-rotation).
  *
  * With `adaptive`, for pictures that are costly per pixel, the resolution drops while the picture
- * moves if the machine cannot keep up, and a sharp frame follows when it comes to rest.
+ * moves if the machine cannot keep up, and a sharp frame follows when it comes to rest. After it,
+ * frame by frame, `refine` may improve the picture until it returns false; a machine that draws by
+ * software is spared that.
  */
 export class Stage {
   readonly renderer: WebGLRenderer;
@@ -24,13 +26,15 @@ export class Stage {
   readonly software: boolean;
   private rest = 0;
   private watch = 0;
+  private refining = 0;
 
   constructor(
     readonly host: HTMLElement,
     private readonly draw: () => boolean,
     private readonly resized: () => void = () => {},
-    { adaptive = false }: { adaptive?: boolean } = {},
+    private readonly options: { adaptive?: boolean; refine?(): boolean } = {},
   ) {
+    const { adaptive = false } = options;
     this.pace = adaptive ? new Pace() : null;
     this.renderer = new WebGLRenderer({
       antialias: !adaptive,
@@ -67,6 +71,7 @@ export class Stage {
     if (this.frame) return;
     // The sharp frame of a picture at rest gives way to the one asked for.
     clearTimeout(this.rest);
+    cancelAnimationFrame(this.refining);
     this.canvas.removeAttribute('data-still');
     this.frame = requestAnimationFrame((now) => {
       this.frame = 0;
@@ -85,6 +90,7 @@ export class Stage {
   dispose(): void {
     cancelAnimationFrame(this.frame);
     cancelAnimationFrame(this.watch);
+    cancelAnimationFrame(this.refining);
     clearTimeout(this.rest);
     this.observer.disconnect();
     this.renderer.dispose();
@@ -103,14 +109,18 @@ export class Stage {
     if (again) return this.invalidate();
     // Drawing may itself have asked for another frame, which then brings the picture to rest.
     if (this.frame) return;
-    if (pace.moving >= pace.still) return this.markStill();
-    this.rest = window.setTimeout(() => this.sharpen(pace), STILL_MS);
+    if (pace.moving >= pace.still) return this.settle();
+    this.rest = window.setTimeout(() => {
+      this.setScale(pace.still);
+      this.draw();
+      this.settle();
+    }, STILL_MS);
   }
 
-  /** The sharp frame of a picture at rest, and more of them while it asks for more. */
-  private sharpen(pace: Pace): void {
-    this.setScale(pace.still);
-    if (this.draw() && !this.frame) this.rest = window.setTimeout(() => this.sharpen(pace), 16);
+  /** The picture is at rest: refine it as long as there is something to gain. */
+  private settle(): void {
+    if (!this.software && this.options.refine?.())
+      this.refining = requestAnimationFrame(() => this.settle());
     else this.markStill();
   }
 

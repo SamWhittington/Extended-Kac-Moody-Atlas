@@ -56,6 +56,8 @@ _Coxeter elements_
 - **Coxeter knots.** The orbits of the Coxeter element as knots on tori in four dimensions.
 - **Monodromy surfaces.** A surface that turns about its knotted edge: one turn is the Coxeter
   element, up to a sign.
+- **Lehmer's map.** The Coxeter element of E<sub>m</sub> as a map of the projective plane blown up at m
+  points, whose entropy for E<sub>10</sub> is the logarithm of Lehmer's number.
 
 _Physics_
 

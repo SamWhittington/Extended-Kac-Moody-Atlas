@@ -27,6 +27,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Monodromy surfaces](monodromy.md)         | Pages of the simple singularities, their loops and the Coxeter element     |
 | [Potential landscape](landscape.md)        | Inverse-square sums over real roots, their least values, a ball in them    |
 | [Complex time](time.md)                    | The Toda chain in the plane of complex times, tau functions, resonances    |
+| [Lehmer’s map](lehmer.md)                  | The Coxeter element of $E_m$ as a map of a blown-up plane, its entropy     |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                   |
 | Page                                       | Contents                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------  |

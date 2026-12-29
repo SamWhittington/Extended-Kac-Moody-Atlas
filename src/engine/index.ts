@@ -2,7 +2,7 @@ import type { AlgebraSpec, Engine } from './api';
 import { buildAlgebra, type Algebra } from './algebra/algebra';
 import { describe } from './algebra/describe';
 import { towerSpectrum } from './algebra/spectrum';
-import { specName } from '../spec';
+import { E_SERIES, seriesIndex, specName } from '../spec';
 import { coxeterAxis } from './geometry/axis';
 import { ballScene } from './geometry/ball';
 import { billiard } from './geometry/billiard';
@@ -34,6 +34,10 @@ import { monodromy } from './geometry/monodromy';
 import { landscape, valley } from './geometry/landscape';
 import { complexTime } from './time/complexTime';
 import { resonances } from './time/resonances';
+import { blowup } from './geometry/blowup';
+
+/** The m of E_10, the first member with entropy, whose λ is Lehmer’s number. */
+const LEHMER = 10;
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -96,6 +100,10 @@ export function createEngine(): Engine {
     valley: (spec, roots, couplings) => valley(landscapeOf(spec, roots), couplings),
     complexTime: (spec, query) => complexTime(get(spec), query),
     resonances: (spec) => resonances(get(spec)),
+    blowup: (spec) => {
+      const member = E_SERIES[(seriesIndex(spec) ?? LEHMER) - 4];
+      return blowup(info(specName(member), member));
+    },
   };
 }
 
