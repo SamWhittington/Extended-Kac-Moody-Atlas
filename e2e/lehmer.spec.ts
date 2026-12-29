@@ -7,7 +7,6 @@ import {
   moves,
   none,
   PATIENT,
-  picture,
   restsAs,
   tooltip,
   watchErrors,
@@ -254,7 +253,7 @@ test('for those who ask for less motion the steps change without a transition', 
   await changed(page, before);
   const after = await atRest(page);
   await page.waitForTimeout(400);
-  expect((await picture(page)).equals(after)).toBe(true);
+  await restsAs(page, after);
   // Ink that is dropped waits until it is told to run.
   await page.mouse.click(...(await onGlobe(page, -0.3, 0.2)));
   await expect(page).not.toHaveURL(/steps=/);
