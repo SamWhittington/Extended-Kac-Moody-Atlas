@@ -110,6 +110,12 @@ export const GALLERY: { subject: string; views: ViewEntry[] }[] = [
         title: 'Waves of the affine Toda field theory of the algebra',
         icon: 'M12 10.5a1.5 1.5 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0M12 3a9 9 0 1 0 .01 0',
       },
+      {
+        view: 'cosmologies',
+        label: 'Knotted cosmologies',
+        title: 'Periodic universes as knots about a golden trefoil',
+        icon: 'M9.5 13.5C6 9 7 3 12 3s6.500 6 1 11.500M10.500 17C5 18.500 2 14 4 10.500M14 11.500c6 1 8 5.500 5 8s-8 .5-9.500-6',
+      },
     ],
   },
 ];

@@ -13,6 +13,7 @@ import { FILMS, FILMS_CHOICES } from './films';
 import { SPONGE, SPONGE_CHOICES } from './sponge';
 import { PEARLS, PEARLS_CHOICES } from './pearls';
 import { SKY, SKY_CHOICES } from './sky';
+import { COSMOLOGIES } from './cosmologies';
 
 /** The views of the gallery: their options, and the admissible values of the string options. */
 export const MORE = {
@@ -31,6 +32,7 @@ export const MORE = {
   sponge: { defaults: SPONGE, choices: SPONGE_CHOICES },
   pearls: { defaults: PEARLS, choices: PEARLS_CHOICES },
   sky: { defaults: SKY, choices: SKY_CHOICES },
+  cosmologies: { defaults: COSMOLOGIES, choices: {} },
 };
 
 export type MoreView = keyof typeof MORE;

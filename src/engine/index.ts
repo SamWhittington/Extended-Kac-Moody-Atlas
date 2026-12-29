@@ -29,6 +29,7 @@ import { films } from './geometry/films';
 import { sponge } from './algebra/sponge';
 import { cuspGroups, pearls } from './geometry/pearls';
 import { sky } from './geometry/sky';
+import { cosmologies, cosmology } from './geometry/cosmology';
 
 /** The TypeScript engine. Results are memoised per algebra and query (small LRU). */
 export function createEngine(): Engine {
@@ -77,8 +78,13 @@ export function createEngine(): Engine {
     cuspGroups: (spec) => cuspGroups(get(spec)),
     pearls: (spec, roots) => pearls(rootGram(get(spec), roots)),
     sky: (spec, roots) => sky(rootGram(get(spec), roots), get(spec).den),
+    cosmologies: (spec) => cosmologies(get(extended(spec))),
+    cosmology: (spec, eras) => cosmology(get(extended(spec)), eras),
   };
 }
+
+/** An algebra without a hyperbolic billiard gives way to its over-extension. */
+const extended = (spec: AlgebraSpec): AlgebraSpec => (spec.ext ? spec : { ...spec, ext: 1 });
 
 function memo<A extends unknown[], R>(f: (key: string, ...args: A) => R, size: number) {
   const cache = new Map<string, R>();

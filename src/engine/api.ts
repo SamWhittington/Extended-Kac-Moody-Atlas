@@ -1218,6 +1218,63 @@ export interface LatticeSky {
   flight: Enamel['dive'];
 }
 
+/* -------- Knotted cosmologies -------- */
+
+/**
+ * A periodic trajectory of the billiard in the modular triangle (2, 3, ∞) as a knot. Its BKL eras
+ * a₁, a₂, … are the continued fraction of its forward end. The unit tangent vectors of the modular
+ * surface are the lattices of the plane with covolume 1, a 3-sphere less the trefoil X³ = Y², where
+ * (X, Y) are the invariants (g₂/3, g₃) of the lattice, scaled to |X|² + |Y|² = 1.
+ */
+export interface ModularKnot {
+  /** The lengths of the eras, over one period. */
+  eras: number[];
+  /** The length of a period of the billiard. */
+  length: number;
+  /**
+   * The trace of the element of PGL₂(ℤ) that moves the geodesic by a period, the product of the
+   * matrices (aᵢ, 1; 1, 0). With an odd number of eras it is a glide, and the knot closes after two
+   * periods.
+   */
+  trace: number;
+  /** How often the knot winds round the trefoil: a₁ − a₂ + a₃ − …, and 0 for a glide (Ghys). */
+  linking: number;
+  /** The genus of the knot itself: 0 when it is not knotted. */
+  genus: number;
+  /**
+   * count × 4: points along the knot, Re X, Im X, Re Y, Im Y, the first again at the end; and the
+   * length up to each. Next to the trefoil the points are moved away from it, by a bending of space.
+   */
+  points: Float32Array;
+  times: Float32Array;
+}
+
+/** A trajectory in the triangle, in model coordinates, over one period of the billiard. */
+export interface Cosmology extends ModularKnot {
+  /** When each era begins, from the start of the knot. */
+  starts: Float64Array;
+  /** The time of each bounce, and count × 3 where it is. */
+  bounces: Float64Array;
+  folded: Float64Array;
+  /** The walls hit there: bit i for root i of the slice. Two are hit at once in a corner. */
+  walls: Uint8Array;
+}
+
+/** The modular triangle of an extended algebra, and what all of them share. */
+export interface Cosmologies {
+  algebra: AlgebraSpec;
+  /** The three roots whose mirrors bound the triangle. */
+  roots: number[][];
+  /** They generate the whole Weyl group, and the triangle is the billiard of the algebra. */
+  whole: boolean;
+  /** 3 × 3: the vertices, in the model coordinates of the slice’s DiskScene. */
+  chamber: Float64Array;
+  /** count × 3: unit covectors of the images of its walls near the centre. */
+  mirrors: Float64Array;
+  /** The shortest periodic trajectories, one of each two that are mirror images. */
+  shortest: ModularKnot[];
+}
+
 export type Progress = (fraction: number) => void;
 
 export interface Engine {
@@ -1261,4 +1318,7 @@ export interface Engine {
   pearls(spec: AlgebraSpec, generators: number[][]): Pearls;
   /** The null roots of one of those groups as the stars of an observer. */
   sky(spec: AlgebraSpec, generators: number[][]): LatticeSky;
+  /** The modular slice of an extended algebra; for others that of the over-extended one. */
+  cosmologies(spec: AlgebraSpec): Cosmologies;
+  cosmology(spec: AlgebraSpec, eras: number[]): Cosmology;
 }

@@ -17,6 +17,7 @@ const VIEWS = [
   ['sponge', 'Character sponges'],
   ['pearls', 'Pearls'],
   ['sky', 'Lattice sky'],
+  ['cosmologies', 'Knotted cosmologies'],
 ] as const;
 
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Views' });

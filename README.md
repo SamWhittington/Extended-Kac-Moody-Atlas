@@ -60,6 +60,7 @@ _Physics_
 - **Quantum billiard.** The billiard as a wave: the standing waves of a Weyl chamber, which for
   AE<sub>3</sub> are Maass cusp forms.
 - **Toda waves.** Waves of the affine Toda field theory of the algebra.
+- **Knotted cosmologies.** Periodic trajectories of the billiard as knots about a golden trefoil.
 
 The sidebar lists the invariants of the selected algebra: the Dynkin diagram, Cartan matrix,
 signature, determinant, Weyl orbits, root lattice and Coxeter polynomial. Each view has a short
@@ -127,6 +128,7 @@ it:
   [Coxeter knots](docs/knots.md), [Soap films](docs/films.md),
   [Character sponges](docs/sponge.md), [Pearls](docs/pearls.md),
   [The lattice sky](docs/sky.md)
+  [Knotted cosmologies](docs/cosmologies.md)
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

@@ -1,6 +1,5 @@
 import {
   BufferAttribute,
-  BufferGeometry,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   SphereGeometry,
@@ -8,30 +7,13 @@ import {
 import type { Knots } from '../../engine/api';
 import { flowPoint } from '../../math/flow';
 import type { Tones } from './palette';
-import { SIDES } from './shaders';
-import { curveOf, pairOf, taperOf, type Strands } from './strands';
+import { curveOf, pairOf, taperOf } from './strands';
 
 /** The size of a bead in radii of a strand, and of how much of the way to the next it may take. */
 const BEAD = 2.7;
 const SHARE = 0.42;
 /** Squares of a sheet of glass, round it and along it. */
 const SHEET = 120;
-
-/** The triangles between the rings of vertices round the points of each strand. */
-export function strandGeometry({ starts }: Strands): BufferGeometry {
-  const index = new Uint32Array(6 * SIDES * (starts[starts.length - 1] - (starts.length - 1)));
-  let at = 0;
-  for (let c = 0; c + 1 < starts.length; c++)
-    for (let i = starts[c]; i + 1 < starts[c + 1]; i++)
-      for (let k = 0; k < SIDES; k++) {
-        const [a, b] = [i * SIDES + k, i * SIDES + ((k + 1) % SIDES)];
-        index.set([a, b, a + SIDES, b, b + SIDES, a + SIDES], at);
-        at += 6;
-      }
-  const g = new BufferGeometry();
-  g.setIndex(new BufferAttribute(index, 1));
-  return g;
-}
 
 /** The beads, instances of a ball: `at` on the 3-sphere, `more` as the shaders read it. */
 export function beadGeometry(data: Knots, tones: Tones, radius: number): InstancedBufferGeometry {

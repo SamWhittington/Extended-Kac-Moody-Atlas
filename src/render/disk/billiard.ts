@@ -154,7 +154,7 @@ function distance(a: number[], p: number[]): number {
 }
 
 /** The point a fraction t of the way from a to b (points of the hyperboloid, d apart). */
-function geodesicPoint(a: number[], b: number[], d: number, t: number): number[] {
+export function geodesicPoint(a: number[], b: number[], d: number, t: number): number[] {
   if (d < 1e-12) return a;
   const [p, q] = [Math.sinh((1 - t) * d), Math.sinh(t * d)];
   return a.map((x, k) => (p * x + q * b[k]) / Math.sinh(d));

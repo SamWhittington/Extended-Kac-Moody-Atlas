@@ -33,6 +33,7 @@ const VIEWS: { [V in View]: ComponentType<ViewProps<AppState[V]>> } = {
   sponge: lazy(() => import('./views/sponge/SpongeView')),
   pearls: lazy(() => import('./views/pearls/PearlsView')),
   sky: lazy(() => import('./views/sky/SkyView')),
+  cosmologies: lazy(() => import('./views/cosmologies/CosmologiesView')),
 };
 
 export function App() {

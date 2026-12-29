@@ -1,0 +1,147 @@
+.eras {
+  display: flex;
+  gap: 4px;
+}
+
+.era,
+.add {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-solid);
+}
+
+.era {
+  display: grid;
+  flex: 0 1 30px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+
+.era[data-current='true'] {
+  border-color: var(--accent);
+}
+
+.era output {
+  font: 600 15px var(--mono);
+}
+
+.era button,
+.add {
+  padding: 2px 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.era button {
+  border: 0;
+  background: none;
+}
+
+.add {
+  flex: 0 1 30px;
+}
+
+.era button:hover:not(:disabled),
+.add:hover {
+  color: var(--text);
+}
+
+.era button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chips button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-solid);
+  color: var(--muted);
+  font: 500 12px var(--mono);
+  cursor: pointer;
+}
+
+.chips button:hover {
+  color: var(--text);
+}
+
+.chips button[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  background: var(--raised);
+  color: var(--text);
+}
+
+.chips i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.card {
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card svg {
+  display: block;
+  width: 172px;
+}
+
+.disk {
+  fill: #0a0e15;
+  stroke: #52668f;
+  stroke-width: 0.012;
+}
+
+.mirrors circle {
+  fill: none;
+  stroke: #2a3448;
+  stroke-width: 0.006;
+}
+
+.table {
+  fill: rgba(255, 214, 140, 0.1);
+  stroke: #c9a45c;
+  stroke-width: 0.01;
+}
+
+.trajectory {
+  fill: none;
+  stroke-width: 0.006;
+  opacity: 0.8;
+}
+
+.wall {
+  fill: none;
+  stroke: #fff1cf;
+  stroke-width: 0.03;
+  stroke-linecap: round;
+}
+
+.ball {
+  fill: #fffaf0;
+  stroke: #0a0e15;
+  stroke-width: 0.008;
+}
+
+@media (max-width: 640px) {
+  .card {
+    display: block;
+    top: 64px;
+    left: 10px;
+  }
+
+  .card svg {
+    width: 118px;
+  }
+}

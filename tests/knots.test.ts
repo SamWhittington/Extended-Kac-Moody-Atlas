@@ -4,7 +4,6 @@ import { createEngine } from '../src/engine';
 import { buildAlgebra } from '../src/engine/algebra/algebra';
 import { coxeterMatrix, coxeterOrder } from '../src/engine/algebra/coxeter';
 import { flowParts, fraction } from '../src/engine/algebra/flow';
-import { determinant } from '../src/engine/linalg/exact';
 import { flowPoint } from '../src/math/flow';
 import { apply } from '../src/math/forms';
 import { opening } from '../src/render/knots/opening';
@@ -12,6 +11,7 @@ import { curveOf, pairOf, spanOf, strands } from '../src/render/knots/strands';
 import { unroll } from '../src/render/sphere3/projection';
 import { Turning } from '../src/render/sphere3/Turning';
 import { FAMILIES, MAX_EXT, parseSpec, rankRange, specName, twists } from '../src/spec';
+import { alexander, linking } from './links';
 
 const engine = createEngine();
 const spec = (name: string): AlgebraSpec => parseSpec(name)!;
@@ -257,62 +257,6 @@ function polygon(k: Knots, c: number, points = 900): number[][] {
   });
 }
 
-interface Crossing {
-  /** Where on either polygon, as edge + share of it, and which way the upper strand crosses. */
-  over: number;
-  under: number;
-  sign: number;
-}
-
-/** Where polygon a passes over polygon b, seen along the third axis. */
-function crossings(a: number[][], b: number[][]): Crossing[] {
-  const found: Crossing[] = [];
-  const next = (p: number[][], i: number) => p[(i + 1) % p.length];
-  a.forEach((p, i) => {
-    const q = next(a, i);
-    b.forEach((r, j) => {
-      if (a === b && (i === j || (i + 1) % a.length === j || (j + 1) % a.length === i)) return;
-      const s = next(b, j);
-      const [ux, uy, vx, vy] = [q[0] - p[0], q[1] - p[1], s[0] - r[0], s[1] - r[1]];
-      const det = ux * vy - uy * vx;
-      const [wx, wy] = [r[0] - p[0], r[1] - p[1]];
-      const [t, m] = [(wx * vy - wy * vx) / det, (wx * uy - wy * ux) / det];
-      if (!(t >= 0 && t < 1 && m >= 0 && m < 1)) return;
-      if (p[2] + t * (q[2] - p[2]) > r[2] + m * (s[2] - r[2]))
-        found.push({ over: i + t, under: j + m, sign: Math.sign(det) });
-    });
-  });
-  return found;
-}
-
-/** The linking number: the signed count of the places where one passes over the other. */
-const linking = (a: number[][], b: number[][]) =>
-  Math.abs(crossings(a, b).reduce((s, c) => s + c.sign, 0));
-
-/** The Alexander polynomial at t = 2, up to a power of 2, from the crossings of a diagram. */
-function alexander(p: number[][]): number {
-  const all = crossings(p, p).sort((a, b) => a.under - b.under);
-  const n = all.length;
-  if (n < 2) return 1;
-  // Arc k runs from the crossing k − 1, where it comes up, to the crossing k, where it goes under.
-  const arc = (at: number) => {
-    const k = all.findIndex((c) => at < c.under);
-    return k < 0 ? 0 : k;
-  };
-  const rows = all.map((c, k) => {
-    const row = Array<number>(n).fill(0);
-    const [before, after] = c.sign > 0 ? [k, (k + 1) % n] : [(k + 1) % n, k];
-    row[arc(c.over)] += 1 - 2;
-    row[before] += 2;
-    row[after] -= 1;
-    return row;
-  });
-  let d = determinant(rows.slice(1).map((r) => r.slice(1)));
-  if (d < 0n) d = -d;
-  while (d && d % 2n === 0n) d /= 2n;
-  return Number(d);
-}
-
 group('knots and links', () => {
   /** Δ(t) = (t^{pq} − 1)(t − 1)/((t^p − 1)(t^q − 1)) for the torus knot (p, q), at t = 2. */
   const torus = (p: number, q: number) => (2 ** (p * q) - 1) / ((2 ** p - 1) * (2 ** q - 1));
@@ -347,7 +291,9 @@ group('knots and links', () => {
         .map((c) => polygon(k, c));
       expect(knots.length).toBeGreaterThan(1);
       for (const a of knots.slice(0, 2)) expect(alexander(a)).toBe(torus(p, q));
-      knots.forEach((a, i) => knots.slice(i + 1).forEach((b) => expect(linking(a, b)).toBe(p * q)));
+      knots.forEach((a, i) =>
+        knots.slice(i + 1).forEach((b) => expect(Math.abs(linking(a, b))).toBe(p * q)),
+      );
     },
   );
 });

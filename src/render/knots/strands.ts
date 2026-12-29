@@ -1,7 +1,8 @@
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
 import type { KnotPart, Knots } from '../../engine/api';
-import { flow, flowPoint, unit, type FlowPair } from '../../math/flow';
+import { flow, flowPoint, type FlowPair } from '../../math/flow';
 import type { Vec } from '../../math/forms';
+import { strandTexture, type Strands } from '../sphere3/strands';
 
 /** Points along the curves are this far apart (radians), or further where there are too many. */
 const STEP = 0.011;
@@ -11,19 +12,6 @@ const TAPER = 0.4;
 /** The share of the 3-sphere that the strands fill, and bounds for their radius (radians). */
 const FILL = 0.016;
 const [THIN, THICK] = [0.007, 0.05];
-/** Texels of a point: itself, a normal of the curve and its direction, and more about it. */
-const TEXELS = 4;
-export const ROW = 512;
-
-/** Points along every curve, with a frame that does not twist, as the vertex shader reads them. */
-export interface Strands {
-  texture: DataTexture;
-  count: number;
-  /** The first point of each curve, and the end of the last. */
-  starts: number[];
-  /** The radius of a strand (radians). */
-  radius: number;
-}
 
 export const pairOf = (data: Knots): FlowPair => [
   data.parts[data.pair[0]],
@@ -33,36 +21,27 @@ export const pairOf = (data: Knots): FlowPair => [
 export const curveOf = (data: Knots, c: number): Float64Array =>
   data.curves.subarray(4 * c, 4 * c + 4);
 
-/** `tone` tells the colour of each curve, as an index into the list of the shaders. */
-export function strands(data: Knots, tone: ArrayLike<number>): Strands {
+/**
+ * The curves, and the radius of a strand (radians). `tone` tells the colour of each curve, as an
+ * index into the list of the shaders.
+ */
+export function strands(data: Knots, tone: ArrayLike<number>): Strands & { radius: number } {
   const pair = pairOf(data);
   const lines = Array.from(data.closed, (_, c) => line(pair, curveOf(data, c), spanOf(data, c)));
   const length = lines.reduce((s, l) => s + l.length, 0);
   const step = Math.max(STEP, length / MOST);
-  const points: number[] = [];
-  const starts = [0];
-  lines.forEach((l, c) => {
-    const taper = taperOf(data, c);
-    const samples = alongEvenly(l, step);
-    frames(samples.map((t) => velocity(pair, l.seed, t))).forEach(([p, n, v], i) =>
-      points.push(...p, ...n, ...v, samples[i], taper(samples[i]), tone[c], c),
-    );
-    starts.push(points.length / (4 * TEXELS));
-  });
-  const count = points.length / (4 * TEXELS);
-  const texels = new Float32Array(4 * TEXELS * ROW * Math.ceil(count / ROW));
-  texels.set(points);
-  const texture = new DataTexture(
-    texels,
-    TEXELS * ROW,
-    Math.ceil(count / ROW),
-    RGBAFormat,
-    FloatType,
+  const drawn = strandTexture(
+    lines.map((l, c) => {
+      const taper = taperOf(data, c);
+      const samples = alongEvenly(l, step);
+      return {
+        points: samples.map((t) => velocity(pair, l.seed, t)),
+        more: samples.map((t) => [t, taper(t), tone[c], c]),
+      };
+    }),
   );
-  texture.minFilter = texture.magFilter = NearestFilter;
-  texture.needsUpdate = true;
   const radius = Math.min(THICK, Math.max(THIN, Math.sqrt((2 * Math.PI * FILL) / length)));
-  return { texture, count, starts, radius };
+  return { ...drawn, radius };
 }
 
 /** For each curve the places of its beads on the way from one root to the next, at most four. */
@@ -167,24 +146,4 @@ function alongEvenly({ times, sums, length }: Line, step: number): number[] {
     const f = (s - sums[k]) / Math.max(sums[k + 1] - sums[k], 1e-12);
     return times[k] + Math.min(1, Math.max(0, f)) * (times[k + 1] - times[k]);
   });
-}
-
-/** A normal along a curve on the 3-sphere, carried on without a twist: point, normal, direction. */
-function frames(points: { p: Vec; v: Vec }[]): [Vec, Vec, Vec][] {
-  let n: Vec | null = null;
-  return points.map(({ p, v }) => {
-    const t = unit(v);
-    n = normal(n, p, t) ?? [0, 1, 2, 3].map((k) => normal(axis(k), p, t)).find((x) => x)!;
-    return [p, n, t];
-  });
-}
-
-const axis = (k: number): Vec => [0, 1, 2, 3].map((i) => (i === k ? 1 : 0));
-
-/** The part of x at right angles to p and t, or null when little of it is. */
-function normal(x: Vec | null, p: Vec, t: Vec): Vec | null {
-  if (!x) return null;
-  const [a, b] = [p, t].map((u) => u.reduce((s, c, i) => s + c * x[i], 0));
-  const rest = x.map((c, i) => c - a * p[i] - b * t[i]);
-  return Math.hypot(...rest) < 0.45 ? null : unit(rest);
 }

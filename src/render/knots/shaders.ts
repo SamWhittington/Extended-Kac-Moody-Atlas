@@ -1,5 +1,5 @@
 import { UNROLL } from '../sphere3/projection';
-import { ROW } from './strands';
+import { STRAND_TEXEL } from '../sphere3/strands';
 
 /** Sides of a strand. */
 export const SIDES = 12;
@@ -68,13 +68,9 @@ const PLACE = /* glsl */ `
 export const strandVertex = /* glsl */ `
   ${HEAD}
   ${PLACE}
-  uniform sampler2D uPoints;
+  ${STRAND_TEXEL}
   uniform sampler2D uPhases;
   flat varying vec4 vPhases; // where on the way from one root to the next beads sit on this curve
-
-  vec4 texel(int s, int k) {
-    return texelFetch(uPoints, ivec2((s % ${ROW}) * 4 + k, s / ${ROW}), 0);
-  }
 
   void main() {
     int s = gl_VertexID / ${SIDES};
