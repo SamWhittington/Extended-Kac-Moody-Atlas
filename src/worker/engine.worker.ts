@@ -1,72 +1,12 @@
 /// <reference lib="webworker" />
 import { createEngine } from '../engine';
-import type { Calls, Method, Request, Response } from './protocol';
+import type { Method, Request, Response } from './protocol';
 
 const engine = createEngine();
 const post = (msg: Response, transfer: Transferable[] = []) => self.postMessage(msg, transfer);
 
-function run<M extends Method>(method: M, args: Calls[M], progress: (f: number) => void): unknown {
-  switch (method) {
-    case 'describe':
-      return engine.describe(...(args as Calls['describe']));
-    case 'rootScene':
-      return engine.rootScene(...(args as Calls['rootScene']), progress);
-    case 'subgroups':
-      return engine.subgroups(...(args as Calls['subgroups']));
-    case 'diskScene':
-      return engine.diskScene(...(args as Calls['diskScene']));
-    case 'chamberGraph':
-      return engine.chamberGraph(...(args as Calls['chamberGraph']));
-    case 'sliceMirrors':
-      return engine.sliceMirrors(...(args as Calls['sliceMirrors']));
-    case 'blockTree':
-      return engine.blockTree(...(args as Calls['blockTree']));
-    case 'spectrum':
-      return engine.spectrum(...(args as Calls['spectrum']));
-    case 'billiard':
-      return engine.billiard(...(args as Calls['billiard']));
-    case 'coxeterAxis':
-      return engine.coxeterAxis(...(args as Calls['coxeterAxis']));
-    case 'ballScene':
-      return engine.ballScene(...(args as Calls['ballScene']));
-    case 'drum':
-      return engine.drum(...(args as Calls['drum']));
-    case 'honeycombs':
-      return engine.honeycombs(...(args as Calls['honeycombs']));
-    case 'honeycomb':
-      return engine.honeycomb(...(args as Calls['honeycomb']));
-    case 'packings':
-      return engine.packings(...(args as Calls['packings']));
-    case 'packing':
-      return engine.packing(...(args as Calls['packing']));
-    case 'automaton':
-      return engine.automaton(...(args as Calls['automaton']));
-    case 'rootCone':
-      return engine.rootCone(...(args as Calls['rootCone']));
-    case 'theta':
-      return engine.theta(...(args as Calls['theta']));
-    case 'toda':
-      return engine.toda(...(args as Calls['toda']));
-    case 'clusterFan':
-      return engine.clusterFan(...(args as Calls['clusterFan']));
-    case 'geode':
-      return engine.geode(...(args as Calls['geode']));
-    case 'enamel':
-      return engine.enamel(...(args as Calls['enamel']));
-    case 'limitDimension':
-      return engine.limitDimension(...(args as Calls['limitDimension']));
-    case 'knots':
-      return engine.knots(...(args as Calls['knots']));
-    case 'films':
-      return engine.films(...(args as Calls['films']));
-    case 'sponge':
-      return engine.sponge(...(args as Calls['sponge']));
-    case 'cuspGroups':
-      return engine.cuspGroups(...(args as Calls['cuspGroups']));
-    case 'pearls':
-      return engine.pearls(...(args as Calls['pearls']));
-  }
-  throw new Error(`unknown method ${String(method)}`);
+function run(method: Method, args: unknown[], progress: (f: number) => void): unknown {
+  return (engine[method] as (...args: unknown[]) => unknown)(...args, progress);
 }
 
 /** Buffers of the typed arrays in a result, moved rather than copied. */

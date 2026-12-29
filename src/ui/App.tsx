@@ -1,32 +1,38 @@
-import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useState, type ComponentType } from 'react';
 import { specName } from '../spec';
 import styles from './App.module.css';
 import { useEngine } from './engine';
 import { Sidebar } from './sidebar/Sidebar';
-import { fromHash, reducer, toHash } from './state';
+import { fromHash, reducer, toHash, type AppState, type View } from './state';
 import { TopBar } from './TopBar';
 import { Progress } from './views/Chrome';
 import { ErrorBoundary } from './views/ErrorBoundary';
+import type { ViewProps } from './views/types';
 
-// Views load on demand: the interface paints before the renderers arrive.
-const RootsView = lazy(() => import('./views/RootsView'));
 const DiskView = lazy(() => import('./views/DiskView'));
-const BallView = lazy(() => import('./views/BallView'));
-const SpectrumView = lazy(() => import('./views/SpectrumView'));
-const QuantumView = lazy(() => import('./views/quantum/QuantumView'));
-const HoneycombView = lazy(() => import('./views/honeycomb/HoneycombView'));
-const MarblesView = lazy(() => import('./views/marbles/MarblesView'));
-const GlassView = lazy(() => import('./views/glass/GlassView'));
-const LightconeView = lazy(() => import('./views/lightcone/LightconeView'));
-const ModularView = lazy(() => import('./views/modular/ModularView'));
-const TodaView = lazy(() => import('./views/toda/TodaView'));
-const ClusterView = lazy(() => import('./views/cluster/ClusterView'));
-const GeodeView = lazy(() => import('./views/geode/GeodeView'));
-const EnamelView = lazy(() => import('./views/enamel/EnamelView'));
-const KnotsView = lazy(() => import('./views/knots/KnotsView'));
-const FilmsView = lazy(() => import('./views/films/FilmsView'));
-const SpongeView = lazy(() => import('./views/sponge/SpongeView'));
-const PearlsView = lazy(() => import('./views/pearls/PearlsView'));
+
+/** Views load on demand: the interface paints before the renderers arrive. */
+const VIEWS: { [V in View]: ComponentType<ViewProps<AppState[V]>> } = {
+  roots: lazy(() => import('./views/RootsView')),
+  disk: DiskView,
+  billiard: (props) => <DiskView {...props} billiard />,
+  ball: lazy(() => import('./views/BallView')),
+  spectrum: lazy(() => import('./views/SpectrumView')),
+  quantum: lazy(() => import('./views/quantum/QuantumView')),
+  honeycomb: lazy(() => import('./views/honeycomb/HoneycombView')),
+  marbles: lazy(() => import('./views/marbles/MarblesView')),
+  glass: lazy(() => import('./views/glass/GlassView')),
+  lightcone: lazy(() => import('./views/lightcone/LightconeView')),
+  modular: lazy(() => import('./views/modular/ModularView')),
+  toda: lazy(() => import('./views/toda/TodaView')),
+  cluster: lazy(() => import('./views/cluster/ClusterView')),
+  geode: lazy(() => import('./views/geode/GeodeView')),
+  enamel: lazy(() => import('./views/enamel/EnamelView')),
+  knots: lazy(() => import('./views/knots/KnotsView')),
+  films: lazy(() => import('./views/films/FilmsView')),
+  sponge: lazy(() => import('./views/sponge/SpongeView')),
+  pearls: lazy(() => import('./views/pearls/PearlsView')),
+};
 
 export function App() {
   const [initialHash] = useState(() => window.location.hash);
@@ -53,6 +59,7 @@ export function App() {
   // Views stay mounted across algebras and receive the data once it matches the selection.
   const current = info.data?.name === specName(state.spec) ? info.data : null;
   const view = { spec: state.spec, info: current, dispatch };
+  const Shown = VIEWS[state.view] as ComponentType<ViewProps<AppState[View]>>;
   return (
     <div className={styles.app} data-drawer={drawer}>
       <Sidebar
@@ -72,27 +79,7 @@ export function App() {
         <div className={styles.stage}>
           <ErrorBoundary resetKey={`${specName(state.spec)}/${state.view}`}>
             <Suspense fallback={<Progress active fraction={null} />}>
-              {state.view === 'roots' && <RootsView {...view} options={state.roots} />}
-              {state.view === 'disk' && <DiskView {...view} options={state.disk} />}
-              {state.view === 'billiard' && (
-                <DiskView {...view} options={state.billiard} billiard />
-              )}
-              {state.view === 'ball' && <BallView {...view} options={state.ball} />}
-              {state.view === 'spectrum' && <SpectrumView {...view} options={state.spectrum} />}
-              {state.view === 'quantum' && <QuantumView {...view} options={state.quantum} />}
-              {state.view === 'honeycomb' && <HoneycombView {...view} options={state.honeycomb} />}
-              {state.view === 'marbles' && <MarblesView {...view} options={state.marbles} />}
-              {state.view === 'glass' && <GlassView {...view} options={state.glass} />}
-              {state.view === 'lightcone' && <LightconeView {...view} options={state.lightcone} />}
-              {state.view === 'modular' && <ModularView {...view} options={state.modular} />}
-              {state.view === 'toda' && <TodaView {...view} options={state.toda} />}
-              {state.view === 'cluster' && <ClusterView {...view} options={state.cluster} />}
-              {state.view === 'geode' && <GeodeView {...view} options={state.geode} />}
-              {state.view === 'enamel' && <EnamelView {...view} options={state.enamel} />}
-              {state.view === 'knots' && <KnotsView {...view} options={state.knots} />}
-              {state.view === 'films' && <FilmsView {...view} options={state.films} />}
-              {state.view === 'sponge' && <SpongeView {...view} options={state.sponge} />}
-              {state.view === 'pearls' && <PearlsView {...view} options={state.pearls} />}
+              <Shown {...view} options={state[state.view]} />
             </Suspense>
           </ErrorBoundary>
           {info.error && <div className={styles.error}>{info.error}</div>}

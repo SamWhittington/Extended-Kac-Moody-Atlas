@@ -1,39 +1,7 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
-import { GEODE, GEODE_CHOICES, type GeodeOptions } from './options/geode';
-import { ENAMEL, ENAMEL_CHOICES, type EnamelOptions } from './options/enamel';
-import { KNOTS, KNOTS_CHOICES, type KnotsOptions } from './options/knots';
-import { FILMS, FILMS_CHOICES, type FilmsOptions } from './options/films';
-import { SPONGE, SPONGE_CHOICES, type SpongeOptions } from './options/sponge';
-import { PEARLS, PEARLS_CHOICES, type PearlsOptions } from './options/pearls';
-import { CLUSTER, CLUSTER_CHOICES, type ClusterOptions } from './options/cluster';
-import { GLASS, GLASS_CHOICES, type GlassOptions } from './options/glass';
-import { HONEYCOMB, HONEYCOMB_CHOICES, type HoneycombOptions } from './options/honeycomb';
-import { LIGHTCONE, LIGHTCONE_CHOICES, type LightconeOptions } from './options/lightcone';
-import { MARBLES, MARBLES_CHOICES, type MarblesOptions } from './options/marbles';
-import { MODULAR, MODULAR_CHOICES, type ModularOptions } from './options/modular';
-import { QUANTUM, QUANTUM_CHOICES, type QuantumOptions } from './options/quantum';
-import { TODA, TODA_CHOICES, type TodaOptions } from './options/toda';
+import { MORE, MORE_VIEWS, type MoreOptions, type MoreView } from './options';
 
-/** The options of the views in modules of their own (src/ui/options), by view. */
-interface MoreOptions {
-  quantum: QuantumOptions;
-  honeycomb: HoneycombOptions;
-  marbles: MarblesOptions;
-  glass: GlassOptions;
-  lightcone: LightconeOptions;
-  modular: ModularOptions;
-  toda: TodaOptions;
-  cluster: ClusterOptions;
-  geode: GeodeOptions;
-  enamel: EnamelOptions;
-  knots: KnotsOptions;
-  films: FilmsOptions;
-  sponge: SpongeOptions;
-  pearls: PearlsOptions;
-}
-
-export type MoreView = keyof MoreOptions;
 export type View = 'roots' | 'disk' | 'billiard' | 'ball' | 'spectrum' | MoreView;
 export type Colouring = 'orbit' | 'depth';
 
@@ -121,25 +89,8 @@ const DEFAULT_DISK: DiskOptions = {
   bounces: 40,
 };
 
-const MORE: MoreOptions = {
-  quantum: QUANTUM,
-  honeycomb: HONEYCOMB,
-  marbles: MARBLES,
-  glass: GLASS,
-  lightcone: LIGHTCONE,
-  modular: MODULAR,
-  toda: TODA,
-  cluster: CLUSTER,
-  geode: GEODE,
-  enamel: ENAMEL,
-  knots: KNOTS,
-  films: FILMS,
-  sponge: SPONGE,
-  pearls: PEARLS,
-};
-
 const DEFAULT_STATE: AppState = {
-  ...MORE,
+  ...(Object.fromEntries(MORE_VIEWS.map((v) => [v, MORE[v].defaults])) as unknown as MoreOptions),
   spec: { family: 'E', rank: 8, ext: null },
   view: 'roots',
   roots: {
@@ -207,9 +158,8 @@ function firstGroup(state: AppState): Partial<AppState> {
   // The cluster picked out belongs to the list too, and the pair of planes to the algebra.
   const own = ['group', 'seed', 'pair'];
   const first = (v: MoreView) =>
-    Object.fromEntries(own.flatMap((k) => (k in MORE[v] ? [[k, 0]] : [])));
-  const views = Object.keys(MORE) as MoreView[];
-  return Object.fromEntries(views.map((v) => [v, { ...state[v], ...first(v) }]));
+    Object.fromEntries(own.flatMap((k) => (k in MORE[v].defaults ? [[k, 0]] : [])));
+  return Object.fromEntries(MORE_VIEWS.map((v) => [v, { ...state[v], ...first(v) }]));
 }
 
 /** Root layouts the algebra supports, in display order. */
@@ -279,14 +229,7 @@ function viewDefaults(spec: AlgebraSpec, view: View): Record<string, unknown> {
   >;
 }
 
-const VIEWS: View[] = [
-  'roots',
-  'disk',
-  'billiard',
-  'ball',
-  'spectrum',
-  ...(Object.keys(MORE) as MoreView[]),
-];
+const VIEWS: View[] = ['roots', 'disk', 'billiard', 'ball', 'spectrum', ...MORE_VIEWS];
 
 /** Admissible values of the string options, so that a hand-edited URL cannot break a view. */
 const CHOICES: Record<string, readonly string[]> = {
@@ -296,23 +239,6 @@ const CHOICES: Record<string, readonly string[]> = {
   mode: ['mirrors', 'tiling', 'graph'],
   start: ['centre', 'axis'],
   order: ['default', 'standard'],
-};
-
-const MORE_CHOICES: Record<MoreView, Record<string, readonly string[]>> = {
-  quantum: QUANTUM_CHOICES,
-  honeycomb: HONEYCOMB_CHOICES,
-  marbles: MARBLES_CHOICES,
-  glass: GLASS_CHOICES,
-  lightcone: LIGHTCONE_CHOICES,
-  modular: MODULAR_CHOICES,
-  toda: TODA_CHOICES,
-  cluster: CLUSTER_CHOICES,
-  geode: GEODE_CHOICES,
-  enamel: ENAMEL_CHOICES,
-  knots: KNOTS_CHOICES,
-  films: FILMS_CHOICES,
-  sponge: SPONGE_CHOICES,
-  pearls: PEARLS_CHOICES,
 };
 
 /** Shareable state in the URL hash: #E8+1/disk?mode=tiling&group=2 (defaults omitted). */
@@ -333,7 +259,7 @@ export function fromHash(hash: string): AppState {
   const state: AppState = { ...DEFAULT_STATE, spec, view, roots: rootDefaults(spec) };
   const params = new URLSearchParams(m[3] ?? '');
   const defaults = viewDefaults(spec, view);
-  const choices = view in MORE_CHOICES ? MORE_CHOICES[view as MoreView] : CHOICES;
+  const choices: typeof CHOICES = view in MORE ? MORE[view as MoreView].choices : CHOICES;
   const patch: Record<string, unknown> = {};
   for (const [k, v] of params) {
     if (!(k in defaults)) continue;
