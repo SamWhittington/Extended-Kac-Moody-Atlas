@@ -302,6 +302,19 @@ describe('slices of every kind', () => {
     }
   }, 60_000);
 
+  it.each([
+    ['A1+1', '2,-2,0,-2,2,-1,0,-1,2', 91.18271],
+    ['G2+1', '2,0,-1,0,2,-1,-3,-3,2', 93.75237],
+    ['A4(2)+1', '2,-1,-1,-1,2,-1,-2,-2,2', 62.74506],
+    ['D4(3)+1', '2,-1,-1,-3,2,0,-3,0,2', 37.79912],
+    ['D4(3)+1', '2,-1,-1,-3,2,-1,-3,-1,2', 19.16416],
+  ])('%s, slice %s: the least value is %d, as a sum far out gives it', (name, cartan, value) => {
+    const spec = parseSpec(name)!;
+    const group = engine.subgroups(spec, 3).find((g) => String(g.cartan) === cartan)!;
+    const { value: found } = engine.valley(spec, group.roots, [1, 1, 1])!;
+    expect(Math.abs(found / value - 1)).toBeLessThan(3e-5);
+  });
+
   it('the differential is that of the value, and no term is lost for the shader', () => {
     const specs = FAMILIES.flatMap((family): AlgebraSpec[] => [
       ...[null, 0, 1, MAX_EXT].map((ext) => ({ family, rank: rankRange(family)[0], ext })),

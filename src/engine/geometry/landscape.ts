@@ -1,6 +1,6 @@
 import { Matrix, solve } from 'ml-matrix';
 import type { DiskScene, Landscape, MirrorTerm, Valley } from '../api';
-import { form, inverse3, type Vec } from '../../math/forms';
+import { apply, form, inverse3, type Vec } from '../../math/forms';
 import { couple, dot, evaluate, fold, monomials, onModel, sharesOf } from '../../math/potential';
 import { diskScene } from './disk';
 import type { RootGram } from './gram';
@@ -51,11 +51,8 @@ export function landscape(g: RootGram, den: number): Landscape {
     visitMirrors(disk, CENTRE, Infinity, (n, _, wall) => l.near.push(term(wall, n)));
   else if (disk.geometry === 'euclidean') l.near = parallels(disk, orbits, term);
   else hyperbolic(l, term);
-  l.least =
-    valley(
-      l,
-      l.far.map(() => 1),
-    )?.value ?? 0;
+  const even = l.far.map(() => 1);
+  l.least = valley(l, even, true)?.value ?? 0;
   return l;
 }
 
@@ -188,21 +185,42 @@ const DIRECTIONS = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
   return [0, Math.cos(a), Math.sin(a)];
 });
 
-/** The least value of the potential, by a search from the best point of the grid. */
-export function valley(l: Landscape, couplings: number[]): Valley | null {
+/**
+ * The least value of the potential, by a search from the best point of the grid: roughly, as the
+ * polynomials give it, or from the sum itself.
+ */
+export function valley(l: Landscape, couplings: number[], rough = false): Valley | null {
   const { disk } = l;
   if (hasOpenEnd(l, couplings)) return null;
   const p = couple(l, couplings);
+  let missing: Vec = [0, 0, 0];
   const at = (y: Vec) => {
     const { x } = fold(disk, onModel(disk.geometry, y));
-    return { x, value: evaluate(p, x).value };
+    return { x, value: evaluate(p, x).value + dot(missing, x) };
   };
   const least = (points: Vec[]) => points.map(at).reduce((a, b) => (b.value < a.value ? b : a));
   let best = least(grid(disk));
-  for (let step = 0.3 * disk.covectors[0]; step > 1e-8;) {
-    const next = least(DIRECTIONS.map((d) => best.x.map((c, a) => c + step * d[a])));
-    if (next.value < best.value) best = next;
-    else step /= 2;
+  const about = (step: number) => DIRECTIONS.map((d) => best.x.map((c, a) => c + step * d[a]));
+  const search = (first: number) => {
+    for (let step = first; step > 1e-8;) {
+      const next = least(about(step));
+      if (next.value < best.value) best = next;
+      else step /= 2;
+    }
+  };
+  search(0.3 * disk.covectors[0]);
+  if (disk.geometry === 'hyperbolic' && !rough) {
+    // What the polynomials miss is found from the sum at three points near by, as a linear function of
+    // the point.
+    const points = [0, 3, 5].map((k) => at(about(0.1 * disk.covectors[0])[k]));
+    missing = apply(
+      inverse3(points.map(({ x }) => x)),
+      points.map(({ x, value }) =>
+        summed(l, x, 4 * REACH).reduce((s, v, k) => s + couplings[k] * v, -value),
+      ),
+    );
+    best = at(best.x);
+    search(0.1 * disk.covectors[0]);
   }
   const values = rows(disk.covectors).map((n) => dot(n, best.x));
   return {

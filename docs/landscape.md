@@ -56,7 +56,8 @@ The polynomials are fitted by least squares to the full sum at about a hundred p
 chamber. There the engine adds up all mirrors with $n \cdot x \leq h$ for $h = 250$, 125 and 62.5, with a
 smooth cut-off. The combination $4 S(h) - 4 S(h/2) + S(h/4)$ is free of the terms $\log h / h$ and $1/h$. On a
 slice of finite area the result is within a thousandth of the least value of $V$, and for $AE_3$ within two
-parts in 100,000. It takes about a tenth of a second.
+parts in 100,000. It takes about a tenth of a second. For the least value that the view states, the sum itself with
+$h = 1000$ at three points about the lowest one corrects the polynomials there, which leaves an error of two parts in 100,000.
 
 The tests compare it with
 
