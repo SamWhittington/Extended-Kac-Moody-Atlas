@@ -54,6 +54,8 @@ export function billiard(alg: Algebra, roots: number[][], g: RootGram, q: Billia
   const chambers: number[] = [1, 0, 0];
   const path: number[] = [...root];
   let end: Billiard['end'] = null;
+  // Where the ball was, and which way it went, after 1, 2 and 3 bounces.
+  const round: [Vec, Vec][] = [];
   // One reflection, in wall i at the point hit: the chamber w_k C becomes w_k s_i C.
   const bounce = (i: number, hit: Vec) => {
     walls.push(i);
@@ -110,6 +112,9 @@ export function billiard(alg: Algebra, roots: number[][], g: RootGram, q: Billia
     v = v.map((c, k) => c + along * x[k]);
     const nv = Math.sqrt(form(v, v));
     v = v.map((c) => c / nv);
+    // On the axis of w, a product of three reflections, all is as it was three bounces before. An
+    // error would grow like e^length, and the ball would leave its round after some 36 units.
+    if (q.start === 'axis') [x, v] = round[walls.length % 3] ??= [x, v];
   }
   return {
     walls: Uint8Array.from(walls),

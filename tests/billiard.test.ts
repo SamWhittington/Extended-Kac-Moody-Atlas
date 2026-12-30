@@ -254,6 +254,26 @@ group('the cosmological billiard (Sect. 10)', () => {
 });
 
 group('billiards on other tables', () => {
+  it('on the axis of w the ball goes round for ever, in three bounces and the time log λ', () => {
+    for (const name of ['A1+1', 'A2(2)+1', 'G2+1', 'D4(3)+1', 'E8+1'])
+      for (const { roots, geometry, cartan } of engine.subgroups(spec(name), 3)) {
+        if (geometry !== 'hyperbolic') continue;
+        const at = `${name}, ${cartan}`;
+        const run = { start: 'axis', angle: 0, bounces: 200, base: 0 } as const;
+        const { walls, folded, end } = engine.billiard(spec(name), roots, run);
+        expect(end, at).toBeNull();
+        expect([...walls].slice(3), at).toEqual([...walls].slice(0, -3));
+        const last = walls.length - 1;
+        const time = [0, 1, 2].reduce((sum, k) => {
+          const [x, y] = [vec(folded, last - k), vec(folded, last - k - 1)];
+          // In a corner two bounces are one.
+          return sum + Math.acosh(Math.max(1, x[0] * y[0] - x[1] * y[1] - x[2] * y[2]));
+        }, 0);
+        const { lambda } = engine.coxeterAxis(spec(name), roots, { base: 0, steps: 0 });
+        expect(time, at).toBeCloseTo(Math.log(lambda), 5);
+      }
+  });
+
   it('only the modular triangle with a true cusp is read as AE3: walls apart are not a cusp', () => {
     const far = engine
       .subgroups(spec('E8+1'), 3)
