@@ -97,7 +97,7 @@ export default function LightconeView({
             <Field label="Height" value={height}>
               <Slider
                 label="Height"
-                title="Draw the roots up to this height, the sum of their coefficients; the short roots of a slice count for less"
+                title="Draw the roots up to this height: the sum of their coefficients, where a root of the slice that stands lower in the picture counts for less"
                 value={height}
                 min={heightRange(shown)[0]}
                 max={heightRange(shown)[1]}
@@ -159,7 +159,8 @@ export default function LightconeView({
               ...(roots.null ? [`${count(roots.null)} null`] : []),
               ...(roots.imaginary ? [`${count(roots.imaginary)} imaginary`] : []),
             ].join(', ')}{' '}
-            positive roots{geometry === 'spherical' ? '' : ` to height ${height}`}
+            positive roots
+            {geometry === 'spherical' ? '' : roots.even ? ` to height ${height}` : ' drawn'}
           </span>
           {rapidity > 0.005 && <span>{BOOST[geometry].status(rapidity)}</span>}
         </Status>

@@ -208,8 +208,8 @@ export default function PearlsView({ spec, info, options, dispatch }: ViewProps<
           <span>
             {shown.kind === 'single'
               ? hover.index
-                ? 'the pearl of 3δ, within that of δ'
-                : 'the null root δ, which every reflection fixes'
+                ? 'three times the null root: its pearl lies within the other'
+                : 'the null root, which every reflection of the group fixes'
               : shown.orbit.length[hover.index]
                 ? `a null root, the image of the first by a word of length ${shown.orbit.length[hover.index]}`
                 : 'the null root of a vertex of the chamber'}

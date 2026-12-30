@@ -7,12 +7,18 @@ export interface Census {
   /** The smallest and largest multiplicities of the imaginary roots; 1 when there are none. */
   least: number;
   largest: number;
+  /** The three roots of the slice stand equally high: t counts the sum of the coefficients. */
+  even: boolean;
 }
 
 /** The positive roots drawn at a height, by kind. */
 export function census(cone: RootCone, height: number): Census {
   const top = cone.step * (height + 0.02);
-  const out: Census = { real: 0, null: 0, imaginary: 0, least: Infinity, largest: 1 };
+  // The roots of the slice come first.
+  const even = [1, 2].every(
+    (k) => Math.abs(cone.points[3 * k] - cone.points[0]) < 1e-5 * cone.step,
+  );
+  const out: Census = { real: 0, null: 0, imaginary: 0, least: Infinity, largest: 1, even };
   for (let r = 0; r < cone.count; r++) {
     if (cone.geometry !== 'spherical' && cone.points[3 * r] > top) continue;
     if (cone.norms[r] > 0) out.real++;

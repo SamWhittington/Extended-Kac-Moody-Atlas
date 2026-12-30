@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AlgebraInfo, OrbitPacking, Packing } from '../../../engine/api';
 import { MarblesRenderer, type Pick } from '../../../render/marbles/MarblesRenderer';
-import { headOf, parseSpec, specName } from '../../../spec';
+import { parseSpec, specName } from '../../../spec';
 import { ORBIT_COLOURS } from '../../../theme';
 import { Field } from '../../controls/Field';
 import { Segmented } from '../../controls/Segmented';
@@ -257,9 +257,9 @@ function Marble({ data, index, names }: { data: Packing; index: number; names: s
 function describe(data: Packing, symbol: string | null, info: AlgebraInfo): string[] {
   if (data.orbit) return describeOrbit(data.orbit, symbol!);
   const l = data.lattice!;
-  const spec = algebraName(headOf(parseSpec(info.name)!));
+  const affine = algebraName({ ...parseSpec(info.name)!, ext: 0 });
   const lines = [
-    `The lattice of translations of the affine Weyl group over ${spec}, of dimension ${l.dimension}`,
+    `The lattice of the translations in W(${affine}), of dimension ${l.dimension}`,
     `Each marble touches ${count(l.kissing)} others${l.dimension > 3 ? `, ${l.kissingInSpan} of them in the slice` : ''}`,
   ];
   return lines;

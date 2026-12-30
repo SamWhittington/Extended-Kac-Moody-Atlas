@@ -21,7 +21,7 @@ test('packs balls, disks or a lattice, as the algebra is', async ({ page }) => {
     ['A1+2', 'W[3, 3, ∞] packs disks on a sphere', 'hollows'],
     [
       'E8',
-      'affine Weyl group over E₈, of dimension 8',
+      'the translations in W(E₈⁽¹⁾), of dimension 8',
       'touches 240 others, 12 of them in the slice',
     ],
     ['D4+0', 'over D₄, of dimension 4', 'touches 24 others'],

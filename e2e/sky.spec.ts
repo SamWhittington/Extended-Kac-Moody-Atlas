@@ -53,8 +53,8 @@ test('every kind of algebra has its sky, and says what stands there', async ({ p
     ['A1+1/sky', 'W(2, 3, ∞): 2,026 of its null roots, on one great circle'],
     ['A1+1/sky?group=5', 'W(2, ∞, ‖0.96)', 'near a Cantor set on a circle'],
     ['A2(2)+1/sky', 'on one great circle'],
-    ['G2+0/sky', 'a single star', 'δ = 3α₁ + 2α₂ + α₀'],
-    ['A2(2)+0/sky', 'a single star', 'δ = 2α₁ + α₀'],
+    ['G2+0/sky', 'a single star', 'It is 3α₁ + 2α₂ + α₀'],
+    ['A2(2)+0/sky', 'a single star', 'It is 2α₁ + α₀'],
   ]) {
     await page.goto(`/#${hash}`);
     for (const text of texts) await expect(status(page), hash).toContainText(text);
@@ -83,7 +83,7 @@ test('speed, constellations and groups are kept in the address', async ({ page }
   await changed(page, first);
   await toggle(page, 'Constellations').click();
   await expect(page).toHaveURL(/lines=true/);
-  await expect(status(page)).toContainText('the largest product there is');
+  await expect(status(page)).toContainText('the largest product of two different stars');
   await groups(page).nth(1).click();
   await expect(page).toHaveURL(/group=1/);
   await expect(status(page)).toContainText('(δ, δ′) = −2');

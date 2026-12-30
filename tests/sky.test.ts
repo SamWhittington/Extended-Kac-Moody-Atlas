@@ -370,7 +370,9 @@ it('says what is so', () => {
   const free = find('A1+2', '[3, 3, ∞]');
   expect(skyText(free.sky, free.g, info('A1+2'))[0]).toContain('crowding to a fractal');
   const [a] = engine.cuspGroups(spec('G2+0'));
-  expect(skyText(engine.sky(spec('G2+0'), a.roots), a, info('G2+0'))[1]).toBe('δ = 3α₁ + 2α₂ + α₀');
+  expect(skyText(engine.sky(spec('G2+0'), a.roots), a, info('G2+0'))[1]).toBe(
+    'It is 3α₁ + 2α₂ + α₀',
+  );
   expect(speedText(Math.atanh(0.6))).toBe('0.600 c');
   // 1 − tanh r = 2/(e^{2r} + 1).
   expect(speedText(10)).toBe('(1 − 4.1 × 10⁻⁹) c');

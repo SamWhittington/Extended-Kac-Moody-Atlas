@@ -61,6 +61,17 @@ describe('roots as points', () => {
     }
   });
 
+  it('knows where the height in the picture is the sum of the coefficients', () => {
+    const even = (name: string, k = 0) => {
+      const g = engine.subgroups(parseSpec(name)!, 3)[k];
+      return census(engine.rootCone(parseSpec(name)!, g.roots, { maxRoots: 3000 }), 8).even;
+    };
+    expect(even('A1+1')).toBe(true);
+    // Roots of two lengths, and three walls without a point equally far from them.
+    expect(even('A2(2)+1')).toBe(false);
+    expect(even('A1+1', 40)).toBe(false);
+  });
+
   it('AE3 to height 26 has the roots known for it', () => {
     const c = cone('A1+1');
     const roots = census(c, 26);

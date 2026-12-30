@@ -31,8 +31,8 @@ export function skyText(sky: LatticeSky, group: Subgroup, info: AlgebraInfo): st
   if (sky.shape === 'point') {
     const delta = sky.cartan.map((_, i) => Math.round(sky.roots[4 * i] * sky.stars[0]));
     return [
-      'The null roots are the multiples of δ: a single star',
-      `δ = ${nullRoot(delta, group, info)}`,
+      'The null roots of this group are the multiples of one: a single star',
+      `It is ${nullRoot(delta, group, info)}`,
     ];
   }
   const where = sky.dense
@@ -50,7 +50,7 @@ export function flightText({ shape, flight }: LatticeSky): string {
 }
 
 export const linesText = ({ product }: LatticeSky): string =>
-  `Lines join null roots with (δ, δ′) = ${int(Number(product!.toFixed(3)))}, the largest product there is`;
+  `Lines join null roots with (δ, δ′) = ${int(Number(product!.toFixed(3)))}, the largest product of two different stars`;
 
 /** The star under the pointer: its null root, and what is seen of it. */
 export function starText(star: StarPick, group: Subgroup, info: AlgebraInfo): [string, string] {
