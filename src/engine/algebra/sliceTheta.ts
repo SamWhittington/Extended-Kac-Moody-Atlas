@@ -12,7 +12,8 @@ const NEGLIGIBLE = 1e-14;
 const FAINT = 1e-9;
 
 /**
- * The theta function of a lattice coset on a 3-dimensional slice through the origin,
+ * The theta function of a lattice coset on a 3-dimensional slice through the origin, where μ is the
+ * shortest vector of the coset,
  *
  *   Σ_v q^{(v, v)/2} cos (v, x),   q = e^{−2πy},   v ∈ μ + L,
  *
@@ -111,6 +112,8 @@ function determinant3([a, b, c]: number[][]): number {
  * with z = n + c, so that every sum is over a few whole numbers near the middle of a Gaussian.
  */
 class ForestSum {
+  /** c, between −½ and ½: whole numbers more or less give the same coset. */
+  private readonly shift: number[];
   /** Every node after its parent. */
   private readonly order: number[] = [];
   private readonly parent: number[];
@@ -120,12 +123,14 @@ class ForestSum {
   private readonly bound: number[];
   private readonly width: number[];
 
+  /** The vector with the coefficients `shortest` is the shortest of the coset. */
   constructor(
     gram: number[][],
-    private readonly shift: number[],
+    shortest: number[],
     private readonly y: number,
   ) {
     const n = gram.length;
+    this.shift = shortest.map((c) => c - Math.round(c));
     this.parent = Array<number>(n).fill(-1);
     const seen = new Set<number>();
     for (let root = 0; root < n; root++) {
@@ -150,7 +155,11 @@ class ForestSum {
       this.slope[i] = -gram[i][p] / this.pivot[i];
       this.pivot[p] -= gram[i][p] ** 2 / this.pivot[i];
     }
-    const longest = -Math.log(NEGLIGIBLE) / (Math.PI * y);
+    const norm = dot(
+      shortest,
+      gram.map((row) => dot(row, shortest)),
+    );
+    const longest = norm - Math.log(NEGLIGIBLE) / (Math.PI * y);
     const dual = inverse(gram);
     this.bound = gram.map((_, i) => Math.ceil(Math.sqrt(longest * dual[i][i])) + 1);
     this.width = this.pivot.map((d) => Math.sqrt(longest / d));

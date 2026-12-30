@@ -235,6 +235,15 @@ group('theta functions on a torus', () => {
     );
   });
 
+  it.each([4, 8, 12])(
+    'the coset of the spinor weight of B%i: 2ʳ vectors (±½, …, ±½) first',
+    (r) => {
+      // Where short roots have norm 2 those have norm r/2, and the next ones are far behind.
+      const s = show(`B${r}+1`, { module: 1, height: 150 });
+      expect(s.greatest / (2 ** r * Math.exp((-1.5 * Math.PI * r) / 2))).toBeCloseTo(1, 5);
+    },
+  );
+
   it('the lattice A3 and its cosets, summed directly', () => {
     for (const [module, shift] of [
       [0, [0, 0, 0]],
