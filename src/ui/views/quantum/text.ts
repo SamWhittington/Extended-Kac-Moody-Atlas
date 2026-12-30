@@ -36,7 +36,7 @@ export function waveText(
   // How much too high the energies may be (see docs/quantum.md).
   const error = (n: number) => 4e-4 * energies[n - 1] * (energies[n - 1] / energies.at(-1)!) ** 4;
   const sure = (x: number, by: number, most: number) =>
-    x.toFixed(Math.max(0, Math.min(most, Math.floor(-Math.log10(by)))));
+    x.toFixed(Math.max(0, Math.min(most, Math.floor(-Math.log10(2 * by)))));
   const frequency = (n: number) => {
     if (geometry === 'spherical') return String(degree(n) + 0.5);
     if (geometry === 'euclidean') return `${Math.sqrt(whole(n) / lowest).toFixed(4)} ω₁`;

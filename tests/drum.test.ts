@@ -100,7 +100,7 @@ it('gives energies exactly, or with the digits that are sure', () => {
     'Level 1: E ≈ 91.141 · E = ¼ + R², R ≈ 9.5337 · an odd Maass cusp form',
   );
   // 2226.05 by a second program, with other elements.
-  expect(text('A1+1', '0,1,4', 64)).toMatch(/E ≈ 222[56] · .* R ≈ 47\.1[78] /);
+  expect(text('A1+1', '0,1,4', 64)).toMatch(/E ≈ 222[56] · .* R ≈ 47\.[12] /);
   expect(text('A3', '0,1,1', 64)).toBe(`Level 64: E = ${42 * 43} · E = l(l + 1), l = 42`);
   expect(text('A3', '0,1,1', 1, 2)).toBe('Levels 1 and 2: frequencies 6.5 and 9.5');
   expect(text('A2+0', '1,1,1', 4)).toBe('Level 4: E = 4 E₁, E₁ being the lowest');

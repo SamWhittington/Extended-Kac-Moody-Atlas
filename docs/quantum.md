@@ -50,8 +50,8 @@ about half a second.
 The tests compare them with values from elsewhere: the first six odd Maass forms, as listed in the
 [LMFDB](https://www.lmfdb.org/ModularForm/GL2/Q/Maass/), and the first 64 levels of the three Euclidean and two spherical triangles,
 with every multiplicity. An energy found in this way is never too low. Among all 169 triangles of the catalogue it is too high by
-at most $4 \cdot 10^{-4}\,(E/E_{64})^4$ of itself, as elements of degree 9 and a second program show. The view gives the digits that
-this leaves, and the exact energy on the plane and the sphere.
+at most $4 \cdot 10^{-4}\,(E/E_{64})^4 + 10^{-8}$ of itself, as elements of degree 9 and a second program show. The view gives the digits that
+this leaves, with the last one right to one unit, and the exact energy on the plane and the sphere.
 
 ## Drawing
 
