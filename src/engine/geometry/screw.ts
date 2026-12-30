@@ -26,9 +26,10 @@ export function screwMotion(geometry: Geometry, w: Mat): Screw {
       : geometry === 'spherical'
         ? circle(w)
         : euclideanAxis(w);
-  const [right, up] = complement(eta, [at, forward]).map((e) =>
-    geometry === 'euclidean' ? [0, ...unit(e.slice(1))] : e,
-  );
+  const [right, up] =
+    geometry === 'euclidean'
+      ? complement([1, 1, 1], [forward.slice(1)]).map((e) => [0, ...e])
+      : complement(eta, [at, forward]);
   const image = apply(w, right);
   const turn = Math.atan2(form(eta, image, up), form(eta, image, right));
   return { frame: [...at, ...right, ...up, ...forward], length, turn };

@@ -106,6 +106,19 @@ group('honeycombs of hyperbolic and Euclidean 3-space', () => {
   });
 });
 
+it('a flat ride has a frame at right angles, and turns by half a turn exactly for F4', () => {
+  const { ride } = engine.honeycomb(spec('F4+0'), engine.honeycombs(spec('F4+0'))[0].roots);
+  const [right, up, forward] = [1, 2, 3].map((k) => ride.frame.slice(4 * k, 4 * k + 4));
+  const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
+  for (const [a, b] of [
+    [right, up],
+    [right, forward],
+    [up, forward],
+  ])
+    expect(dot(a, b)).toBeCloseTo(0, 12);
+  expect(Math.abs(ride.turn)).toBeCloseTo(Math.PI, 6);
+});
+
 group('the ride along the axis of the Coxeter element', () => {
   it('turns the 3-sphere by the exponents: angles 2π m₁/h and 2π m₂/h', () => {
     // Exponents 1, 2, 3, 4 (h = 5); 1, 3, 5, 7 (h = 8); 1, 5, 7, 11 (h = 12); 1, 3, 3, 5 (h = 6).
