@@ -201,7 +201,7 @@ function topology(entry: Uint8Array) {
       born[e] += SIGNS[set];
     }
   let sum = 0;
-  const euler = born.map((x) => (sum += x));
+  const euler = born.subarray(0, 101).map((x) => (sum += x));
 
   const byEntry = Array.from({ length: 102 }, () => [] as number[]);
   entry.forEach((e, v) => byEntry[e].push(v));

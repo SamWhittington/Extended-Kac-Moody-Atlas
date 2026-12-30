@@ -435,6 +435,8 @@ it.each(CATALOGUE.map((s) => [specName(s), s] as const))('%s: a sponge to look a
     for (const list of [d.levels, d.bends, d.field.terms, d.field.axes, d.second.low, d.roots])
       expect(Array.from(list).every(Number.isFinite), name).toBe(true);
     expect(d.levels[0]).toBeGreaterThan(d.levels[100]);
+    for (const each of [d.levels, d.euler, d.pieces, d.hollows, d.sure])
+      expect(each).toHaveLength(101);
     expect(d.greatest).toBeGreaterThanOrEqual(d.levels[0] - 1e-6 * Math.abs(d.greatest));
     expect(d.least).toBeLessThanOrEqual(d.levels[100] + 1e-9);
     expect(d.field.terms.length / 4).toBeLessThan(700);
