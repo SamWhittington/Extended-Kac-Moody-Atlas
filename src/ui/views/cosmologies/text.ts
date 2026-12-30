@@ -39,7 +39,7 @@ export const knotText = (knot: ModularKnot) =>
 /** The billiard of the algebra, or what is shown in its place. */
 export function placeText(data: Cosmologies, spec: AlgebraSpec, info: AlgebraInfo): string {
   const [own, shown] = [spec, data.algebra].map(algebraName);
-  const part = data.whole ? 'that' : 'a slice of that';
+  const part = data.whole ? 'the whole one' : 'a slice';
   if (info.kind === 'finite')
     return `${own} is finite and has no such billiard: this is ${part} of its over-extension ${shown}`;
   if (info.kind === 'affine')

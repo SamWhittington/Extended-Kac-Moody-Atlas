@@ -37,6 +37,10 @@ test('every kind of algebra has its triangle, and says whose it is', async ({ pa
     ['D4(3)+2', 'The slice (2, 3, ∞) of D₄⁽³⁾⁺²'],
     ['C3+0', 'C₃⁽¹⁾ is affine, its billiard flat and without eras: this is a slice of C₃⁺¹'],
     ['F4', 'F₄ is finite and has no such billiard: this is a slice of its over-extension F₄⁺¹'],
+    [
+      'A1',
+      'A₁ is finite and has no such billiard: this is the whole one of its over-extension A₁⁺¹',
+    ],
   ]) {
     await page.goto(`/#${name}/cosmologies?eras=12`);
     await expect(status(page), name).toContainText(text);

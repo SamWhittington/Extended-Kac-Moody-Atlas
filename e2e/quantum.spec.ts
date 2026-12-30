@@ -12,7 +12,7 @@ test('AE3: the standing waves are the odd Maass cusp forms', async ({ page }) =>
   test.slow();
   const errors = watchErrors(page);
   await page.goto('/#A1+1/quantum?level=1');
-  await expect(status(page)).toContainText('R = 9.5337 · an odd Maass cusp form');
+  await expect(status(page)).toContainText('R ≈ 9.5337 · an odd Maass cusp form');
   await expect(status(page)).toContainText('Hyperbolic triangle (2, 3, ∞)');
   const first = await atRest(page);
   for (const [level, R] of [
@@ -22,7 +22,7 @@ test('AE3: the standing waves are the odd Maass cusp forms', async ({ page }) =>
   ]) {
     await slider(page, 'Energy level').fill(level);
     await expect(status(page)).toContainText(`Level ${level}: `);
-    await expect(status(page)).toContainText(`R = ${R}`);
+    await expect(status(page)).toContainText(`R ≈ ${R}`);
     await expect(page).toHaveURL(new RegExp(`quantum\\?level=${level}$`));
   }
   await changed(page, first);
@@ -70,7 +70,7 @@ test('colour, walls and the list of triangles', async ({ page }) => {
   test.slow();
   const errors = watchErrors(page);
   await page.goto('/#A1+1/quantum?level=6');
-  await expect(status(page)).toContainText('R = 18.1809');
+  await expect(status(page)).toContainText('R ≈ 18.1809');
   const sign = await atRest(page);
   await button(page, 'Density').click();
   await changed(page, sign);
