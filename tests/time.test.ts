@@ -391,6 +391,8 @@ group('the picture stays in sight', () => {
     expect(x).toBeLessThan(data.to + 0.6);
     expect(y).toBeLessThan(0);
     expect(nearest({ ...data, tiles: new Float64Array(0) }, [0, 0], [1, 1])).toBeNull();
+    const faded = data.corners.map((c) => c / 3);
+    expect(nearest({ ...data, corners: faded }, [0, 0], [1, 1])).toBeNull();
   });
 
   it('no mark lies beyond the picture', () => {

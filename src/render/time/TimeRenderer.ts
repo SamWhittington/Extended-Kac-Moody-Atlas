@@ -142,7 +142,7 @@ export class TimeRenderer {
     this.stage.invalidate();
     // The poles have flowed away and left the dark: step back until there is something to be seen.
     const { x, y, zoom } = this.look;
-    if (!data.tiles.length && zoom > 1) this.go(x, y, zoom / STEP_BACK);
+    if (zoom > 1 && !nearest(data, [0, 0], [1, 1])) this.go(x, y, zoom / STEP_BACK);
   }
 
   dispose(): void {
