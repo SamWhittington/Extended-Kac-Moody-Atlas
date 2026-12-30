@@ -29,18 +29,23 @@ export function valleyText(valley: Valley | null, names: string[]): string {
   return `Least value ${number(value)}, at ${at}`;
 }
 
-/** The ball, or else the potential under the pointer. */
+/** The ball, or else the potential under the pointer: in the ground as drawn (see docs/landscape.md). */
 export function hereText(ball: BallState | null, value: number | null): string {
   if (ball?.gone) return 'The ball has left through an open end of the chamber';
-  if (ball)
-    return `The ball: energy ${number(ball.energy)}, of which ${number(ball.kinetic)} kinetic`;
+  const sure = (x: number) => (x < 10 ? 1 : 0);
+  if (ball) {
+    const { energy, kinetic } = ball;
+    const [all, part] = [energy, kinetic].map((x) => number(x, sure(energy)));
+    return `The ball: energy ≈ ${all}, of which ${part} kinetic`;
+  }
   return value === null
     ? 'Point at the ground to read V, tap it to drop a ball'
-    : `V = ${number(value)} at the pointer`;
+    : `V ≈ ${number(value, sure(value))} at the pointer`;
 }
 
 /** The roots of the three that lie in an orbit. */
 export const orbitText = (orbit: number, orbits: number[], names: string[]): string =>
   names.filter((_, i) => orbits[i] === orbit).join(', ');
 
-const number = (x: number) => (x < 1000 ? x.toFixed(2) : x < 1e6 ? x.toFixed(0) : 'over a million');
+const number = (x: number, digits = 2) =>
+  x < 1e6 ? x.toFixed(x < 1000 ? digits : 0) : 'over a million';

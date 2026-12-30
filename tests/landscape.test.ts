@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createEngine } from '../src/engine';
 import type { AlgebraSpec, Landscape, Subgroup } from '../src/engine/api';
+import { summed } from '../src/engine/geometry/landscape';
 import { rows, visitMirrors } from '../src/engine/geometry/mirrors';
 import { apply, inverse3, type Vec } from '../src/math/forms';
 import { couple, dot, evaluate, onModel } from '../src/math/potential';
@@ -9,6 +10,7 @@ import { Navigation } from '../src/render/disk/navigation';
 import { MAX_NEAR } from '../src/render/landscape/potentialShader';
 import { Relief } from '../src/render/landscape/relief';
 import { Tilt } from '../src/render/landscape/Tilt';
+import { hereText } from '../src/ui/views/landscape/text';
 import { FAMILIES, MAX_EXT, parseSpec, rankRange, specName, twists } from '../src/spec';
 
 const engine = createEngine();
@@ -313,6 +315,35 @@ describe('slices of every kind', () => {
     const group = engine.subgroups(spec, 3).find((g) => String(g.cartan) === cartan)!;
     const { value: found } = engine.valley(spec, group.roots, [1, 1, 1])!;
     expect(Math.abs(found / value - 1)).toBeLessThan(3e-5);
+  });
+
+  it.each([
+    ['A1+1', '2,-2,0,-2,2,-1,0,-1,2'],
+    ['G2+1', '2,-1,-1,-3,2,-2,-3,-2,2'],
+    ['A1+1', '2,-2,-2,-2,2,-13,-2,-13,2'],
+    ['A2(2)+1', '2,-4,-2,-1,2,-5,-2,-20,2'],
+  ])('%s, slice %s: the digits given at the pointer are sure', (name, cartan) => {
+    const spec = parseSpec(name)!;
+    const group = engine.subgroups(spec, 3).find((g) => String(g.cartan) === cartan)!;
+    const l = engine.landscape(spec, group.roots);
+    const couplings = [ones(l), ...l.far.map((_, k) => l.far.map((_, j) => (j === k ? 4 : 0)))];
+    for (const shares of [
+      [1, 1, 1],
+      [8, 1, 1],
+      [1, 8, 1],
+      [1, 1, 8],
+      [6, 5, 1],
+    ]) {
+      const x = point(l, shares);
+      if (!(x[0] > 0 && x[0] < 20)) continue;
+      const sums = summed(l, x, 3000);
+      for (const g of couplings) {
+        const { value } = evaluate(couple(l, g), x);
+        const [, digits] = /V ≈ \d+\.?(\d*) at/.exec(hereText(null, value))!;
+        const sum = sums.reduce((s, v, k) => s + g[k] * v, 0);
+        expect(Math.abs(value - sum), `${shares} ${g}`).toBeLessThan(10 ** -digits.length);
+      }
+    }
   });
 
   it('the differential is that of the value, and no term is lost for the shader', () => {

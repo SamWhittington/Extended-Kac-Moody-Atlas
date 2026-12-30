@@ -66,10 +66,10 @@ test('a ball rolls, waits, keeps its energy and goes with a double-click', async
   const empty = await atRest(page);
   const [x, y] = await at(page, 0.42, 0.62);
   await page.mouse.move(x, y);
-  await expect(status(page)).toContainText(/V = \d+(\.\d\d)? at the pointer/);
+  await expect(status(page)).toContainText(/V ≈ \d+(\.\d)? at the pointer/);
   await page.mouse.click(x, y);
   await expect(status(page)).toContainText('The ball: energy');
-  const energy = async () => /energy ([\d.]+)/.exec(await status(page).innerText())![1];
+  const energy = async () => /energy ≈ ([\d.]+)/.exec(await status(page).innerText())![1];
   const before = await energy();
   await moves(page, await picture(page));
   await page.getByText('Play', { exact: true }).click();
@@ -161,7 +161,7 @@ test('with reduced motion a ball waits until it is let go', async ({ browser }) 
   const empty = await atRest(page);
   await page.mouse.click(...(await at(page, 0.4, 0.45)));
   await changed(page, empty);
-  await expect(status(page)).toContainText('of which 0.00 kinetic');
+  await expect(status(page)).toContainText('of which 0 kinetic');
   const waiting = await atRest(page);
   await frames(page);
   await restsAs(page, waiting);
