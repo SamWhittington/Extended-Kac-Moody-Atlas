@@ -16,7 +16,7 @@ export function SpongeTooltip({
   second: string;
 }) {
   const { at } = hover;
-  const f = data.kind === 'character' ? 'χ' : 'Θ';
+  const f = data.kind === 'character' ? 'Re χ' : 'Θ';
   const turns = [0, 1, 2].map((s) => {
     const angle = at.reduce((sum, v, k) => sum + v * data.roots[3 * s + k], 0) / (2 * Math.PI);
     return (((angle % 1) + 1.0005) % 1).toFixed(2);

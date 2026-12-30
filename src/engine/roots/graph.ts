@@ -47,7 +47,7 @@ function degrees(count: number, edges: Uint32Array): Int32Array {
 
 /**
  * Remove, repeatedly, the vertices with at most one neighbour left although they have more in
- * the infinite graph. What remains has all its cells closed, which keeps layouts from fraying.
+ * the infinite graph, which keeps layouts from fraying.
  */
 export function prune(set: RootSet): RootSet {
   const deg = degrees(set.count, set.edges);

@@ -131,7 +131,7 @@ export function valueText(x: number): string {
 }
 
 export function levelText(data: Sponge, fill: number): string {
-  const f = data.kind === 'character' ? 'χ' : 'Θ';
+  const f = data.kind === 'character' ? 'Re χ' : 'Θ';
   return `${f} ≥ ${valueText(data.levels[fill])} on ${fill}% of the torus · from ${valueText(data.least)} to ${valueText(data.greatest)}`;
 }
 

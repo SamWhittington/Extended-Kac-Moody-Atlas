@@ -10,7 +10,7 @@ No two circles overlap, and many of them touch. Click a circle to choose it and 
 
 ## Neighbours
 
-Two circles, on $\tfrac pq$ and on $\tfrac rs$, touch exactly when $ps$ and $qr$ differ by 1. Between two that touch there is always one that touches both, and it stands on the fraction that a careless pupil gets by adding tops and bottoms:
+Two circles, on $\tfrac pq$ and on $\tfrac rs$ in lowest terms, touch exactly when $ps$ and $qr$ differ by 1. Between two that touch there is always one that touches both, and it stands on the fraction that a careless pupil gets by adding tops and bottoms:
 
 $$\frac{p + r}{q + s}.$$
 
