@@ -4,6 +4,8 @@ import { rank } from '../linalg/exact';
 /** Points of the grid along each side of the cell. */
 const SIDE = 40;
 const COUNT = SIDE ** 3;
+/** A move by less than a step, in no special direction: the powers of the root of x⁴ = x + 1. */
+const ASIDE = [0.8191725134, 0.6710436067, 0.5497004779];
 
 /** A term c cos 2π(m · u) of a periodic function of u ∈ ℝ³/ℤ³. */
 export interface Wave {
@@ -22,7 +24,7 @@ export interface LevelSets {
   /** In how many independent directions the solid, and the space, run on from cell to cell. */
   solidWays: Int32Array;
   spaceWays: Int32Array;
-  /** 1 where these numbers are sure: 0 where necks or gaps are too narrow for the grid. */
+  /** 1 where these numbers are sure: 0 where a neck or a gap is about to close, or too narrow for the grid. */
   sure: Int32Array;
   /** An upper bound for the second derivative of f in any direction, over the points outside. */
   bends: Float64Array;
@@ -30,41 +32,56 @@ export interface LevelSets {
 
 /**
  * The level sets of a trigonometric polynomial, from its values on a grid. The solid is known up to
- * deformation by the simplices of a triangulation of the torus with all corners in it (that of
- * Kuhn, six tetrahedra to a cube), which are counted for every level at once. The rows of `axes`
- * are the vectors that the coordinates of a frequency m count.
+ * deformation by the edges, squares and cubes of the grid with all corners in it, which are counted
+ * for every level at once. The rows of `axes` are the vectors that the coordinates of a frequency m
+ * count.
  */
 export function levelSets(waves: Wave[], axes: Mat): LevelSets {
-  const f = onGrid(waves.map(({ m, c }) => ({ m, c: [c] })))[0];
-  const levels = quantiles(f);
-  const slack = 1e-9 * (levels[0] - levels[100]);
-  // The least fill at which a point is inside.
-  const entry = new Uint8Array(COUNT);
-  for (let v = 0; v < COUNT; v++) entry[v] = entryAt(levels, f[v] + slack);
-  const counts = topology(entry);
-  // The mirror image of the grid has the other diagonals: where a neck or a gap is too narrow for
-  // the grid, the two triangulations disagree.
-  const other = topology(entry.map((_, v) => entry[v - (v % SIDE) + ((SIDE - (v % SIDE)) % SIDE)]));
+  const single = waves.map(({ m, c }) => ({ m, c: [c] }));
+  // Many points of the grid lie on planes of symmetry, where f is often constant: the shares are
+  // taken from a grid beside them.
+  const halves = quantiles(onGrid(single, ASIDE)[0]);
+  // The least fill at which a point is inside, in halves of a per cent.
+  const entry = Uint8Array.from(onGrid(single)[0], (x) => entryAt(halves, x));
+  // The solid at half a per cent less than each fill, its points not joined across the corners of the
+  // grid, and the space at half a per cent more, with the solid's points joined there. Where a neck or
+  // a gap is just closing, or too narrow for the grid, the two disagree.
+  const counts = topology(entry.map((e) => (e >> 1) + 1));
+  const space = topology(entry.map((e) => 101 - (e >> 1)));
   const sure = counts.euler.map((x, j) =>
     Number(
-      x === other.euler[j] &&
-        counts.pieces[j] === other.pieces[j] &&
-        counts.hollows[j] === other.hollows[j],
+      x === space.euler[100 - j] &&
+        counts.pieces[j] === space.hollows[100 - j] &&
+        counts.hollows[j] === space.pieces[100 - j] &&
+        counts.solidWays[j] === space.spaceWays[100 - j] &&
+        counts.spaceWays[j] === space.solidWays[100 - j],
     ),
   );
-  return { levels, ...counts, sure, bends: curvatures(waves, axes, entry) };
+  return {
+    levels: halves.filter((_, i) => i % 2 === 0),
+    ...counts,
+    sure,
+    bends: curvatures(
+      waves,
+      axes,
+      entry.map((e) => (e + 1) >> 1),
+    ),
+  };
 }
 
-/** The level that leaves j per cent of the values above it, for j = 0 … 100. */
+/** The levels with 0, ½, 1, …, 100 per cent of the values above them, halfway to the next one. */
 function quantiles(f: Float64Array): Float64Array {
-  const sorted = Float64Array.from(f).sort();
-  return Float64Array.from({ length: 101 }, (_, j) =>
-    j ? sorted[COUNT - Math.ceil((j * COUNT) / 100)] : sorted[COUNT - 1],
-  );
+  f.sort();
+  const at = (k: number) => f[Math.max(0, Math.min(COUNT - 1, k))];
+  return Float64Array.from({ length: 201 }, (_, i) => {
+    const below = COUNT - (i * COUNT) / 200;
+    return (at(below - 1) + at(below)) / 2;
+  });
 }
 
+/** The first of the falling levels that is not above a value, or else the last. */
 function entryAt(levels: Float64Array, value: number): number {
-  let [low, high] = [0, 100];
+  let [low, high] = [0, levels.length - 1];
   while (low < high) {
     const j = (low + high) >> 1;
     if (levels[j] <= value) high = j;
@@ -73,8 +90,11 @@ function entryAt(levels: Float64Array, value: number): number {
   return low;
 }
 
-/** The functions Σ c_k cos 2π(m · u), one for each coefficient c_k, at the points of the grid. */
-function onGrid(waves: { m: number[]; c: number[] }[]): Float64Array[] {
+/**
+ * The functions Σ c_k cos 2π(m · u), one for each coefficient c_k, at the points of the grid, moved
+ * by a part of its step.
+ */
+function onGrid(waves: { m: number[]; c: number[] }[], aside = [0, 0, 0]): Float64Array[] {
   const many = waves[0].c.length;
   const cos = Float64Array.from({ length: SIDE }, (_, k) => Math.cos((2 * Math.PI * k) / SIDE));
   const sin = Float64Array.from({ length: SIDE }, (_, k) => Math.sin((2 * Math.PI * k) / SIDE));
@@ -89,11 +109,15 @@ function onGrid(waves: { m: number[]; c: number[] }[]): Float64Array[] {
       im: new Float64Array(SIDE * many),
     };
     lines.set(key, line);
-    for (let k = 0; k < SIDE; k++)
+    const phase = (2 * Math.PI * m.reduce((s, x, i) => s + x * aside[i], 0)) / SIDE;
+    const [p, r] = [Math.cos(phase), Math.sin(phase)];
+    for (let k = 0; k < SIDE; k++) {
+      const [x, y] = [cos[at(m[2], k)], sin[at(m[2], k)]];
       for (let q = 0; q < many; q++) {
-        line.re[k * many + q] += c[q] * cos[at(m[2], k)];
-        line.im[k * many + q] += c[q] * sin[at(m[2], k)];
+        line.re[k * many + q] += c[q] * (p * x - r * y);
+        line.im[k * many + q] += c[q] * (p * y + r * x);
       }
+    }
   }
   // … then over those with the same m₁ …
   const planes = new Map<number, { re: Float64Array; im: Float64Array }>();
@@ -127,64 +151,70 @@ function onGrid(waves: { m: number[]; c: number[] }[]): Float64Array[] {
   return out;
 }
 
-/**
- * The steps of Kuhn's triangulation, as sets of coordinates that go up by one: the edges, and the
- * chains of two and of three sets that span the triangles and the tetrahedra.
- */
-const EDGES = [1, 2, 3, 4, 5, 6, 7];
-const TRIANGLES = EDGES.flatMap((a) =>
-  EDGES.filter((b) => b !== a && (a & b) === a).map((b) => [a, b]),
+/** The steps to the points about one: those along the axes first, then those across a corner. */
+const STEPS = Array.from({ length: 27 }, (_, k) =>
+  [1, 3, 9].map((n) => (Math.floor(k / n) % 3) - 1),
+)
+  .filter((step) => step.some(Boolean))
+  .sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+const ALONG = 6;
+const WAYS = STEPS.length;
+/** The corners of the cube at a point, by the axes along which they lie as bits: the steps there. */
+const CORNERS = Array.from({ length: 8 }, (_, set) =>
+  STEPS.findIndex((step) => step.every((x, i) => x === ((set >> i) & 1))),
 );
-const TETRAHEDRA = TRIANGLES.filter(([, b]) => b !== 7).map(([a, b]) => [a, b, 7]);
+/** What an edge (one axis), a square (two) or a cube (three) adds to the Euler number. */
+const SIGNS = [1, -1, -1, 1, -1, 1, 1, -1];
 
 /**
- * The steps from every point along the edges, forwards and then back: where they lead, and the cell
- * of the periods that they lead into, a whole vector (a, b, c) written as a + 2¹⁰b + 2²⁰c.
+ * Where the steps from every point lead, and the cell of the periods that they lead into, a whole
+ * vector (a, b, c) written as a + 2¹⁰b + 2²⁰c.
  */
-const WAYS = 2 * EDGES.length;
 const TO = new Int32Array(WAYS * COUNT);
 const INTO = new Int32Array(WAYS * COUNT);
 for (let v = 0, i = 0; v < COUNT; v++) {
   const at = [Math.floor(v / SIDE ** 2), Math.floor(v / SIDE) % SIDE, v % SIDE];
-  for (const sign of [1, -1])
-    for (const set of EDGES) {
-      at.forEach((x, k) => {
-        const y = x + sign * ((set >> k) & 1);
-        const cell = Math.floor(y / SIDE);
-        TO[i] = TO[i] * SIDE + (y - cell * SIDE);
-        INTO[i] += cell * 1024 ** k;
-      });
-      i++;
+  for (const step of STEPS) {
+    for (let k = 0; k < 3; k++) {
+      const y = at[k] + step[k];
+      const cell = Math.floor(y / SIDE);
+      TO[i] = TO[i] * SIDE + (y - cell * SIDE);
+      INTO[i] += cell << (10 * k);
     }
+    i++;
+  }
 }
 
+/** The counts for the points that enter at 0, 1, …, 100, and for those left; at 101 one never does. */
 function topology(entry: Uint8Array) {
-  // Each simplex enters with the last of its corners.
-  const born = new Int32Array(101);
-  const at = new Uint8Array(8);
-  for (let v = 0; v < COUNT; v++) {
-    const e = entry[v];
-    for (const s of EDGES) at[s] = entry[TO[WAYS * v + s - 1]];
-    born[e]++;
-    for (const s of EDGES) born[Math.max(e, at[s])]--;
-    for (const [a, b] of TRIANGLES) born[Math.max(e, at[a], at[b])]++;
-    for (const [a, b, c] of TETRAHEDRA) born[Math.max(e, at[a], at[b], at[c])]--;
-  }
+  // An edge, a square or a cube enters with the last of its corners, which are those of its sides
+  // and the one that is furthest from v.
+  const born = new Int32Array(102);
+  const last = new Uint8Array(8);
+  for (let v = 0; v < COUNT; v++)
+    for (let set = 0; set < 8; set++) {
+      let e = entry[set ? TO[WAYS * v + CORNERS[set]] : v];
+      if (set & 1) e = Math.max(e, last[set ^ 1]);
+      if (set & 2) e = Math.max(e, last[set ^ 2]);
+      if (set & 4) e = Math.max(e, last[set ^ 4]);
+      last[set] = e;
+      born[e] += SIGNS[set];
+    }
   let sum = 0;
   const euler = born.map((x) => (sum += x));
 
-  const byEntry = Array.from({ length: 101 }, () => [] as number[]);
+  const byEntry = Array.from({ length: 102 }, () => [] as number[]);
   entry.forEach((e, v) => byEntry[e].push(v));
   const [pieces, hollows] = [new Int32Array(101), new Int32Array(101)];
   const [solidWays, spaceWays] = [new Int32Array(101), new Int32Array(101)];
-  const inside = new Components();
+  const inside = new Components(ALONG);
   for (let j = 0; j <= 100; j++) {
     for (const v of byEntry[j]) inside.add(v);
     pieces[j] = inside.count;
     solidWays[j] = inside.ways;
   }
-  const outside = new Components();
-  for (let j = 99; j >= 0; j--) {
+  const outside = new Components(WAYS);
+  for (let j = 100; j >= 0; j--) {
     for (const v of byEntry[j + 1]) outside.add(v);
     hollows[j] = outside.count;
     spaceWays[j] = outside.ways;
@@ -204,11 +234,14 @@ class Components {
   private readonly root = new Int32Array(COUNT).fill(-1);
   private readonly cell = new Int32Array(COUNT);
 
+  /** Joined by the first so many of the steps. */
+  constructor(private readonly steps: number) {}
+
   add(v: number): void {
     const { root, cell } = this;
     root[v] = v;
     this.count++;
-    for (let i = WAYS * v; i < WAYS * (v + 1); i++) {
+    for (let i = WAYS * v; i < WAYS * v + this.steps; i++) {
       const w = TO[i];
       if (root[w] < 0) continue;
       // Most neighbours are linked to the same root already, in the same cell.
@@ -351,7 +384,7 @@ export function rangeOnLevels(f: Wave[], g: Wave[], levels: Float64Array) {
     );
   // Points spread evenly by the powers of the root of x⁴ = x + 1.
   const points = Array.from({ length: SAMPLES }, (_, k) => {
-    const u = [0.8191725134, 0.6710436067, 0.5497004779].map((a) => (0.5 + k * a) % 1);
+    const u = ASIDE.map((a) => (0.5 + k * a) % 1);
     return { at: value(f, u), g: value(g, u) };
   }).sort((a, b) => b.at - a.at);
   const low = new Float64Array(levels.length);

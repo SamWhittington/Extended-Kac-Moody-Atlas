@@ -68,14 +68,19 @@ Fourier transform on the finite group of classes. The Gram matrix of simple root
 its graph, so each value is a product of matrices along the Dynkin diagram, for any rank.
 
 **Levels.** The slider sets the share of the torus that is solid, and the level follows from the
-values on a grid of $40^3$ points over a cell of the periods.
+values on a grid of $40^3$ points over a cell of the periods. The grid is moved by a part of its step, so
+that no plane of symmetry holds many of its points.
 
-**Shape.** On that grid, cut into tetrahedra (Kuhn's triangulation), the solid is known up to deformation by the simplices
+**Shape.** On the grid itself the solid is known up to deformation by the edges, squares and cubes
 with all corners in it. Counting them gives its Euler number $\chi$ for every level at once. If
-the solid and its complement are connected, and one of them runs on in all three directions, the wall has
-genus $1 - \chi$. Whether the pieces
-run on from cell to cell is found by unrolling the components. Where a neck is too narrow for the grid
-the mirror image of the triangulation gives another count; the view then says that necks are opening or closing.
+the solid and its complement are connected, and one of them runs on in all three directions, the wall
+is connected and has genus $1 - \chi$. Separate pieces without hollows, or closed hollows with nothing in them,
+have as many handles in all as their number exceeds $\chi$. Whether the pieces
+run on from cell to cell is found by unrolling the components.
+
+The numbers are those of the solid at half a per cent less than the slider says, with no parts joined that touch
+only across a corner of the grid. They are compared with those at half a per cent more, with all such parts joined.
+Where a neck is just closing, or too narrow for the grid, the two disagree, and the view says so.
 
 ## Drawing
 
