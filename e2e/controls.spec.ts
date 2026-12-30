@@ -478,7 +478,7 @@ test('the Spectrum view states what the paper does', async ({ page }) => {
   await page.goto('/#G2+1/spectrum');
   const j = '\u2060';
   await expect(
-    controls.getByText(`the same λₙ for every n: B${j}₃, D${j}₄, A${j}₅${j}⁽²⁾, D${j}₄${j}⁽³⁾`),
+    controls.getByText(`the same λₙ for every n: A${j}₅${j}⁽²⁾, B${j}₃, D${j}₄, D${j}₄${j}⁽³⁾`),
   ).toBeVisible();
   // A2 has only the cyclic class: a statement, not a button that does nothing.
   await page.goto('/#A2+1/spectrum');

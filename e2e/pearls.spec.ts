@@ -157,7 +157,9 @@ test('the pearl of δ, cut open', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Colour' })).toHaveCount(0);
   const { x, y } = await middle(page);
   await page.mouse.move(x - 60, y + 60);
-  await expect(tooltip(page)).toContainText('the null root δ');
+  await expect(tooltip(page)).toContainText(
+    'the null root, which every reflection of the group fixes',
+  );
   await page.mouse.move(2, 2);
   await slider(page, 'Cut open').fill('0');
   await changed(page, first);
