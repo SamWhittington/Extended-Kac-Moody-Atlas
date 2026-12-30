@@ -15,6 +15,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import type { BallScene, CoxeterAxis } from '../../engine/api';
 import { mirrorCircle } from '../../math/sphere';
+import { lessMotion } from '../clock';
 import { pointMaterial } from '../roots/materials';
 import { Stage } from '../stage';
 import { circleBatch, circleBatches, type CircleBatch } from './circles';
@@ -165,7 +166,7 @@ export class BallRenderer {
   }
 
   setSpin(on: boolean): void {
-    this.controls.autoRotate = on;
+    this.controls.autoRotate = on && !lessMotion();
     this.stage.invalidate();
   }
 
