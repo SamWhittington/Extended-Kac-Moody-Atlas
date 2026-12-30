@@ -1,5 +1,5 @@
 import type { AlgebraInfo, KnotPart, Knots } from '../../../engine/api';
-import { alpha, count, rootString, superscript } from '../../format';
+import { alpha, count, plural, rootString, superscript } from '../../format';
 
 const degrees = (turns: number) => `${(360 * turns).toFixed(1)}°`;
 
@@ -53,8 +53,6 @@ const NAMES: Record<string, string> = {
 };
 
 const times = (n: number) => ['once', 'twice'][n - 1] ?? `${n} times`;
-
-const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;
 
 /** What the picture shows, a line for each statement. */
 export function describeKnots(data: Knots, info: AlgebraInfo): string[] {

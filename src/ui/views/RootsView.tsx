@@ -3,7 +3,7 @@ import type { AlgebraInfo, RootQuery, RootScene } from '../../engine/api';
 import { RootsRenderer, type Hover } from '../../render/roots/RootsRenderer';
 import { specName } from '../../spec';
 import { useEngine } from '../engine';
-import { alpha, count, normLabel, rootString } from '../format';
+import { alpha, normLabel, plural, rootString } from '../format';
 import { validRoots, type RootsOptions, orbitsChosen } from '../state';
 import { Hints, Notice, Progress, Status } from './Chrome';
 import { DepthLegend, OrbitLegend } from './Legend';
@@ -93,10 +93,10 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
             <DepthLegend max={data.depthReached} />
           )}
           <span>
-            {count(data.count)} roots ·{' '}
+            {plural(data.count, 'root')} ·{' '}
             {data.rings.length
-              ? `${count(data.rings.length)} orbit circles of w`
-              : `${count(data.edges.length / 2)} edges`}
+              ? `${plural(data.rings.length, 'orbit circle')} of w`
+              : plural(data.edges.length / 2, 'edge')}
             {scene.elapsed !== null && ` · ${Math.round(scene.elapsed)} ms`}
           </span>
           {data.steps > 0 && (

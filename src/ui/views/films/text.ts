@@ -1,5 +1,5 @@
 import type { AlgebraInfo, Films, Foam, Subgroup } from '../../../engine/api';
-import { count, rootString } from '../../format';
+import { count, plural, rootString } from '../../format';
 import { coxeterSymbol } from '../coxeterSymbol';
 import { honeycombName, pathOf } from '../honeycomb/names';
 
@@ -8,8 +8,6 @@ const SPACE = {
   euclidean: 'Euclidean 3-space',
   spherical: 'the 3-sphere',
 };
-
-const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;
 
 /** What is shown, a line for each statement. */
 export function describeFilms(data: Films, group: Pick<Subgroup, 'cartan'>): string[] {

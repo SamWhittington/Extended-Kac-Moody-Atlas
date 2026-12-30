@@ -5,7 +5,7 @@ import type { Hover } from '../../render/roots/RootsRenderer';
 import { specName } from '../../spec';
 import { orbitColour } from '../../theme';
 import { useEngine } from '../engine';
-import { algebraName, count, rootString } from '../format';
+import { algebraName, plural, rootString } from '../format';
 import { SHEET, type DiskOptions } from '../state';
 import { Hints, Notice, Progress, Status, TooFewRoots } from './Chrome';
 import { coxeterSymbol } from './coxeterSymbol';
@@ -180,8 +180,8 @@ export default function DiskView({
           )}
           {drawn && (
             <span>
-              {count(drawn.count)} roots within distance {drawn.depthReached} of {beta} ·{' '}
-              {count(drawn.cells.m.length)} cells
+              {plural(drawn.count, 'root')} within distance {drawn.depthReached} of {beta} ·{' '}
+              {plural(drawn.cells.m.length, 'cell')}
             </span>
           )}
           {drawn && sheet && info && (

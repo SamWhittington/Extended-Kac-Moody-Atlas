@@ -60,6 +60,10 @@ export const fixed = (x: number, digits: number) => x.toFixed(digits).replace('-
 
 export const count = (n: number): string => grouping.format(n);
 
+/** '1 edge', '2,400 edges'. */
+export const plural = (n: number, one: string, many = `${one}s`) =>
+  `${count(n)} ${n === 1 ? one : many}`;
+
 /**
  * A pair of mirrors from the Cartan product p = a_ij a_ji: m of their angle π/m; ∞ when they are
  * parallel; ‖d when they never meet, d = arccosh(√p / 2) being their distance.
