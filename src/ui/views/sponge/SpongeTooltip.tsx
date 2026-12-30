@@ -24,12 +24,12 @@ export function SpongeTooltip({
   return (
     <Tooltip at={hover}>
       <b>
-        {f} = {valueText(fieldAt(data.field, at).value)}
+        {f} = {valueText(fieldAt(data.field, at).value, data)}
       </b>
       <span>
         {rootLabels(data.slices[data.slice]).join(', ')} turn by {turns.join(', ')}
         <br />
-        {second} = {valueText(fieldAt(data.second.field, at).value)}
+        {second} = {valueText(fieldAt(data.second.field, at).value, data)}
       </span>
     </Tooltip>
   );

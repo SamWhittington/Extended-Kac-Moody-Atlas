@@ -12,7 +12,13 @@ import {
 import { thetaValue } from '../src/math/theta';
 import { fieldAt, levelAt, trace } from '../src/render/sponge/trace';
 import { FAMILIES, headOf, MAX_EXT, parseSpec, rankRange, specName, twists } from '../src/spec';
-import { moduleNames, partsText, shapeText, sliceNames } from '../src/ui/views/sponge/text';
+import {
+  levelText,
+  moduleNames,
+  partsText,
+  shapeText,
+  sliceNames,
+} from '../src/ui/views/sponge/text';
 
 const engine = createEngine();
 const spec = (name: string) => parseSpec(name)!;
@@ -244,6 +250,12 @@ group('theta functions on a torus', () => {
     },
   );
 
+  it('small values are written by powers of ten', () => {
+    expect(levelText(show('B12+1', { module: 1, height: 150 }), 50)).toBe(
+      'Θ ≥ 0 on 50% of the torus · from −2.15·10⁻⁹ to 2.15·10⁻⁹',
+    );
+  });
+
   it('the lattice A3 and its cosets, summed directly', () => {
     for (const [module, shift] of [
       [0, [0, 0, 0]],
@@ -325,19 +337,40 @@ group('the solids', () => {
     expect(names('D5').slice(0, 2)).toEqual(['A₃', 'A₃′']);
   });
 
-  it('fills the share it says, by points spread over the torus', () => {
-    const s = show('F4', { slice: 1 });
-    let above = 0;
-    const many = 40_000;
-    for (let k = 0; k < many; k++) {
-      const x = pointWith(
-        s,
-        [0.8191725134, 0.6710436067, 0.5497004779].map((a) => 2 * Math.PI * ((k * a) % 1)),
-      );
-      if (value(s, x) >= s.levels[56]) above++;
-    }
-    expect(above / many).toBeCloseTo(0.56, 2);
+  it('says so where a neck is just closing, and what the bodies are', () => {
+    // Up to a constant this function is 4 cos a cos b cos c: at half fill its walls are planes.
+    const planes = show('D6', { module: 1 });
+    expect(shapeText(planes, 40)).toContain('one separate ball');
+    expect(shapeText(planes, 50)).toContain('necks are just opening or closing');
+    expect(shapeText(planes, 60)).toContain('one closed hollow');
+    const waves = show('B6', { slice: 6, module: 1 });
+    expect(shapeText(waves, 20)).toContain('a column without end');
+    expect(shapeText(waves, 80)).toContain('a tunnel without end');
+    // A ball within the hollow, and then handles.
+    const sum = show('A1', { module: 3 });
+    expect(shapeText(sum, 54)).toContain('2 pieces and one hollow, the wall with Euler number 4');
+    expect(shapeText(sum, 72)).toContain('one closed hollow with 5 handles');
   });
+
+  it.each([
+    ['F4', 1, 0, 56],
+    ['D6', 0, 1, 47],
+  ])(
+    '%s: fills the share it says, by points spread over the torus',
+    (name, slice, module, fill) => {
+      const s = show(name, { slice, module });
+      let above = 0;
+      const many = 40_000;
+      for (let k = 0; k < many; k++) {
+        const x = pointWith(
+          s,
+          [0.8191725134, 0.6710436067, 0.5497004779].map((a) => 2 * Math.PI * ((k * a) % 1)),
+        );
+        if (value(s, x) >= s.levels[fill]) above++;
+      }
+      expect(Math.abs(above / many - fill / 100)).toBeLessThan(0.007);
+    },
+  );
 
   it('no ray passes a wall: the bound on second derivatives holds', () => {
     const s = show('D5');

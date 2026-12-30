@@ -122,38 +122,45 @@ export function partsText(data: Sponge, name: string): string | null {
   return `${name} = ${shown.join(' + ')} under ${sliceNames(data.slices)[data.slice]}`;
 }
 
-/** A value to about three figures, whole numbers as such. */
-export function valueText(x: number): string {
+/** A value of a function to about three figures, whole numbers as such. */
+export function valueText(x: number, { greatest }: Sponge): string {
   const whole = Math.round(x);
-  const digits = Math.abs(x) >= 100 ? 0 : Math.abs(x) >= 10 ? 1 : 2;
-  const text = Math.abs(x - whole) < 1e-5 ? count(whole + 0) : x.toFixed(digits);
+  if (Math.abs(x - whole) < 1e-5 * Math.min(1, greatest)) return count(whole + 0).replace('-', '−');
+  const power = Math.floor(Math.log10(Math.abs(x)));
+  const text =
+    power < -3
+      ? `${(x / 10 ** power).toFixed(2)}·10${superscript(power)}`
+      : x.toFixed(Math.max(0, 2 - power));
   return text.replace('-', '−');
 }
 
 export function levelText(data: Sponge, fill: number): string {
   const f = data.kind === 'character' ? 'Re χ' : 'Θ';
-  return `${f} ≥ ${valueText(data.levels[fill])} on ${fill}% of the torus · from ${valueText(data.least)} to ${valueText(data.greatest)}`;
+  const [level, least, greatest] = [data.levels[fill], data.least, data.greatest].map((x) =>
+    valueText(x, data),
+  );
+  return `${f} ≥ ${level} on ${fill}% of the torus · from ${least} to ${greatest}`;
 }
 
 /** The shape of the solid in a cell of its periods, by its Euler number and its pieces. */
 export function shapeText(data: Sponge, fill: number): string {
   const [euler, pieces, hollows] = [data.euler[fill], data.pieces[fill], data.hollows[fill]];
+  const [solid, space] = [data.solidWays[fill], data.spaceWays[fill]];
   const some = (n: number, what: string) => `${n === 1 ? 'one' : n} ${what}${n > 1 ? 's' : ''}`;
   if (!data.sure[fill]) return 'At this level necks are just opening or closing';
   const cell = 'In each cell of the periods';
-  // A body has Euler number 1 if it has neither handles nor hollows, and so have the hollows.
-  if (data.solidWays[fill] === 0)
-    return euler === pieces
-      ? `${cell}: ${some(pieces, 'separate ball')}`
-      : `${cell}: ${some(pieces, 'separate piece')} with handles`;
-  if (data.spaceWays[fill] === 0)
-    return euler === hollows
-      ? `${cell}: ${some(hollows, 'closed hollow')}`
-      : `${cell}: ${some(hollows, 'closed hollow')} with handles`;
-  if (pieces === 1 && hollows === 1 && euler < 0)
-    return `${cell}: a wall of genus ${1 - euler} between two mazes`;
+  // Balls have Euler number 1, and every handle takes 1 away.
+  const bodies = (n: number, ball: string, body: string) =>
+    n === euler
+      ? `${cell}: ${some(n, ball)}`
+      : `${cell}: ${some(n, body)} with ${some(n - euler, 'handle')}${n > 1 ? ' in all' : ''}`;
+  if (solid === 0 && hollows === 1) return bodies(pieces, 'separate ball', 'separate piece');
+  if (space === 0 && pieces === 1) return bodies(hollows, 'closed hollow', 'closed hollow');
   if (pieces === 1 && hollows === 1 && euler === 0)
-    return `${cell}: ${data.solidWays[fill] === 1 ? 'a column' : 'a sheet'} without end`;
+    return `${cell}: a ${['column', 'sheet', 'tunnel'][solid - 1]} without end`;
+  // The wall is connected, as one side of it runs on in all directions.
+  if (pieces === 1 && hollows === 1 && Math.max(solid, space) === 3)
+    return `${cell}: a wall of genus ${1 - euler} between two mazes`;
   const number = String(2 * euler).replace('-', '−');
   return `${cell}: ${some(pieces, 'piece')} and ${some(hollows, 'hollow')}, the wall with Euler number ${number}`;
 }
@@ -168,7 +175,7 @@ export function facts(data: Sponge, spec: AlgebraSpec): Fact[] {
     });
   if (data.kind === 'character' && data.module === 0 && data.least < -spec.rank + 1e-5)
     out.push({
-      title: `Least value ${valueText(data.least)}`,
+      title: `Least value ${valueText(data.least, data)}`,
       body: 'minus the rank: the adjoint character is never less on the whole group (Serre), and this torus already holds an element where it is attained',
     });
   return out;
