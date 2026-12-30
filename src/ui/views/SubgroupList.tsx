@@ -1,6 +1,6 @@
 import type { AlgebraInfo, Subgroup } from '../../engine/api';
 import { orbitColour } from '../../theme';
-import { bondLabel, rootString } from '../format';
+import { alpha, bondLabel, rootString } from '../format';
 import { coxeterSymbol } from './coxeterSymbol';
 import styles from './SubgroupList.module.css';
 
@@ -23,7 +23,7 @@ export function SubgroupList({
   selected: number;
   onSelect: (index: number) => void;
 }) {
-  // From n = 2 on, a group using the newest tail root spans a plane that g^{+(n−1)} lacks.
+  // From n = 2 on: the simple root at the end of the tail, which g^{+(n−1)} lacks.
   const newest =
     info.kind === 'lorentzian' && info.labels.at(-1) !== '-1' ? info.labels.length - 1 : -1;
   return (
@@ -54,9 +54,9 @@ export function SubgroupList({
               {newest >= 0 && g.roots.some((r) => r[newest] !== 0) && (
                 <span
                   className={styles.tag}
-                  title="Uses the newest tail root: a plane the previous algebra lacks"
+                  title="One of its roots contains the end of the tail. Groups of the same kind can occur with a shorter tail too"
                 >
-                  new at n = {info.labels.at(-1)!.slice(1)}
+                  uses {alpha(info.labels[newest])}
                 </span>
               )}
             </span>
