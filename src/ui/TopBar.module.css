@@ -49,6 +49,11 @@
   white-space: nowrap;
 }
 
+/* The link stands in the sidebar, where that is in view. */
+.learn {
+  display: none;
+}
+
 .tabs {
   display: flex;
   gap: 2px;
@@ -93,8 +98,8 @@
   }
 }
 
-/* Beside the sidebar on a narrow window: the class and aliases are in the sidebar too. */
-@media (min-width: 861px) and (max-width: 1023px) {
+/* On a narrow window there is no room for the class and the aliases, which are in the sidebar too. */
+@media (min-width: 641px) and (max-width: 1023px) {
   .kind,
   .alias {
     display: none;
@@ -102,7 +107,8 @@
 }
 
 @media (max-width: 860px) {
-  .menu {
+  .menu,
+  .learn {
     display: block;
   }
 }

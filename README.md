@@ -17,6 +17,10 @@ This work grows out of the earlier project,
 
 **Live version:** https://samwhittington.github.io/Extended-Kac-Moody-Atlas/
 
+**Learn:** https://samwhittington.github.io/Extended-Kac-Moody-Atlas/learn/ is an interactive guide to all the
+mathematics that the atlas shows. It starts without any prerequisites, and has the graduate mathematics in
+boxes that fold out.
+
 ## What it shows
 
 Pick an algebra in the sidebar (type, rank, extension, twist) and switch between the views.
@@ -138,6 +142,7 @@ it:
   [The lattice sky](docs/sky.md), [Knotted cosmologies](docs/cosmologies.md),
   [Monodromy surfaces](docs/monodromy.md), [Potential landscape](docs/landscape.md),
   [Complex time](docs/time.md), [Lehmer's map](docs/lehmer.md)
+- [The guide](docs/guide.md) at `/learn/`
 - [Architecture, testing and deployment](docs/architecture.md)
 
 ## Licence

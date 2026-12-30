@@ -1,6 +1,7 @@
 import type { AlgebraInfo, AlgebraSpec } from '../engine/api';
 import { algebraName, subscript } from './format';
 import type { View } from './state';
+import { LearnLink } from './LearnLink';
 import styles from './TopBar.module.css';
 import { ViewGallery } from './ViewGallery';
 import { ViewIcon } from './ViewIcon';
@@ -53,6 +54,9 @@ export function TopBar({
           </span>
         ))}
         {info && <span className={styles.kind}>{KIND[info.kind]}</span>}
+      </div>
+      <div className={styles.learn}>
+        <LearnLink />
       </div>
       <nav className={styles.tabs} aria-label="Views">
         {TABS.map(({ view: v, label, title, icon }) => (

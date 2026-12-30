@@ -2,6 +2,7 @@ import type { AlgebraInfo, AlgebraSpec } from '../../engine/api';
 import { AlgebraPicker } from './AlgebraPicker';
 import { CartanMatrix } from './CartanMatrix';
 import { DynkinDiagram } from './DynkinDiagram';
+import { LearnLink } from '../LearnLink';
 import { Facts } from './Facts';
 import styles from './sidebar.module.css';
 
@@ -21,6 +22,7 @@ export function Sidebar({
       <header className={styles.brand}>
         <img src="./favicon.svg" alt="" width={22} height={22} />
         <span>Kac–Moody Atlas</span>
+        <LearnLink />
         <button
           type="button"
           className={styles.close}

@@ -14,6 +14,7 @@ src/
   worker/       the engine in a Web Worker, with a typed protocol
   render/       three.js renderers, independent of React
   ui/           React interface: state and URL, sidebar, views and panels
+  guide/        the teaching pages at /learn/, see guide.md
   math/         isometries and functions shared by the engine and the renderers
   spec.ts       the catalogue of algebras: names, ranks, labels
 ```

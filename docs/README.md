@@ -29,6 +29,7 @@ Technical notes on what the Kac-Moody Atlas computes and draws, and how.
 | [Potential landscape](landscape.md)        | Inverse-square sums over real roots, their least values, a ball in them    |
 | [Complex time](time.md)                    | The Toda chain in the plane of complex times, tau functions, resonances    |
 | [Lehmer’s map](lehmer.md)                  | The Coxeter element of $E_m$ as a map of a blown-up plane, its entropy     |
+| [The guide](guide.md)                      | The teaching pages at `/learn/`: how they are written, drawn and tested    |
 | [Architecture](architecture.md)            | Code layout, the engine contract, testing and deployment                   |
 
 Section, proposition, table and figure numbers refer to the paper _Weyl orbits, Coxeter-Salem
