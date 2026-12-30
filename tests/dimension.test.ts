@@ -72,6 +72,18 @@ group('the Hausdorff dimension of limit sets', () => {
     expect(ofGroup('A1+1', '(∞, ∞, ‖1.92)', 3).value).toBeCloseTo(hecke, 5);
   });
 
+  // By the transfer operator of z ↦ r²/(z + n) over the lattice of the cusp.
+  it.each([
+    ['‖1.57', 1.11213],
+    ['‖0.96', 1.27999],
+  ])('with a cusp of rank 2, over which a mirror stands apart by %s', (apart, dimension) => {
+    const found = ofGroup('A2+1', `{2, 2, 3, 3, 3, ${apart}}`);
+    expect(Math.abs(found.value - dimension)).toBeLessThan(0.02);
+    // What is shown is off by one in its last decimal at most.
+    const shown = Number(found.value.toFixed(found.digits));
+    expect(Math.abs(shown - dimension)).toBeLessThan(10 ** -found.digits);
+  });
+
   it('falls as three mirrors move apart', () => {
     const apart = (p: number) => limitDimension(gram(3, { '01': -p, '02': -p, '12': -p }))!.value;
     const [near, mid, far] = [3, 4, 6].map(apart);

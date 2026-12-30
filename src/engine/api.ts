@@ -825,8 +825,9 @@ export interface ClusterFan {
   /** Where to look: the middle of what the cones leave uncovered, or beside the chamber. */
   focus: Float64Array;
   /**
-   * q in x0² = q (x1² + x2²), the boundary of the Tits cone (the union of the chambers) and of its
-   * negative; 0 for affine slices, where it is a plane, and null for finite ones, which have none.
+   * q in x0² = q (x1² + x2²), the light cone; 0 for affine slices, where it is a plane, and null for
+   * finite ones, which have none. If the chamber has finite area it bounds the Tits cone, the union of
+   * the chambers, and its negative.
    */
   boundary: number | null;
   /** The Coxeter element of the orientation: the order in which its reflections are taken. */
@@ -1422,7 +1423,7 @@ export interface ComplexTime {
 /**
  * The balance of the Toda chain in which every exponential has a double pole at the same t₀,
  *
- *   e^{u_i} ≈ −(α_i, α_i) d_i / (t − t₀)²,   Σ_i d_i α_i = the Weyl vector, (Σ_i d_i α_i, α_j) = 1.
+ *   e^{u_i} ≈ −(α_i, α_i) d_i / (t − t₀)²,   Σ_i d_i α_i = the Weyl vector of the dual algebra, (Σ_i d_i α_i, α_j) = 1.
  *
  * Free constants enter it with the powers r of t − t₀ for which r(r − 1) is an eigenvalue of
  * 2 diag(d) K, where K_ij = (α_i, α_j).
@@ -1503,8 +1504,8 @@ export interface Engine {
   geode(spec: AlgebraSpec, generators: number[][]): Geode;
   enamel(spec: AlgebraSpec, generators: number[][]): Enamel;
   /**
-   * The Hausdorff dimension of the limit set of a Lorentzian group, and how many of its decimals are
-   * sure; null where its automaton is too large.
+   * The Hausdorff dimension of the limit set of a Lorentzian group, and how many of its decimals to
+   * show, of which the last may be off by one; null where its automaton is too large.
    */
   limitDimension(
     spec: AlgebraSpec,

@@ -11,13 +11,13 @@ const PIECES = 1200;
 const SMALLEST = 0.002;
 /** With a cusp of rank 2 also into pieces so many times as small, … */
 const FINER = 4;
-/** … of whose distance from the value found this share is in doubt. */
+/** … of whose distance from the value found about this share is in doubt. */
 const DOUBT = 0.15;
 /** Room for so many pieces, and four times as many nodes of their tree. */
 const MOST = 40_000;
 const ETA = [-1, 1, 1, 1];
 
-/** A dimension, and how many of its decimals are sure. */
+/** A dimension, and how many of its decimals to show; with a cusp of rank 2 the last may be off by one. */
 export type LimitDimension = NonNullable<ReturnType<Engine['limitDimension']>>;
 
 /**
@@ -55,9 +55,16 @@ export function limitDimension(g: RootGram): LimitDimension | null {
   if (cusps.length === lines.length) return { value: rough.at, digits: 4 };
   if (!tree.refine(FINER)) return null;
   const fine = zero(tree.radius(lines.length > 0), rough.at, rough.slope);
-  const step = (fine.at - rough.at) / (FINER ** Math.max(fine.at - 1, 0.05) - 1);
-  const digits = Math.floor(-Math.log10(2 * DOUBT * Math.abs(step)));
-  return { value: fine.at + step, digits: Math.min(4, Math.max(0, digits)) };
+  // With δ itself in the exponent, not the values found on the way: δ is where the two sides agree.
+  const left = (x: number) => (fine.at - rough.at) / (FINER ** (x - 1) - 1);
+  let [low, high] = [Math.max(1, fine.at), 2];
+  for (let n = 0; n < 40; n++) {
+    const x = (low + high) / 2;
+    if (fine.at + left(x) > x) low = x;
+    else high = x;
+  }
+  const digits = Math.floor(-Math.log10(2 * DOUBT * Math.abs(high - fine.at)));
+  return { value: high, digits: Math.min(4, Math.max(0, digits)) };
 }
 
 /**
