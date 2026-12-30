@@ -39,12 +39,12 @@ export function coxeterAxis(
   const start = eta.map((_, k) => (k === 0 ? 1 : 0));
   const [rough, lambda] = fixedPoint(w, start);
   if (lambda < 1 + 1e-9) throw new RangeError('w has no axis: the group is not hyperbolic');
-  // Columns of w; the ends to full precision by inverse iteration at λ and 1/λ.
-  const columns = eta.map((_, k) => w(eta.map((_, i) => (i === k ? 1 : 0))));
-  const matrix = eta.map((_, i) => columns.map((col) => col[i]));
+  // The ends to full precision by inverse iteration, each at the eigenvalue λ of w or of w⁻¹: beside
+  // entries as large as λ the eigenvalue 1/λ would be lost.
+  const matrix = matrixOf(w, n);
   const plus = refine(matrix, lambda, rough);
-  const minus = refine(matrix, 1 / lambda, fixedPoint(wInv, start)[0]);
-  const trace = columns.reduce((s, col, k) => s + col[k], 0);
+  const minus = refine(matrixOf(wInv, n), lambda, fixedPoint(wInv, start)[0]);
+  const trace = matrix.reduce((s, row, k) => s + row[k], 0);
   // Rank 4: eigenvalues λ, 1/λ, e^{±iθ}, so tr w = λ + 1/λ + 2 cos θ.
   const turn =
     n === 4 ? Math.acos(Math.max(-1, Math.min(1, (trace - lambda - 1 / lambda) / 2))) : null;
@@ -112,6 +112,13 @@ function fixedPoint(f: (x: Vec) => Vec, start: Vec): [Vec, number] {
     if (moved < 1e-15) break;
   }
   return [x[0] < 0 ? x.map((c) => -c) : x, value];
+}
+
+/** The matrix of a linear map of n coordinates. */
+function matrixOf(f: (x: Vec) => Vec, n: number): number[][] {
+  const unit = Array.from({ length: n }, (_, k) => k);
+  const columns = unit.map((k) => f(unit.map((i) => (i === k ? 1 : 0))));
+  return unit.map((i) => columns.map((col) => col[i]));
 }
 
 /** Inverse iteration: the eigenvector of m for the eigenvalue μ, from a close approximation. */

@@ -23,6 +23,17 @@ function check(axis: CoxeterAxis, d: number) {
 }
 
 group('the axis of the Coxeter element (Sect. 6.5)', () => {
+  it('is found for every slice of AE3, however far its Coxeter element stretches', () => {
+    const slices = engine.subgroups(spec('A1+1'), 3).filter((g) => g.geometry === 'hyperbolic');
+    for (const g of slices) {
+      const axis = engine.coxeterAxis(spec('A1+1'), g.roots, { base: 0, steps: 1 });
+      check(axis, 3);
+      // The eigenvalues are λ, 1/λ and −1, and the trace of w is a whole number.
+      const sum = axis.lambda + 1 / axis.lambda;
+      expect(sum).toBeCloseTo(Math.round(sum), 7);
+    }
+  });
+
   it.each([
     ['A1+1', 3],
     ['A1+2', 4],
