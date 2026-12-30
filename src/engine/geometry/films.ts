@@ -135,12 +135,16 @@ function component(m: number[][], k: number, less: number): number[] {
 }
 
 /**
- * The points where edges of the foam of wall k meet, each as the generator that does not fix it.
+ * The points of the space where edges of the foam of wall k meet, each as the generator that does not
+ * fix it: the others generate a finite group, or their mirrors meet at infinity or not at all.
  * Three generators of a finite group fix two opposite points of the 3-sphere all together: −1.
  */
 function corners(m: number[][], k: number, round: boolean): number[] {
   const left = round && m.length === 3 ? [-1] : m.flatMap((_, j) => (j === k ? [] : [j]));
-  return left.filter((j) => component(m, k, j).length === 3);
+  const others = (j: number) => m.flatMap((_, i) => (i === j ? [] : [i]));
+  return left.filter(
+    (j) => component(m, k, j).length === 3 && Number.isFinite(groupOrder(m, others(j))),
+  );
 }
 
 /** Whether these corners are all those of soap films: of type A3, k at an end. */

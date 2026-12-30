@@ -179,6 +179,8 @@ group('foams', () => {
     };
     for (const name of ['A2', 'A3', 'A4', 'D4', 'B4', 'E8', 'A2+0', 'G2+1', 'E8+1'])
       expect(law(name), name).toBe(true);
+    // All corners lie at infinity.
+    expect(law('A2+1', '{3, 3, 3, 3, 3, 3}')).toBe(true);
     // Four at an edge; eight edges at a corner of the 24-cell and at some of a rhombic
     // dodecahedron; no edge at all.
     for (const name of ['B2', 'C3+0', 'F4', 'A3+0', 'A1', 'A1+0'])
