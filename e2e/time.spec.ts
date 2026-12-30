@@ -121,23 +121,32 @@ test('drag, enlarge without end, and come back to the same picture', async ({ pa
   none(errors);
 });
 
-/** The share of the clear part of the picture that is not dark. */
+/** The share of the clear part where the canvas shows something: the page behind it is not black. */
 async function lit(page: Page): Promise<number> {
-  const png = await picture(page);
-  return page.evaluate(async (data) => {
-    const image = new Image();
-    image.src = `data:image/png;base64,${data}`;
-    await image.decode();
-    const c = document.createElement('canvas');
-    [c.width, c.height] = [image.width, image.height];
-    const g = c.getContext('2d')!;
-    g.drawImage(image, 0, 0);
-    const { data: rgba } = g.getImageData(0, 0, c.width, c.height);
-    let bright = 0;
-    for (let i = 0; i < rgba.length; i += 4)
-      if (rgba[i] + rgba[i + 1] + rgba[i + 2] > 150) bright++;
-    return (4 * bright) / rgba.length;
-  }, png.toString('base64'));
+  const fade = (to: string) => canvas(page).evaluate((el, o) => (el.style.opacity = o), to);
+  const shown = await picture(page);
+  await fade('0');
+  const bare = await picture(page);
+  await fade('');
+  return page.evaluate(
+    async (pngs) => {
+      const [a, b] = await Promise.all(
+        pngs.map(async (png) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${png}`;
+          await image.decode();
+          const g = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+          g.drawImage(image, 0, 0);
+          return g.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      const apart = (i: number) => [0, 1, 2].reduce((d, k) => d + Math.abs(a[i + k] - b[i + k]), 0);
+      let count = 0;
+      for (let i = 0; i < a.length; i += 4) if (apart(i) > 12) count++;
+      return (4 * count) / a.length;
+    },
+    [shown, bare].map((png) => png.toString('base64')),
+  );
 }
 
 test('the picture cannot be lost in the dark beyond its edge', async ({ page }) => {
