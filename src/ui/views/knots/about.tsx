@@ -8,9 +8,9 @@ export const ABOUT_KNOTS = (
     </p>
     <p>
       For a finite algebra w turns the planes by m/h of a turn, one for each exponent m, so every
-      strand closes up into a torus knot. An affine one adds a direction in which orbits climb
-      towards the null root δ, and an extended one a direction that w stretches by λ, along which
-      they run for ever towards the light cone.
+      strand closes up into a torus knot or a circle. An affine one adds a direction in which orbits
+      climb along the null root δ, and an extended one a direction that w stretches by λ, along
+      which they run for ever towards the light cone.
     </p>
   </>
 );

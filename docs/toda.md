@@ -48,7 +48,7 @@ $$\Box u_j = -\sum_i (\alpha_i, \alpha_j)\, n_i\, (e^{u_i} - 1).$$
 
 Most of the products vanish, so a step is cheap even for 23 fields. The graphics card holds the
 fields in floating-point textures and steps them by the leapfrog, with $\Delta t = 0.4\,\Delta x$ and
-the nine-point Laplacian, whose error is the same in all directions. The shaders are written out
+the nine-point Laplacian, whose leading error is the same in all directions. The shaders are written out
 for the algebra chosen. The size of the cells is set by timing a few steps, and a machine that
 falls behind shows slower waves rather than fewer frames. A margin outside the picture absorbs
 what reaches it.

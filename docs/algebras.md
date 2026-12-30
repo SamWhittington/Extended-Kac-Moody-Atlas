@@ -15,7 +15,8 @@ Spectrum view of $E_{10}$.
 
 ## Construction
 
-Simple roots are numbered as in Bourbaki and listed in the order
+Simple roots are numbered as in Bourbaki (the heads of $E_6^{(2)}$ and $D_4^{(3)}$ from the other end) and
+listed in the order
 
 $$\alpha_1, \dots, \alpha_r,\ \alpha_0,\ \alpha_{-1}, \dots, \alpha_{-n}.$$
 
@@ -24,7 +25,7 @@ $\delta$ the null root. The $n$-extension (Fring and Whittington) attaches a pat
 joined by single bonds, to $\alpha_0$.
 
 The symmetric Gram matrix is stored exactly as integers, $(\alpha_i, \alpha_j) =
-B_{ij}/\mathrm{den}$, with long roots of squared length 2. The generalised Cartan matrix is
+B_{ij}/\mathrm{den}$, with $\alpha_0$, or for a finite algebra the long roots, of squared length 2. The generalised Cartan matrix is
 $a_{ij} = 2(\alpha_i, \alpha_j)/(\alpha_i, \alpha_i)$. Every entry is checked to be an integer
 when the algebra is built.
 
@@ -42,7 +43,7 @@ is replaced by $\delta - \alpha_0$.
   $\delta - \alpha_0 = 2(\alpha_1 + \dots + \alpha_\ell)$ is twice a short root.
 
 Transposition conjugates every Coxeter element by a diagonal matrix, so a twisted tower has the
-same Coxeter polynomials as its partner (Sect. 9). $A_{2\ell}^{(2)}$ shares its spectra with
+same Coxeter polynomials as its partner. $A_{2\ell}^{(2)}$ shares its spectra with
 $C_\ell$ (with $A_1$ for $\ell = 1$).
 
 ## Sidebar facts
@@ -53,12 +54,12 @@ dimension $r + n$.
 
 **Weyl orbits.** Two simple roots are conjugate under $W$ exactly when a path of single bonds
 joins them. The number of orbits on the real roots is therefore the number of components of the
-single-bond skeleton, and it does not depend on $n$ (Sect. 4.1, Table 2). For $A_1$, $B_2$ and
+single-bond skeleton, and it does not depend on $n$. For $A_1$, $B_2$ and
 $C_r$ the long roots split into two orbits. The invariant that separates them is the parity of
 the $\alpha_L^\vee$-coefficient of $\beta^\vee$. Hovering a root in the Root system view shows
 its parity.
 
-**Root lattice (Sect. 3).** In the basis $\delta = \alpha_0 + \theta$,
+**Root lattice.** In the basis $\delta = \alpha_0 + \theta$,
 $\bar k = -\alpha_{-1} - \delta$, $\gamma = \alpha_{-2} - \delta$ the Gram matrix is block
 diagonal:
 

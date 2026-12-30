@@ -35,7 +35,7 @@ Near a time $t_0$ at which every exponential has a double pole
 
 $$e^{u_i} \approx -\frac{(\alpha_i, \alpha_i)\, d_i}{(t - t_0)^2}, \qquad \sum_i d_i (\alpha_i, \alpha_j) = 1,$$
 
-where the $d_i$ are the coefficients of the Weyl vector. Free constants enter with the powers $r$ of $t - t_0$ for which
+where the $d_i$ are the coefficients of the Weyl vector of the dual algebra. Free constants enter with the powers $r$ of $t - t_0$ for which
 $r(r - 1)$ is an eigenvalue of $2\,\mathrm{diag}(d)K$, with $K_{ij} = (\alpha_i, \alpha_j)$: the _resonances_ of the Painlevé analysis.
 The panel lists one of $r$ and $1 - r$ for each eigenvalue.
 
@@ -48,11 +48,11 @@ The panel lists one of $r$ and $1 - r$ for each eigenvalue.
 The statements about the signs are proved in _The timelike mode of Lorentzian Toda field theories_
 (forthcoming).
 
-**The ends of real time.** When all $d_i < 0$ the leading terms are positive for real $t$, and the numbers show that the
-real solution ends in this way: the ratios of the exponentials tend to those of the $(\alpha_i, \alpha_i) d_i$. What is left
-over dies out as $|t - t_0|^{1/2}$, oscillating in $\log |t - t_0|$. So $t_0$ is a branch point. In a direction at
+**The ends of real time.** When all $d_i < 0$ the leading terms are positive for real $t$, and the numbers show that a
+real solution that ends does so in this way: the ratios of the exponentials tend to those of the $(\alpha_i, \alpha_i) d_i$. What is left
+over dies out as $|t - t_0|^{1/2}$, oscillating in $\log |t - t_0|$. So $t_0$ is in general a branch point. In a direction at
 an angle $\theta$ to the real axis the oscillation grows as $e^{\beta \theta}$, and the poles begin where it is no longer small:
-at $\theta \approx \log(1/|t - t_0|)/2\beta$ and a constant. This is the wedge of darkness behind the end of the line. It
+at $\theta \approx \log(1/|t - t_0|)/2\beta$ and a constant, with the largest $\beta$. This is the wedge of darkness behind the end of the line. It
 closes slowly as one zooms in. For $AE_3$, at $10^{-9}$ of the first picture, one can go all the way round, and the two
 sides meet behind $t_0$ in a cut, where they differ.
 
@@ -109,5 +109,5 @@ shorter series and fewer squares.
 - That the squares cover the window once, that nothing is left out amid the picture over many starts, and that
   neighbours agree on their sides, also when enlarged; and a square with a pole in the middle.
 - The resonances against the degrees in Bourbaki's tables and the range given for $E_{10}$ in the paper, and
-  that all $d_i < 0$ exactly while $n(n - 1) < 2h$.
+  that for nine heads of rank at most 8 all $d_i < 0$ exactly while $n(n - 1) < 2h$.
 $$

@@ -353,17 +353,17 @@ test('the cosmological billiard of AE3 (Sect. 10)', async ({ page }) => {
   await controls.getByText('Billiard').click();
   await expect(page.getByText(/^40 bounces: /)).toBeVisible();
   await expect(
-    page.getByText(/^u = \d+\.\d{4} = \[\d+; .*\]: its turns across the Farey tessellation$/),
+    page.getByText(/^u = \d+\.\d{4} = \[\d+; .*\]: the lengths of the eras$/),
   ).toBeVisible();
   await controls.getByRole('slider', { name: 'Direction' }).fill('200');
   await controls.getByRole('slider', { name: 'Bounces' }).fill('120');
   await expect(page.getByText(/^120 bounces: /)).toBeVisible();
-  // Along the axis of w: periodic, and u = φ − 1 = [0; 1, 1, 1, 1, …].
+  // Along the axis of w: periodic, with u = φ = [1; 1, 1, 1, 1, …], an epoch in each era.
   await controls.getByRole('button', { name: 'Coxeter axis', exact: true }).click();
   await expect(
-    page.getByText('u = 0.6180 = [0; 1, 1, 1, 1, …]: its turns across the Farey tessellation'),
+    page.getByText('u = 1.6180 = [1; 1, 1, 1, 1, …]: the lengths of the eras'),
   ).toBeVisible();
-  await expect(page.getByText(/bounces: s₁ · s₋₁ · s₀s₁ · s₋₁ · s₀s₁ · s₋₁ ·/)).toBeVisible();
+  await expect(page.getByText(/bounces: s₁s₋₁s₀ · s₁s₋₁s₀ · s₁s₋₁s₀ ·/)).toBeVisible();
   // In the root graph, the walk of the roots w_k⁻¹ β.
   await controls.getByRole('button', { name: 'Centre', exact: true }).click();
   await controls.getByRole('button', { name: 'Root graph', exact: true }).click();
@@ -420,7 +420,7 @@ test('the Billiard view: the table, its controls and what Sect. 10 says', async 
   ).toBeVisible();
   await expect(
     controls.getByText(
-      /the walls of α₁ … α₈, α₀ meet at the ideal vertex \[δ\], whose stabiliser is W\(E₈⁽¹⁾\): a trajectory inside it wanders in 8 directions/,
+      /the walls of α₁ … α₈, α₀ meet at the ideal vertex \[δ\], whose stabiliser is W\(E₈⁽¹⁾\)$/,
     ),
   ).toBeVisible();
   await controls.getByRole('slider', { name: 'Bounces' }).fill('90');
@@ -433,9 +433,7 @@ test('the Billiard view: the table, its controls and what Sect. 10 says', async 
   await expect(controls.getByText('AE₃: pure gravity in 4 dimensions')).toBeVisible();
   await expect(controls.getByText(/two have roots of the same length/)).toBeVisible();
   await page.goto('/#A2+2/billiard');
-  await expect(
-    controls.getByText(/α₁, α₂, α₀, α₋₂ meet .* W\(A₂⁽¹⁾\) × W\(A₁\): .* 2 directions/),
-  ).toBeVisible();
+  await expect(controls.getByText(/α₁, α₂, α₀, α₋₂ meet .* W\(A₂⁽¹⁾\) × W\(A₁\)$/)).toBeVisible();
   await expect(controls.getByText('A loop round the tube')).toBeVisible();
   // No billiard for a finite algebra.
   await page.goto('/#E8/billiard');
@@ -501,9 +499,7 @@ test('blocks, sheets and trees (Props. 4.2–4.4, Fig. 3)', async ({ page }) => 
     .click();
   await controls.getByRole('button', { name: 'Free sheet' }).click();
   await expect(
-    page.getByText(
-      'Free orbit (Prop. 4.2) of β = 12α₁ + 9α₂ + 7α₀ + 6α₋₁, level 6: the tiling 4.6.12',
-    ),
+    page.getByText('Free orbit of β = 12α₁ + 9α₂ + 7α₀ + 6α₋₁, level 6: the tiling 4.6.12'),
   ).toBeVisible();
   // (c) The tube of A2+1 and its winding cycle.
   await page.goto('/#A2+1/disk?mode=graph');
@@ -512,12 +508,10 @@ test('blocks, sheets and trees (Props. 4.2–4.4, Fig. 3)', async ({ page }) => 
     .filter({ hasText: 'Euclidean' })
     .filter({ hasText: 'parabolic' })
     .click();
-  await expect(
-    page.getByText('Vermilion: the winding cycle (Prop. 4.3), once round the tube'),
-  ).toBeVisible();
+  await expect(page.getByText('Vermilion: the winding cycle, once round the tube')).toBeVisible();
   await page.goto('/#A3+1/roots?layout=force2d&depth=8&signed=false&edges=reflections');
   await expect(
-    page.getByText('Vermilion: the winding cycle (Prop. 4.3), which no polygons fill'),
+    page.getByText('Vermilion: the winding cycle, which no polygons fill'),
   ).toBeVisible();
   // (a) The tree of blocks of A1+2: off until asked for, dismissed by its own button.
   await page.goto('/#A1+2/roots?layout=force2d&depth=11&signed=false&edges=reflections');
@@ -526,9 +520,7 @@ test('blocks, sheets and trees (Props. 4.2–4.4, Fig. 3)', async ({ page }) => 
   await expect(caption).toHaveCount(0);
   await controls.getByText('Tree of blocks').click();
   await expect(
-    page.getByText(
-      /^Tree of blocks: \d+ orbits of W\(A₁ × A₂\) and W\(A₃\), a tree \(Prop\. 4\.4\)$/,
-    ),
+    page.getByText(/^Tree of blocks: \d+ orbits of W\(A₁ × A₂\) and W\(A₃\), a tree$/),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Hide the tree of blocks' }).click();
   await expect(caption).toHaveCount(0);

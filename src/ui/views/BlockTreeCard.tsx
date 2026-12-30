@@ -103,7 +103,7 @@ export function BlockTreeCard({
       </svg>
       <figcaption>
         Tree of blocks: {count} orbits of W(A₁ × A{sub(n)}) and W(A{sub(n + 1)})
-        {tree.tree ? ', a tree (Prop. 4.4)' : ', not a tree: this should not happen'}
+        {tree.tree ? ', a tree' : ', not a tree: this should not happen'}
       </figcaption>
     </figure>
   );

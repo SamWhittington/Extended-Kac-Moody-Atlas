@@ -6,6 +6,7 @@ import { modularFrame } from '../src/engine/geometry/billiard';
 import { realiseTriangle } from '../src/engine/geometry/disk';
 import { rootGram } from '../src/engine/geometry/gram';
 import { parseSpec } from '../src/spec';
+import { billiardText } from '../src/ui/views/diskText';
 
 const engine = createEngine();
 const spec = (name: string): AlgebraSpec => parseSpec(name)!;
@@ -282,6 +283,43 @@ group('billiards on other tables', () => {
     expect(ends).toContain('infinity');
   });
 
+  it('through a corner of 60° the ball goes as it does close by on either side', () => {
+    const run = (angle: number) =>
+      engine.billiard(spec('A1+1'), AE3, { start: 'centre', angle, bounces: 6, base: 0 });
+    const { m } = realiseTriangle(rootGram(buildAlgebra(spec('A1+1')), AE3));
+    const [, x, y] = vec(run(0).chamber, m.indexOf(3));
+    const [left, into, right_] = [-1e-7, 0, 1e-7].map((d) => run(Math.atan2(y, x) + d));
+    expect(into.walls.slice(0, 3)).toEqual(
+      Uint8Array.of(into.walls[0], into.walls[1], into.walls[0]),
+    );
+    // Three bounces in the corner, then the same wall at nearly the same place.
+    for (const b of [left, right_])
+      vec(into.folded, 3).forEach((c, k) => expect(c).toBeCloseTo(vec(b.folded, 3)[k], 4));
+  });
+
+  it('the eras in the word of the walls are as long as the terms of the continued fraction say', () => {
+    for (let a = 1; a < 360; a += 7) {
+      const angle = (a * Math.PI) / 180;
+      const b = engine.billiard(spec('A1+1'), AE3, {
+        start: 'centre',
+        angle,
+        bounces: 60,
+        base: 0,
+      });
+      const lines = billiardText(b, ['a', 'b', 'c'], 0);
+      const wall = 'abc'[b.modular!.farey];
+      const eras = lines[0]
+        .replace(/^.*: |…$/g, '')
+        .split(' · ')
+        .slice(0, -1);
+      const terms = lines
+        .find((l) => l.startsWith('u ='))!
+        .match(/\[(.*), …\]/)![1]
+        .split(/[;,] /);
+      eras.slice(0, 5).forEach((e, k) => expect(e.split(wall).length - 1).toBe(Number(terms[k])));
+    }
+  });
+
   it('a compact table never lets the ball out', () => {
     const compact = engine.subgroups(spec('G2+1'), 3).find((g) => g.volume === 'compact')!;
     for (let a = 0; a < 360; a += 20) {
@@ -291,8 +329,8 @@ group('billiards on other tables', () => {
         bounces: 150,
         base: 0,
       });
-      expect(b.end === null || b.end === 'corner').toBe(true);
-      if (b.end === null) expect(b.walls.length).toBeGreaterThanOrEqual(150);
+      expect(b.end).toBeNull();
+      expect(b.walls.length).toBeGreaterThanOrEqual(150);
     }
   });
 });

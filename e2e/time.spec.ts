@@ -25,7 +25,11 @@ test('every kind of algebra has its solution, and what is said of it is so', asy
     ['A1+0', ever, 'Theta functions', 'repeats itself in two directions', 'No resonances'],
     ['D4(3)+0', ever, 'Theta functions'],
     ['A1+1', 'from t = −5.8466 to 4.3769', 'Resonances 2, ½ ± 3.01i, ½ ± 6.20i', 'not been proved'],
-    ['A2+3', 'The solution lasts from t = −5.', 'one coefficient of the Weyl vector vanishes'],
+    [
+      'A2+3',
+      'The solution lasts from t = −5.',
+      'one coefficient of the Weyl vector of the dual algebra vanishes',
+    ],
     ['A2(2)+1', 'The solution lasts from t = −5.7842 to 3.9807', '½ ± 3.43i, ½ ± 6.46i'],
     ['E8+1', 'The solution lasts from t = −23.6218 to 42.2941', '…, ½ ± 38.82i'],
     ['A12+10', 'The solution lasts from t = −7.3198 to 6.1017', 'Where the poles crowd'],

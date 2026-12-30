@@ -61,7 +61,7 @@ export function facts(r: Resonances | null, spec: AlgebraSpec, info: AlgebraInfo
       {
         title: 'Theta functions',
         body:
-          `(δ, φ) is constant, as the starting velocity is chosen with (δ, φ′) = 0. The functions τᵢ(t) are then theta functions along a line` +
+          `(δ, φ) is constant, as the starting velocity is chosen with (δ, φ′) = 0. The functions τᵢ(t) are then theta functions along a line, up to simple factors` +
           (info.cartan.length === 2 ? ', and the picture repeats itself in two directions' : ''),
       },
       {
@@ -77,7 +77,7 @@ export function facts(r: Resonances | null, spec: AlgebraSpec, info: AlgebraInfo
         }
       : {
           title: 'No resonances',
-          body: 'one coefficient of the Weyl vector vanishes, so the exponentials cannot all have a double pole at the same time',
+          body: 'one coefficient of the Weyl vector of the dual algebra vanishes, so the exponentials cannot all have a double pole at the same time',
         },
     {
       title: 'Where the poles crowd',

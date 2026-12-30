@@ -92,17 +92,10 @@ export function billiard(alg: Algebra, roots: number[][], g: RootGram, q: Billia
     const hit = x.map((xi, k) => Math.cosh(s) * xi + Math.sinh(s) * v[k]);
     let tangent = x.map((xi, k) => Math.sinh(s) * xi + Math.cosh(s) * v[k]);
     const at = [0, 1, 2].filter((i) => ahead[i] - s < 1e-9);
-    // Into a corner of angle π/m: for m even the ball goes on into the opposite chamber, by
-    // the m reflections of the longest element of the dihedral group; for m odd it cannot.
-    let sequence = at;
-    if (at.length === 2) {
-      const m = t.m[3 - at[0] - at[1]];
-      if (m % 2 !== 0) {
-        end = 'corner';
-        break;
-      }
-      sequence = Array.from({ length: m }, (_, r) => at[r % 2]);
-    }
+    // Through a corner of angle π/m the ball goes on into the opposite chamber, by the m
+    // reflections of the longest element of the dihedral group: as it would close by on either side.
+    const m = at.length === 2 ? t.m[3 - at[0] - at[1]] : 0;
+    const sequence = m ? Array.from({ length: m }, (_, r) => at[r % 2]) : at;
     for (const i of sequence) {
       bounce(i, hit);
       tangent = reflect(i, tangent);

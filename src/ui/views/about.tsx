@@ -17,9 +17,9 @@ export const ABOUT = {
   disk: (
     <>
       <p>
-        Three roots generate a reflection group of the plane (a slice), drawn in the Poincaré disk
-        when the plane is hyperbolic. The list holds one slice of each kind, named by the angles π/m
-        between its mirrors (∞: parallel, ‖: they never meet).
+        Three roots generate a reflection group (a slice) of a sphere, a plane or a hyperbolic
+        plane, the last drawn in the Poincaré disk. The list holds up to 48 slices of different
+        kinds, named by the angles π/m between their mirrors (∞: parallel, ‖: they never meet).
       </p>
       <p>
         Pictures: the mirrors, the tiling, or the graph of one orbit of roots. The Coxeter axis is
@@ -30,13 +30,15 @@ export const ABOUT = {
   billiard: (
     <>
       <p>
-        Near a cosmological singularity, gravity behaves like a ball bouncing inside the Weyl
-        chamber of a Lorentzian algebra, off walls that are the mirrors of its simple roots.
+        As Belinskii, Khalatnikov and Lifshitz conjectured, gravity near a cosmological singularity
+        behaves at each point of space like a ball bouncing between walls. For many theories these
+        are the mirrors of the simple roots of a Lorentzian algebra, and the table is its Weyl
+        chamber.
       </p>
       <p>
         Here the table is the triangle of the chosen slice; for AE₃ = A₁⁺¹ it is the whole billiard
-        of four-dimensional gravity. The status lists the walls hit, and in the modular triangle the
-        eras of Belinskii, Khalatnikov and Lifshitz.
+        of pure gravity in four dimensions. The status lists the walls hit, and in the modular
+        triangle the lengths of the eras as a continued fraction.
       </p>
     </>
   ),
@@ -52,9 +54,9 @@ export const ABOUT = {
   spectrum: (
     <>
       <p>
-        The eigenvalues of the Coxeter element w along the tower g, ĝ, g⁺¹, g⁺², … Beyond the affine
-        member one eigenvalue λ exceeds 1, and every other eigenvalue but 1/λ lies on the unit
-        circle: λ is a Salem number or a quadratic Pisot number.
+        The eigenvalues of the Coxeter element w along the tower g⁺¹, g⁺², …, and those of g or ĝ if
+        you choose it. Beyond the affine member one eigenvalue λ exceeds 1, and every other
+        eigenvalue but 1/λ lies on the unit circle: λ is a Salem number or a quadratic Pisot number.
       </p>
       <p>Below: λₙ up the tower, rising to the limit λ∞.</p>
     </>

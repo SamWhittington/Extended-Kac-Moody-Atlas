@@ -9,9 +9,10 @@ export const ABOUT_PEARLS = (
     </p>
     <p>
       Lorentzian algebras have infinitely many null roots: the images of the null root δ of each
-      affine subalgebra of a slice. The pearls swell together until the first ones touch. With three
-      simple roots they form a string along a circle, that of the Ford circles for AE₃. An affine
-      algebra has one point at infinity: its pearl is cut open, with a ring for each multiple of δ.
+      affine subalgebra of a slice, and their multiples, which are left out. The pearls swell
+      together until the first ones touch. With three simple roots they form a string along a
+      circle, that of the Ford circles for AE₃. An affine algebra has one point at infinity: its
+      pearl is cut open, with a ring for each multiple of δ.
     </p>
   </>
 );

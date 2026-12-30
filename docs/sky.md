@@ -24,10 +24,10 @@ null roots of the cusps. The pearls are the same null roots seen from outside, a
 | Affine                    | a single star: the null roots are the multiples of $\delta$                   |
 | Finite                    | none: the form is positive                                                    |
 
-For $A_2^{+1}$ the null roots are $\pm\xi\xi^\dagger$ with $\xi = (p, q)$ a pair of Eisenstein integers without a common factor (Feingold, Kleinschmidt, Nicolai). An
+For $A_2^{+1}$ the root lattice is that of the Hermitian $2 \times 2$ matrices over the Eisenstein integers, with the norm $-2\det$ (Feingold, Kleinschmidt, Nicolai), and the primitive null roots are $\pm\xi\xi^\dagger$ with $\xi = (p, q)$ a pair without a common factor. An
 affine algebra has no timelike vector among its roots, so there the energy of $\delta$ is a choice.
 
-**Voids.** Two stars at the angle $\theta$ have $E E' (1 - \cos\theta) = -\langle \delta, \delta' \rangle$. Let $-g$ be the largest product of two different null roots, $-1$ for
+**Voids.** Two stars at the angle $\theta$ have $E E' (1 - \cos\theta) = -\langle \delta, \delta' \rangle$. Let $-g$ be the largest product of the null roots of two different stars, $-1$ for
 $A_2^{+1}$ and $AE_3$. Then
 
 $$2 \sin\tfrac\theta2 \ge \sqrt{\frac{2g}{E E'}},$$

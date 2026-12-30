@@ -3,7 +3,7 @@ import { algebraName, alpha, subscript } from '../format';
 import { FactList, type Fact } from './Chrome';
 
 /**
- * What Sect. 10 of the paper says of the billiard of g⁺ⁿ, computed for this algebra: the theory
+ * What is known of the billiard of g⁺ⁿ, computed for this algebra: the theory
  * it belongs to, the classes of walls, the periodic trajectory on the axis of w and its length
  * up the tower, and the cusp [δ] with its stabiliser.
  */
@@ -26,7 +26,7 @@ export function BilliardFacts({
   items.push({
     title: `${classes} class${classes === 1 ? '' : 'es'} of walls`,
     body:
-      `the Weyl orbits of real roots, the same at every level of the tower` +
+      `the Weyl orbits of real roots, the same at every length of the tail` +
       (info.parity !== null
         ? '; two have roots of the same length and no symmetry of the root system relates them'
         : ''),
@@ -53,16 +53,15 @@ export function BilliardFacts({
     title: 'The cusp [δ]',
     body:
       `the walls of ${head}, ${alpha('0')}${tail} meet at the ideal vertex [δ], whose stabiliser ` +
-      `is W(${algebraName({ ...spec, ext: 0 })})${n >= 2 ? ` × W(A${subscript(n - 1)})` : ''}: ` +
-      `a trajectory inside it wanders in ${r} direction${r === 1 ? '' : 's'}`,
+      `is W(${algebraName({ ...spec, ext: 0 })})${n >= 2 ? ` × W(A${subscript(n - 1)})` : ''}`,
   });
 
   if (spec.family === 'A' && !spec.twist && r >= 2)
     items.push({
       title: 'A loop round the tube',
       body:
-        'the A_r towers (r ≥ 2) alone have a non-contractible loop in their complex of polygons, ' +
-        'with holonomy p_γ in W(Âᵣ) (Prop. 4.3): see the root graph of α₁ in the Disk view',
+        'the reflection graph of the untwisted towers of A, from rank 2 on, has a loop that no ' +
+        'polygons fill, and no other does: it is vermilion in the graph of the Root system view',
     });
   return <FactList items={items} />;
 }
@@ -76,15 +75,15 @@ function names(a: number, b: number): string {
   return `${alpha(String(a))} … ${alpha(String(b))}`;
 }
 
-/** The theories whose billiards the paper names (Sects. 9 and 10). */
+/** The theory that the algebra belongs to, where one is known. */
 function physics(spec: AlgebraSpec, r: number): Fact | null {
   const { family, ext, twist } = spec;
   if (twist && ext === 1)
     return {
       title: 'A twisted over-extension',
       body:
-        'the billiard of a theory whose symmetry algebra is not split: the Coxeter element has the ' +
-        'spectrum of the untwisted partner, the walls and the lattice differ',
+        'the table is that of an untwisted over-extension, and so is the spectrum of the Coxeter ' +
+        'element; the lengths of the roots and the lattice differ',
     };
   if (twist) return null;
   if (family === 'E' && spec.rank === 8 && ext === 1)
@@ -95,7 +94,7 @@ function physics(spec: AlgebraSpec, r: number): Fact | null {
   if (family === 'E' && spec.rank === 8 && ext === 2)
     return {
       title: 'E₁₁: M-theory',
-      body: 'the very-extended E₁₁ organises the conjectured symmetries of M-theory',
+      body: 'the very extended E₁₁ is conjectured to be a symmetry of M-theory',
     };
   if (family === 'A' && ext === 1)
     return {

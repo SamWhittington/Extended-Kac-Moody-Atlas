@@ -33,9 +33,9 @@ The table is then a chamber of the convex core of the group.
 - **Packet.** A Gaussian packet written as a sum of the standing waves, each turning at its own
   frequency $\omega_n$, with $\omega^2 = E - 1/4$, $E$ or $E + 1/4$ on the hyperbolic plane, the
   Euclidean plane or the sphere. These are the frequencies in the radial time of the billiard
-  (the logarithm of the volume), and with them a packet moves at unit speed along the path of the
+  ($\log\rho$, where $\rho$ is proportional to minus the logarithm of the volume), and with them a packet moves at unit speed along the path of the
   ball. The tests follow both through several bounces. On the sphere all $\omega_n$ are halves of
-  odd numbers and the packet comes back whole after one turn. Its images in the three walls are
+  odd numbers and the packet comes back after one turn, with its sign turned round. Its images in the three walls are
   subtracted at the start so that it vanishes there.
 
 ## Computation

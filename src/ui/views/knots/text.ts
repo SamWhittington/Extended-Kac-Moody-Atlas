@@ -27,8 +27,20 @@ function turn(part: KnotPart): string {
   return part.fraction ? `${part.fraction.join('/')} of a turn` : degrees(part.turns);
 }
 
-const angles = (a: KnotPart, b: KnotPart) =>
-  turn(a).replace(b.fraction ? ' of a turn' : /$^/, '') + ` and ${turn(b)}`;
+/** What w does in one plane: by half a turn it reverses every direction there, be it one or two. */
+const act = (part: KnotPart) =>
+  part.turns === 0.5 ? 'reverses a direction' : `turns a plane by ${turn(part)}`;
+
+function acts(a: KnotPart, b: KnotPart): string {
+  // The exponents m and h − m belong to one plane.
+  if (Math.abs(a.turns + b.turns - 1) < 1e-9)
+    return (
+      `turns one plane by ${turn(a)}` +
+      (a.turns === b.turns ? '' : `, or ${turn(b)} the other way round`)
+    );
+  if (a.turns === 0.5 || b.turns === 0.5) return `${act(a)} and ${act(b)}`;
+  return `turns the two planes by ${turn(a).replace(b.fraction ? ' of a turn' : /$^/, '')} and ${turn(b)}`;
+}
 
 /** The torus knots that have a name of their own, and their numbers in Rolfsen's table. */
 const NAMES: Record<string, string> = {
@@ -56,17 +68,17 @@ export function describeKnots(data: Knots, info: AlgebraInfo): string[] {
   const curves = data.closed.length;
   if (b.kind === 'stretch')
     return [
-      `w turns a plane by ${turn(a)} and stretches a direction by λ = ${lambda(b)}`,
+      `w ${act(a)} and stretches a direction by λ = ${lambda(b)}`,
       `${plural(curves, 'strand')}: the simple roots, their negatives and their orbits`,
     ];
   if (b.kind === 'shift') {
     const round = data.closed.reduce((s, x) => s + x, 0);
     return [
-      `w turns a plane by ${turn(a)} and moves the roots along δ`,
-      `${plural(curves - round, 'strand')} from −δ to δ or back${round ? `, and ${plural(round, 'circle')} of roots that keep their level` : ''}`,
+      `w ${act(a)} and moves the roots along δ`,
+      `${plural(curves - round, 'strand')} from −δ to δ or back${round ? `, and ${plural(round, 'circle')} of roots that do not climb` : ''}`,
     ];
   }
-  const lines = [`w turns the two planes by ${angles(a, b)}`];
+  const lines = [`w ${acts(a, b)}`];
   if (!data.winding) {
     lines.push(
       `${plural(curves, 'strand')} through the simple roots and their negatives, which never close`,
@@ -89,7 +101,9 @@ export function describeKnots(data: Knots, info: AlgebraInfo): string[] {
     ...(knots && p > 1 && q > 1
       ? [`a true knot${NAMES[`${p},${q}`] ? `, ${NAMES[`${p},${q}`]}` : ''}`]
       : []),
-    ...(knots > 1 ? [`${knots === 2 ? 'the' : 'any'} two linked ${times(p * q)}`] : []),
+    ...(knots > 1
+      ? [`${knots === 2 ? 'the' : 'any'} two${circles ? ' knots' : ''} linked ${times(p * q)}`]
+      : []),
   ];
   if (facts.length) lines.push(facts.join(' · ').replace(/^./, (c) => c.toUpperCase()));
   const shells = shellsOf(data);

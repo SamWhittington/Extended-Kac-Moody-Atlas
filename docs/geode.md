@@ -27,7 +27,8 @@ group. Their convex cells make up the **omnitruncated honeycomb**, with one kind
 $v_k$ of the chamber. The cell is the omnitruncated polyhedron of the group $W_k$ of the three walls
 that meet at $v_k$, with a corner for each element: a truncated octahedron for $[3, 3]$, a truncated
 cuboctahedron for $[3, 4]$, a $2m$-sided prism for $[2, m]$. Where $W_k$ is infinite the vertex lies at
-infinity or beyond, and the cell is a tiling of a horosphere or of a hyperbolic plane.
+infinity or beyond, and the cell has no end: its corners lie on a horosphere or at a constant distance
+from a hyperbolic plane.
 
 An edge runs from $P$ at right angles to each wall. The face between the cells about $v_k$ and $v_l$
 contains the edges to the other two walls $i$ and $j$, so it lies in the plane through $P$ and the
@@ -37,8 +38,8 @@ $$\frac{\langle \omega_k, x \rangle}{\langle \omega_k, P \rangle} = \frac{\langl
 
 and the six planes sort the points $x$ of the chamber by the greatest of four quotients (the least in
 hyperbolic space, where the products are negative). A chamber of infinite volume may have no such $P$ in
-the space. Its place is then taken by the point whose distances from the walls are the lowest eigenvector
-of the Gram matrix. All its products with the weights have the same sign, by the theorem of Perron and
+the space, or one with products of both signs. Its place is then taken by the point at which the hyperbolic
+sines of the distances from the walls are in proportion to the lowest eigenvector of the Gram matrix. All its products with the weights have the same sign, by the theorem of Perron and
 Frobenius, so the planes still divide the chamber into four.
 
 ## The ball

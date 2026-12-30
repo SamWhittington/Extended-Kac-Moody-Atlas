@@ -31,7 +31,7 @@ of the foam meet there at $2\pi/m$. For $m = 2$ the film passes straight through
 
 Real films meet three at a time at 120°, and the edges where they do so meet four at a time, as from
 the centre of a tetrahedron. These are Plateau's laws, which Jean Taylor proved for surfaces of least
-area in 1976. A foam obeys them when every $m$ at the wall $k$ is 2 or 3, and the group of every corner
+area in 1976. A foam obeys them when every $m$ at the wall $k$ is 2, 3 or $\infty$, and the group of every corner in the space
 where edges meet is of type $A_3$ with $k$ at an end of its diagram. The view says so when they hold.
 
 - $A_1$, $A_2$, $A_3$ and $A_4$ divide the 3-sphere into 2, 3, 4 and 5 equal parts. Their stereographic

@@ -25,7 +25,7 @@ const PRESETS: { spec: AlgebraSpec; note: string; title: string }[] = [
   {
     spec: { family: 'G', rank: 2, ext: 1 },
     note: '',
-    title: 'G₂⁺¹: compact triangle groups, and the free sheet 4.6.12 of Fig. 3',
+    title: 'G₂⁺¹: compact triangle groups, and the free sheet 4.6.12',
   },
   {
     spec: { family: 'A', rank: 1, ext: 2 },

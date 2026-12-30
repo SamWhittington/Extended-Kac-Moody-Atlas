@@ -70,7 +70,7 @@ test('the masses of finite, affine, twisted and extended algebras', async ({ pag
   await expect(status(page)).toContainText('4 fields of A₂⁺¹');
   // The squared masses 0.51880, 2.3111, 3 and 4.1701 of (A₂)₋₂.
   expect(await masses(page)).toEqual(['1.0000', '2.1106', '2.4047', '2.8351']);
-  await expect(main(page).getByText('This is their theory (A₂)₋₂')).toBeVisible();
+  await expect(main(page).getByText('This is their theory (A\u030A₂)₋₂')).toBeVisible();
   await expect(main(page).getByText(/one mode has m² = −0\.709/)).toBeVisible();
   none(errors);
 });

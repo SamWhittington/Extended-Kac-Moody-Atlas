@@ -86,7 +86,7 @@ export default function EnamelView({ spec, info, options, dispatch }: ViewProps<
                   {
                     value: 'three',
                     label: 'Three',
-                    title: 'Groups of three roots: a circle of gold',
+                    title: 'Groups of three roots: a circle of gold, or a dust on one',
                   },
                 ]}
                 value={options.mirrors}

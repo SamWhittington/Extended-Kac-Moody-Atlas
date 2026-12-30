@@ -7,7 +7,7 @@ The theta function of an even positive definite lattice $L$ counts its vectors b
 $$\Theta_L(\tau) = \sum_{v \in L} q^{(v, v)/2}, \qquad q = e^{2\pi i \tau}.$$
 
 It is a modular form of weight half the rank of $L$. The view draws it for the positive definite
-part of the root lattice (Sect. 3), which is $Q(g)$, and $Q(g) \oplus A_{n-1}$ for $g^{+n}$.
+part of the root lattice, which is $Q(g)$, and $Q(g) \oplus A_{n-1}$ for $g^{+n}$.
 
 The short roots of $g$ generate $Q(g)$. Multiplied by 2 over the norm of a short root, the form
 becomes even, and the short roots become a simply laced system:
@@ -59,7 +59,7 @@ tone.
   infinity. $\Theta/\eta^r$ begins at $q^{-r/24}$, so its picture closes up round the centre only
   when $p$ is a multiple of $24/\gcd(24, r)$, and the slider keeps to those.
 - **Disk.** The Poincaré disk, with $\tau = i(1 + w)/(1 - w)$, moved by isometries. What is
-  coloured is $(d\tau/dw)^{k/2}\,\Theta$, the form as seen from the disk, whose phase turns smoothly
+  coloured is, up to a constant factor, $(d\tau/dw)^{k/2}\,\Theta$, the form as seen from the disk, whose phase turns smoothly
   as the picture is dragged. When the centre leaves the fundamental domain a modular
   transformation brings it back and the machine changes state, so one can travel for ever.
 

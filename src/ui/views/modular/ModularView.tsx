@@ -83,7 +83,7 @@ export default function ModularView({ spec, options, dispatch }: ViewProps<Modul
               {
                 value: 'disk',
                 label: 'Disk',
-                title: 'The Poincaré disk, moved by isometries; every point of the rim is alike',
+                title: 'The Poincaré disk, moved by isometries',
               },
             ]}
             value={options.picture}
@@ -115,7 +115,7 @@ export default function ModularView({ spec, options, dispatch }: ViewProps<Modul
         />
         <Toggle
           label="Drift"
-          title={disk ? 'Move slowly round a cusp on the rim' : 'Turn the rosette slowly'}
+          title={disk ? 'Move slowly about the right end of the rim' : 'Turn the rosette slowly'}
           checked={options.drift}
           onChange={(drift) => set({ drift })}
         />

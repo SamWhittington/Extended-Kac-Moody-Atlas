@@ -75,7 +75,9 @@ test('AE3: picking and naming triangles, turning, zooming and coming back', asyn
   const errors = watchErrors(page);
   await page.goto('/#A1+1/cluster');
   await expect(
-    page.getByText('indefinite type: the 12,000 largest of infinitely many clusters'),
+    page.getByText(
+      'indefinite type: 12,000 of infinitely many clusters, for the most part the largest',
+    ),
   ).toBeVisible();
   await expect(page.getByText('Coxeter element c = s₁s₀s₋₁')).toBeVisible();
   const { x, y } = await centre(page);
@@ -114,7 +116,9 @@ test('every control, and the three kinds of slice', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#A2+0/cluster');
   await expect(
-    page.getByText('affine type: the 12,000 largest of infinitely many clusters'),
+    page.getByText(
+      'affine type: 12,000 of infinitely many clusters, for the most part the largest',
+    ),
   ).toBeVisible();
   // A triangle of arrows may be turned one by one, but not into a cycle.
   const arrows = page.getByRole('group', { name: 'Arrows' }).getByRole('button');

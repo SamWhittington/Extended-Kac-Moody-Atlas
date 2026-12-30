@@ -155,7 +155,7 @@ export default function ClusterView({
             title={
               fan?.boundary === null
                 ? 'The chambers of a finite Weyl group fill the whole space'
-                : 'The boundary of the Tits cone, the union of all chambers, and of its negative'
+                : 'The light cone, or for affine type a plane. For a triangle of finite area it bounds the Tits cone, the union of all chambers, and its negative'
             }
             onChange={(tits) => set({ tits })}
           />
@@ -240,6 +240,6 @@ function summary(fan: ClusterFan): { text: string } {
       variables.add(fan.gVectors.subarray(3 * v, 3 * v + 3).join());
     return { text: `finite type: ${fan.count} clusters of ${variables.size} variables` };
   }
-  const drawn = `the ${count(fan.count)} largest of infinitely many clusters`;
+  const drawn = `${count(fan.count)} of infinitely many clusters, for the most part the largest`;
   return { text: `${fan.boundary === 0 ? 'affine' : 'indefinite'} type: ${drawn}` };
 }

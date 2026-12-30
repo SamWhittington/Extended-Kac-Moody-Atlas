@@ -63,8 +63,11 @@ export function starText({ m, planes }: Blowup, plane: number, index: number): s
   ]);
 }
 
+const signed = (c: number, digits: number) =>
+  (Number(c.toFixed(digits)) < 0 ? '−' : '') + Math.abs(c).toFixed(digits);
+
 function place([x, y, z]: number[]): string {
   if (Math.abs(z) < 1e-9)
-    return `(${Math.abs(x) > Math.abs(y) ? '1 : 0' : '0 : 1'} : 0), at infinity`;
-  return `(${[x / z, y / z].map((c) => (c < 0 ? '−' : '') + Math.abs(c).toFixed(4)).join(', ')})`;
+    return `(${Math.abs(x) < 1e-9 ? '0 : 1' : `1 : ${signed(y / x, 4).replace(/\.?0+$/, '')}`} : 0), at infinity`;
+  return `(${signed(x / z, 4)}, ${signed(y / z, 4)})`;
 }

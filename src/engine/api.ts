@@ -343,10 +343,9 @@ export interface Billiard {
   modular: { u: Float64Array; farey: number; third: number } | null;
   /**
    * Why the ball stopped before the last bounce, if it did: it left through an arc at infinity
-   * (a table of infinite area), ran straight into a cusp, or into a corner of angle π/m with m
-   * odd, beyond which the billiard is not defined.
+   * (a table of infinite area) or ran straight into a cusp.
    */
-  end: 'infinity' | 'cusp' | 'corner' | null;
+  end: 'infinity' | 'cusp' | null;
 }
 
 export interface SpectrumQuery {

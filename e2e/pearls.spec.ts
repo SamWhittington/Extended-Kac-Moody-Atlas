@@ -39,8 +39,12 @@ test('every kind of algebra has its pearls, with the numbers known for them', as
     ['A1+1', 'W(2, 3, ∞): one kind of pearl', '95.49% of the plane of their circle, the most'],
     ['A1+2', 'W[3, 3, ∞]', 'infinite volume'],
     ['E8+10', 'one kind of pearl, tiled by Â₂', 'volume 0.084578'],
-    ['G2+0', 'W(2, 3, 6) fixes one point at infinity, that of δ', 'δ = 3α₁ + 2α₂ + α₀'],
-    ['A1+0', 'W[∞] fixes one point at infinity, that of δ', 'δ = α₁ + α₀'],
+    [
+      'G2+0',
+      'W(2, 3, 6) fixes one point at infinity, that of its null root',
+      'The null root is 3α₁ + 2α₂ + α₀',
+    ],
+    ['A1+0', 'W[∞] fixes one point at infinity, that of its null root', 'The null root is α₁ + α₀'],
     ['E8+0', 'W(3, 3, 3) fixes one point at infinity'],
   ]) {
     await page.goto(`/#${name}/pearls`);

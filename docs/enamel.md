@@ -54,11 +54,11 @@ union of the images of nearer pieces under the powers $p, p^2, p^3, \dots$ of a 
 power of $p$ is $e^L$ with $L^3 = 0$, the derivative of $p^m$ is the inverse of a quadratic in $m$, and the sum over $m$
 is taken as an integral after its first terms. This gives five decimals from some thousand pieces, of
 which four are shown. At a cusp of rank 2 (the walls of an affine triangle) pieces of size $r$ leave an
-error like $r^{\delta - 1}$. Two sizes give its value, and only the decimals that this leaves sure are shown.
+error like $r^{\delta - 1}$. Two sizes give its value. The last decimal shown can be off by one.
 
 | Limit set                                                         | Computed | Known             |
 | ----------------------------------------------------------------- | -------- | ----------------- |
-| Apollonian gasket, from seven different groups                    | 1.30569  | 1.305686728…      |
+| Apollonian gasket, from seven different groups                    | 1.3057   | 1.305686728…      |
 | Circle, $(2, 3, \infty)$, $(\infty, \infty, \infty)$, $(3, 4, 4)$ | 1.00000  | 1                 |
 | Hecke group with $\lambda = 3$, $(2, \infty, \| 0.96)$ of $AE_3$  | 0.75194  | $0.753 \pm 0.003$ |
 | Whole sphere, $[(3, 4, 3, 4)]$, $[3, 4, 4]$, $[3, 3, 6]$          | 2.000    | 2                 |
@@ -78,7 +78,7 @@ the length of the word instead.
 
 Zooming applies a boost of $O(3, 1)$ towards the point under the pointer. After each move the picture is
 carried back by the group, so that the centre of the ball stays over the fundamental chamber and the
-numbers stay small. One can zoom for ever at a limit point. Inside a panel there comes an
+numbers stay small. One can zoom for ever at a point of the solid gold. Inside a panel, and on a line of gold, there comes an
 end, when nothing else is left to see.
 
 **Dive into the gold** moves along the axis of the Coxeter element $w$ towards its attracting fixed point.

@@ -25,11 +25,12 @@ $$V(z) = \sum_{b^2 - ac = 1} \frac{2 g \, (\mathrm{Im}\, z)^2}{(a |z|^2 - 2 b \,
 With both couplings 1 its least value is 91.18, at $z = 0.252 + 1.273 i$. One orbit alone gives the
 potential of the triangle $(3, 3, \infty)$, the other that of the ideal triangle.
 
-For an affine slice the sum over $\beta + n\delta$ is $\pi^2 / \sin^2 \pi(\beta, y)$, the model of Calogero
-and Sutherland, and for a finite slice $V$ is that of the rational Calogero model on the sphere.
+For an affine slice in which all $\beta + n\delta$ are roots with the same coupling their sum is
+$\pi^2 / \sin^2 \pi(\beta, y)$, the model of Calogero and Sutherland, and for a finite slice $V$ is that of the rational Calogero model on the sphere.
 Their least values are known: with $c_\alpha^2 (\alpha, \alpha) = 2 g_\alpha$ they are
 $\pi^2 \lvert \sum_{\alpha > 0} c_\alpha \alpha \rvert^2$ and $(\sum_{\alpha > 0} c_\alpha)^2$. So $A_2^{(1)}$ has
-$8\pi^2$ and $A_3$ has $6^2$, at the zeros of a Hermite polynomial.
+$8\pi^2$ and $A_3$ has $6^2$, at the zeros of a Hermite polynomial. In twisted slices the long roots come only at
+every second or third $n$, and the least value is another one.
 
 **Why a slice.** On a slice the sum converges: the number of its mirrors within a distance $R$ grows no
 faster than $R\,e^R$. Over all real roots of $\mathfrak{g}^{+n}$ it diverges for every $y$ if $n \geq 1$ and
@@ -61,7 +62,8 @@ The tests compare it with
 
 - the plain sum over the integral forms;
 - the closed form of the paper for the sum over a Coxeter orbit, added up over the orbits;
-- the mean over a horocycle, which is a Dirichlet series: with $\nu(a)$ solutions of
+- the mean over a high horocycle without the mirrors that run up to the cusp, which follows from a Dirichlet
+  series: with $\nu(a)$ solutions of
   $b^2 \equiv 1 \pmod a$, $\sum_a \nu(a)\, a^{-s} = \zeta(s)^2 / \zeta(2s)$ up to the factor at 2;
 - the least values of the affine and finite models above;
 - the plain sums for compact and cusped slices, with several root lengths.

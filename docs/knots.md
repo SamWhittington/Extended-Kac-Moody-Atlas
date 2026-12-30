@@ -10,11 +10,11 @@ root to the next draws curves on them which for a finite algebra are torus knots
 The space $V$ of the roots, taken over the complex numbers, splits into parts that $w$ moves
 separately. In each of them $w$ is the value at $t = 1$ of a flow $w^t$.
 
-| Part    | Where           | Coordinates of a root               | The flow                                     |
-| ------- | --------------- | ----------------------------------- | -------------------------------------------- |
-| Turn    | every algebra   | $z = \sqrt 2\,(\bar v, \beta)$      | $z \mapsto e^{2\pi i a t} z$                 |
-| Shift   | affine algebras | the defect $d$ and the level $\ell$ | $(d, \ell) \mapsto (d, \ell + c\,d\,t)$      |
-| Stretch | extended ones   | $(a, b)$ along two null directions  | $(a, b) \mapsto (\lambda^t a,\lambda^{-t}b)$ |
+| Part    | Where                            | Coordinates of a root                              | The flow                                     |
+| ------- | -------------------------------- | -------------------------------------------------- | -------------------------------------------- |
+| Turn    | all but $A_1^{(1)}$, $A_2^{(2)}$ | $z = \sqrt 2\,(\bar v, \beta)$                     | $z \mapsto e^{2\pi i a t} z$                 |
+| Shift   | affine algebras                  | the defect $d$, and the part $\ell$ along $\delta$ | $(d, \ell) \mapsto (d, \ell + c\,d\,t)$      |
+| Stretch | extended ones                    | $(a, b)$ along two null directions                 | $(a, b) \mapsto (\lambda^t a,\lambda^{-t}b)$ |
 
 Here $v$ is a unit eigenvector of $w$ with eigenvalue $e^{2\pi i a}$. The eigenvectors for $a$ and
 $1 - a$ are conjugate and give the coordinates $z$ and $\bar z$ of the same real plane, on which the

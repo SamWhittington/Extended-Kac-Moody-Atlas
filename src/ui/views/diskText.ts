@@ -28,31 +28,31 @@ export function orbitText(axis: CoxeterAxis, rings: { k: number }[], beta: strin
 const STOPS = {
   infinity: 'Then it leaves the table through its arc at infinity',
   cusp: 'Then it runs straight into a cusp',
-  corner: 'Then it runs into a corner of angle π/m with m odd, where reflection is not defined',
 };
 
 /**
  * The billiard in words: the bounces as a word in the generators, split into eras for the
- * modular chamber; how the run ended; the BKL parameter as a continued fraction, which counts
- * the turns across the Farey tessellation (Series); the walk in the graph.
+ * modular chamber; how the run ended; the BKL parameter as a continued fraction, whose terms are
+ * the lengths of the eras; the walk in the graph.
  */
 export function billiardText(b: Billiard, names: string[], walked: number): string[] {
   const walls = Array.from(b.walls);
   const shown = 24;
   const m = b.modular;
+  // An epoch begins at each bounce off x = 0, and is the last of its era if u is then below 2.
+  const epochs = m ? walls.flatMap((w, i) => (w === m.farey ? [i] : [])) : [];
+  const u = (i: number) => Math.max(Math.abs(m!.u[i]), 1 / Math.abs(m!.u[i]));
+  const eras = new Set(epochs.filter((_, k) => k > 0 && u(epochs[k - 1]) < 2));
   const word = walls
     .slice(0, shown)
-    .map((w) => (m && w === m.third ? ` · ${names[w]} · ` : names[w]))
+    .map((w, i) => (eras.has(i) ? ` · ${names[w]}` : names[w]))
     .join('');
   const count = `${walls.length} bounce${walls.length === 1 ? '' : 's'}`;
   const lines = [`${count}: ${word}${walls.length > shown ? '…' : ''}`];
   if (b.end) lines.push(STOPS[b.end]);
-  const first = m ? walls.indexOf(m.farey) : -1;
-  if (m && first >= 0) {
-    const u = Math.abs(m.u[first]);
-    lines.push(
-      `u = ${u.toFixed(4)} = ${continuedFraction(u)}: its turns across the Farey tessellation`,
-    );
+  if (epochs.length) {
+    const first = u(epochs[0]);
+    lines.push(`u = ${first.toFixed(4)} = ${continuedFraction(first)}: the lengths of the eras`);
   }
   if (walked > 1) lines.push(`The roots wₖ⁻¹β walk ${walked} roots of the graph`);
   return lines;

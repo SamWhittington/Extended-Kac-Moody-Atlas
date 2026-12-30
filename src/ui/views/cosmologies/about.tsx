@@ -2,10 +2,11 @@
 export const ABOUT_COSMOLOGIES = (
   <>
     <p>
-      Near a singularity the universe of pure gravity moves like a ball in a hyperbolic triangle, in
-      eras of so many epochs each (BKL). When the lengths of the eras repeat, the motion is
-      periodic. At every moment the ball, with its direction, is a lattice in the plane. The space
-      of these lattices is a 3-sphere without a trefoil, so a periodic universe is a knot there.
+      Near a singularity of pure gravity in four dimensions each point of space is thought to move
+      like a ball in a hyperbolic triangle, in eras of so many epochs each (BKL). When the lengths
+      of the eras repeat, and always have, the motion is periodic. At every moment the ball, with
+      its direction, is a lattice in the plane. The space of these lattices is a 3-sphere without a
+      trefoil, so a periodic motion is a knot there.
     </p>
     <p>
       The golden trefoil is the cusp of the triangle. An era of n epochs winds n times about it, one

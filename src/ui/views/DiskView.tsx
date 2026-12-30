@@ -186,11 +186,11 @@ export default function DiskView({
           )}
           {drawn && sheet && info && (
             <span>
-              Free orbit (Prop. 4.2) of β = {rootString(sheet, info.labels)}, level{' '}
+              Free orbit of β = {rootString(sheet, info.labels)}, level{' '}
               {sheet[info.labels.indexOf('-1')]}: the tiling {tiling(group.coxeter)}
             </span>
           )}
-          {winding && <span>Vermilion: the winding cycle (Prop. 4.3), once round the tube</span>}
+          {winding && <span>Vermilion: the winding cycle, once round the tube</span>}
           {shownAxis && info && (
             <span>
               w = {shownAxis.order.map((i) => generatorNames(group, info)[i]).join('')} glides along

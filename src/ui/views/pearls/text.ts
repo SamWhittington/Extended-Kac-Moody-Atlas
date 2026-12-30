@@ -38,11 +38,10 @@ const percent = (x: number) => `${(100 * x).toFixed(2)}%`;
 export function describe(data: Pearls, group: Subgroup, info: AlgebraInfo, size: number): string[] {
   const symbol = coxeterSymbol(group.cartan);
   if (data.kind === 'single') {
-    const delta = nullRoot(data, group, info, 0);
     return [
-      `The affine Weyl group W${symbol} fixes one point at infinity, that of δ`,
-      `δ = ${delta}`,
-      'The horoballs of δ, 2δ, 3δ, … lie one within another, a golden ring for each',
+      `The affine Weyl group W${symbol} fixes one point at infinity, that of its null root`,
+      `The null root is ${nullRoot(data, group, info, 0)}`,
+      'The horoballs of its multiples lie one within another, a golden ring for each',
     ];
   }
   const kinds = [...new Set(data.cusps.map((c) => cuspName(c.m)))];

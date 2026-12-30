@@ -46,7 +46,7 @@ and closes round the others as the new outer shell.
 ## Lattices
 
 For a finite or affine algebra, $W(\hat g) = W \ltimes M$ with a lattice $M$ of translations, spanned by the images of
-$\delta - \alpha_0$ under $W$, which have norm 2 (Kac, Sect. 6.5). For $A$, $D$ and $E$ it is the root lattice. Balls of radius
+$\delta - \alpha_0$ under $W$, which have norm 2 (Kac, Sect. 6.5). For untwisted $A$, $D$ and $E$ it is the root lattice. Balls of radius
 $1/\sqrt 2$ at its points touch but do not overlap. The number that touch each ball is the number of vectors of
 norm 2: 240 for $E_8$. Colours go by the distance from the centre, and the balls that touch the central
 one stay when the packing is cut open.

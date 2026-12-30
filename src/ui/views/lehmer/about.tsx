@@ -8,8 +8,8 @@ export const ABOUT_LEHMER = (
     <p>
       Gold is where f draws small discs out into threads, or crushes a curve to a point; blue is
       where its inverse does. Click to drop ink and see it happen. From E₁₀ on it is chaotic, with
-      entropy log λ. Lehmer’s number, λ = 1.17628, gives the least above 0 for a map of any compact
-      complex surface to itself that can be undone.
+      entropy log λ. Lehmer’s number, λ = 1.17628…, gives the least above 0 for a holomorphic map of
+      any compact complex surface to itself that can be undone.
     </p>
   </>
 );

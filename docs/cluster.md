@@ -38,7 +38,9 @@ Cambrian fan of Reading.
 - **Indefinite type** (hyperbolic slices). The cones leave an open region of the sphere, which no
   sequence of mutations reaches.
 
-_Tits cone_ draws the boundary of the union of all chambers $wC$, and of its negative.
+_Tits cone_ draws the light cone, or for affine type a plane. If the chamber has finite area, or the type is
+affine, this is the boundary of the union of all chambers $wC$ and of its negative. Otherwise the chambers
+reach beyond it.
 
 ## Computation
 

@@ -26,7 +26,7 @@ export const GALLERY: { subject: string; views: ViewEntry[] }[] = [
       {
         view: 'marbles',
         label: 'Marble packings',
-        title: 'A fractal packing of balls: the orbit of a fundamental weight',
+        title: 'A fractal packing of balls: the images of the fundamental weights',
         icon: 'M10 4.5a5.5 5.5 0 1 0 .01 0M18 10a3.5 3.5 0 1 0 .01 0M15.5 17.6a2 2 0 1 0 .01 0',
       },
       {
@@ -90,7 +90,7 @@ export const GALLERY: { subject: string; views: ViewEntry[] }[] = [
       {
         view: 'knots',
         label: 'Coxeter knots',
-        title: 'Orbits of the Coxeter element as knots in 4-space',
+        title: 'Orbits of the Coxeter element as knots in the 3-sphere',
         icon: 'M7 5c6-3 12 2 9 7s-9 9-11 5s4-9 9-9s8 5 5 9s-9 3-11-2s-4-8-1-10',
       },
       {

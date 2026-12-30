@@ -141,7 +141,7 @@ function Facts({
   if (data.diagonal)
     items.push({
       title: 'On the diagonal',
-      body: `χ(Aᵣ⁺ʳ) = (t² − 3t + 1)σᵣσᵣ₋₁ for every r (6.3): here r = ${rank}, and λ = φ² at n = r`,
+      body: `χ(Aᵣ⁺ʳ) = (t² − 3t + 1)σᵣσᵣ₋₁ for every r: here r = ${rank}, and λ = φ² at n = r`,
     });
   return <FactList items={items} />;
 }

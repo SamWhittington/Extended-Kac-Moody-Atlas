@@ -54,7 +54,7 @@ test('says what every kind of algebra shows', async ({ page }) => {
     ['D4', '24 roots on 3 (1, 3) torus knots and 1 circle'],
     ['E8+0', '238 roots up to δ on 4 (3, 5) torus knots and 2 circles', 'A true knot, 10₁₂₄'],
     ['A1+0', 'gather where it ends, at δ and at −δ'],
-    ['G2+0', 'moves the roots along δ', 'circles of roots that keep their level'],
+    ['G2+0', 'moves the roots along δ', 'circles of roots that do not climb'],
     ['A1+1', 'stretches a direction by λ = 2.618034', '6 strands'],
     ['E8+1', 'by 62.8° and stretches a direction by λ = 1.176281', '20 strands'],
   ]) {

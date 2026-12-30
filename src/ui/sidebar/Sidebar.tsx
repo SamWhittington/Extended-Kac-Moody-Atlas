@@ -17,6 +17,8 @@ export function Sidebar({
   onSpec: (spec: AlgebraSpec) => void;
   onClose: () => void;
 }) {
+  // The heads F₄ of E₆⁽²⁾ and G₂ of D₄⁽³⁾ are numbered from the other end.
+  const backwards = spec.twist === 3 || (spec.twist === 2 && spec.family === 'E');
   return (
     <aside className={styles.sidebar}>
       <header className={styles.brand}>
@@ -54,7 +56,8 @@ export function Sidebar({
         </>
       )}
       <footer className={styles.footer}>
-        Bourbaki numbering · basis α₁…α<sub>r</sub>, α₀, α₋₁…α₋<sub>n</sub> · long roots of norm 2
+        {backwards ? '' : 'Bourbaki numbering · '}basis α₁…α<sub>r</sub>, α₀, α₋₁…α₋<sub>n</sub> ·{' '}
+        {spec.ext === null ? 'long roots' : 'α₀'} of norm 2
       </footer>
     </aside>
   );

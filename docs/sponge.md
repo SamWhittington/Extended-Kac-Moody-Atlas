@@ -17,7 +17,7 @@ $x = 0$, where $\chi_V = \dim V$.
 | ------------------- | ------------------------------------------------------------------------ |
 | Finite              | the character of the adjoint representation, or of the smallest others   |
 | Affine              | the theta function of the lattice $M$ of the translations in $W(\hat g)$ |
-| Extended, $n \ge 1$ | the theta function of $Q(g) \oplus A_{n-1}$ (Sect. 3)                    |
+| Extended, $n \ge 1$ | the theta function of $Q(g) \oplus A_{n-1}$                              |
 
 **Theta functions.** For a lattice $L$ and a coset $\mu + L$
 
@@ -25,11 +25,11 @@ $$
 \Theta_\mu(\tau, x) = \sum_{v \in \mu + L} q^{(v, v)/2} \cos (v, x), \qquad q = e^{2\pi i \tau}, \quad \tau = iy.
 $$
 
-For $\hat g$ of type A, D or E these are the numerators of the level-one characters: the character
-of the representation with highest weight $\Lambda_j$ is $\Theta_{\omega_j}/\eta^r$ (Frenkel and Kac),
-so that at a fixed $\tau$ its level surfaces are those drawn. The height $y$ is that of the
+For $\hat g$ of type A, D or E these are the real parts of the numerators of the level-one characters: the character
+of the representation with highest weight $\Lambda_j$ is $\Theta_{\omega_j}/\eta^r$ with $e^{i(v, x)}$ in place of the cosine (Frenkel and Kac),
+so that at a fixed $\tau$ the level surfaces of its real part are those drawn. The height $y$ is that of the
 [Modular forms](modular.md) view, which draws the same functions at $x = 0$. High up only the
-shortest vectors count, and $\Theta$ is a constant and a multiple of the sum over the roots: the
+shortest vectors count, and for $\mu = 0$ $\Theta$ is a constant and a multiple of the sum over the roots: the
 sponge is that of the adjoint character of $g$ on its roots. Low down, by Poisson's formula, $\Theta$ gathers into Gaussians about the points of
 $2\pi L^\ast$, and the solid into balls.
 
@@ -71,8 +71,9 @@ its graph, so each value is a product of matrices along the Dynkin diagram, for 
 values on a grid of $40^3$ points over a cell of the periods.
 
 **Shape.** On that grid, cut into tetrahedra (Kuhn's triangulation), the solid is known up to deformation by the simplices
-with all corners in it. Counting them gives its Euler number $\chi$ for every level at once. A
-connected solid whose complement is connected has a wall of genus $1 - \chi$. Whether the pieces
+with all corners in it. Counting them gives its Euler number $\chi$ for every level at once. If
+the solid and its complement are connected, and one of them runs on in all three directions, the wall has
+genus $1 - \chi$. Whether the pieces
 run on from cell to cell is found by unrolling the components. Where a neck is too narrow for the grid
 the mirror image of the triangulation gives another count; the view then says that necks are opening or closing.
 

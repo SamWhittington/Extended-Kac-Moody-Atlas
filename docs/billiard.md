@@ -1,6 +1,6 @@
 # Billiard
 
-## Physics (Sect. 10)
+## Physics
 
 Near a spacelike singularity, gravity coupled to suitable matter behaves like a ball moving
 freely in the Weyl chamber of a Lorentzian Kac-Moody algebra and bouncing off its walls, the
@@ -19,9 +19,9 @@ for a wall with normal $c$, the hitting time satisfies
 
 $$\tanh s = -\frac{(c, x)}{(c, v)}.$$
 
-At the wall the velocity is reflected. In a corner of angle $\pi/m$ with $m$ even the ball
-passes through, acted on by the longest element of the dihedral group. For $m$ odd reflection
-is not defined there and the run stops.
+At the wall the velocity is reflected. In a corner of angle $\pi/m$ the ball makes $m$ bounces
+at once, by the longest element of the dihedral group, as it would close by on either side. For $m$ even it
+runs back the way it came, and for $m$ odd it leaves along the mirror image of its path in the bisector.
 
 **Unfolding.** Instead of reflecting the ball, one can reflect the table. The trajectory then
 becomes one straight geodesic crossing the chambers $w_k C$, with $w_{k+1} = w_k s_{i_k}$. The
@@ -32,20 +32,22 @@ view draws both, and in the root graph it traces the walk of the roots $w_k^{-1}
 In the modular triangle of $AE_3$, put as $\{0 < x < 1/2,\ |z| > 1\}$ in the upper half plane,
 the forward end $u$ of the trajectory is the BKL parameter.
 
-- Two bounces between the walls at the cusp lower $u$ by one: one Kasner epoch.
-- A bounce off the third wall inverts $u$ and starts a new era.
+- Two bounces between the walls at the cusp change $|u|$ by one, and a bounce off the third wall inverts $u$.
+- At each bounce off $x = 0$ the larger of $|u|$ and $1/|u|$ is the parameter of the Kasner epoch that
+  begins there. If it is below 2 this epoch is the last of its era. The status parts the word of the walls
+  where eras end.
 
 The app follows $u \mapsto -u,\ 1 - u,\ 1/u$ exactly. By a theorem of Series, the turns of the
 geodesic across the Farey tessellation are the partial quotients of $u$, and the status shows
-$u$ as a continued fraction. Started along the Coxeter axis the trajectory is periodic, with
-$u = \varphi - 1 = [0; 1, 1, 1, \dots]$.
+this parameter as a continued fraction, whose terms are the lengths of the eras. Started along the Coxeter axis the trajectory is periodic, with
+the parameter $\varphi = [1; 1, 1, 1, \dots]$ in every epoch.
 
 ## Facts of the algebra
 
-Below the controls the panel lists what Sect. 10 says of the selected algebra:
+Below the controls the panel lists some facts about the billiard of the selected algebra:
 
-- the theory it belongs to, where the paper names one;
-- the number of classes of walls, equal to the number of Weyl orbits and the same at every level;
+- the theory it belongs to, where one is known;
+- the number of classes of walls, equal to the number of Weyl orbits and the same at every length of the tail;
 - the periodic trajectory on the axis of $w$, of length $\log \lambda_n$, rising to
   $\log \lambda_\infty$ along the tower;
 - the cusp $[\delta]$ where the walls of $\alpha_0, \dots, \alpha_r$ meet, with stabiliser

@@ -20,7 +20,7 @@ export function sliceUnavailable(group: Subgroup, info: AlgebraInfo): string | n
   if (group.geometry === 'hyperbolic') return null;
   if (group.geometry === 'spherical' && info.kind === 'finite') return null;
   return group.geometry === 'euclidean'
-    ? 'The plane of a Euclidean group is not a slice of the space the Weyl group acts on'
+    ? 'For a Euclidean group the mirrors of the whole Weyl group are not drawn'
     : 'This sphere lies in a positive definite subspace, outside the space the Weyl group acts on';
 }
 
@@ -38,8 +38,7 @@ const PICTURES = [
   {
     value: 'graph',
     label: 'Root graph',
-    title:
-      'The reflection graph of one orbit: the root w⁻¹β at the incentre of the chamber wC (Fig. 2a)',
+    title: 'The reflection graph of one orbit: the root w⁻¹β at the incentre of the chamber wC',
   },
 ] as const;
 
@@ -148,7 +147,7 @@ export function DiskPanel({
                     {
                       value: SHEET,
                       label: 'Free sheet',
-                      title: `Draw the free orbit of β = ${rootString(group.sheet, info.labels)}, a copy of the Cayley graph (Prop. 4.2)`,
+                      title: `Draw the free orbit of β = ${rootString(group.sheet, info.labels)}, a copy of the Cayley graph`,
                     },
                   ]
                 : []),
@@ -181,7 +180,7 @@ export function DiskPanel({
         disabled={unavailable !== null}
         title={
           unavailable ??
-          'Also draw, finer, the mirrors of the whole Weyl group that cross this plane'
+          'Also draw, finer, the mirrors of the whole Weyl group that cross this plane, up to the reflection depth'
         }
         onChange={(all) => onChange({ all })}
       />
@@ -192,7 +191,7 @@ export function DiskPanel({
           disabled={!hyperbolic}
           title={
             hyperbolic
-              ? 'A ball bouncing in the chamber, and its unfolding: one geodesic across the chambers. In the chamber of AE₃ this is gravity near a singularity.'
+              ? 'A ball bouncing in the chamber, and its unfolding: one geodesic across the chambers. In the chamber of AE₃ it is the billiard of pure gravity in four dimensions.'
               : 'The billiard is drawn for hyperbolic groups'
           }
           onChange={(billiard) => onChange({ billiard })}

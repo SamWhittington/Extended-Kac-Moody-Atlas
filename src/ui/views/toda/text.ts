@@ -15,6 +15,8 @@ const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 export function facts(t: TodaModel, spec: AlgebraSpec): Fact[] {
   const n = spec.ext ?? 0;
   const g = algebraName(headOf(spec));
+  // As in the paper, a ring marks the finite algebra: (E̊₈)₋₂ is not E₈ with two nodes less.
+  const ringed = g.replace(/^./, '$&\u030A');
   const ratio = (k: number) => t.masses[k] / t.masses[0];
   const items: Fact[] = [];
   if (n === 0) {
@@ -32,7 +34,9 @@ export function facts(t: TodaModel, spec: AlgebraSpec): Fact[] {
       body:
         `the simple roots alone give no state of rest; as Fring and Whittington (2020) do, a null root β is added, minus the sum of nᵢαᵢ` +
         (n === 1
-          ? `. This is their theory (${g})₋₂`
+          ? spec.twist
+            ? '. Their paper takes this step for untwisted algebras; here it is taken for a twisted one'
+            : `. This is their theory (${ringed})₋₂`
           : `. They take this step from n = 1; here it is taken from the longer tail`),
     });
     items.push({
@@ -40,8 +44,9 @@ export function facts(t: TodaModel, spec: AlgebraSpec): Fact[] {
       body: `with the Lorentzian kinetic term one mode has m² = −${(-t.runaway!).toFixed(3)} and grows without bound. The waves here move in the same potential with every kinetic term positive; the masses are the eigenvalues of its second derivatives, as in the paper`,
     });
   }
-  if (t.fields > 1 && [1, 2, 3].some((k) => k < t.fields && near(ratio(k), (1 + Math.sqrt(5)) / 2)))
-    items.push({ title: 'The golden ratio', body: 'm₂/m₁ = (1 + √5)/2 = 1.618…' });
+  const golden = [1, 2, 3].find((k) => k < t.fields && near(ratio(k), (1 + Math.sqrt(5)) / 2));
+  if (golden)
+    items.push({ title: 'The golden ratio', body: `${massName(golden)}/m₁ = (1 + √5)/2 = 1.618…` });
   return items;
 }
 

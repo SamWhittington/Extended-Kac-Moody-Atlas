@@ -19,7 +19,10 @@ const LAYOUT: Record<RootLayout, { label: string; title: string }> = {
     label: 'Coxeter plane',
     title: 'Project the roots onto a plane in which the Coxeter element w acts as a rotation',
   },
-  coxeter3d: { label: '3D', title: 'The roots of the finite algebra in Euclidean space' },
+  coxeter3d: {
+    label: '3D',
+    title: 'The roots of the finite algebra, seen in three dimensions of their space',
+  },
   affine3d: {
     label: 'Levels',
     title: 'Each affine root as its finite part in the Coxeter plane of g, raised by its level',
@@ -133,7 +136,7 @@ export function RootsPanel({
               value: 'nearest',
               label: 'Nearest',
               title: finite
-                ? 'Join the pairs of roots at the smallest distance: the edges of the root polytope'
+                ? 'Join the pairs of roots at the smallest distance: for A, D and E the edges of the root polytope'
                 : 'Join the pairs of roots at the smallest positive distance in the invariant form, which is indefinite here',
             },
             { value: 'none', label: 'None', title: 'Draw the roots without edges' },
@@ -187,16 +190,16 @@ export function RootsPanel({
       {!finite && !orbits && (
         <Toggle
           label="Prune loose ends"
-          title="Remove the roots left dangling by the depth cut, so that every cell closes"
+          title="Remove the roots that the depth cut leaves hanging by a single edge"
           checked={o.prune}
           onChange={(prune) => onChange({ prune })}
         />
       )}
-      {isGraph(o.layout) && info.name.startsWith('A1+') && (
+      {isGraph(o.layout) && !!spec.ext && info.name.startsWith('A1+') && (
         <Toggle
           label="Tree of blocks"
           checked={o.blocks}
-          title="Orbits of W(A₁ × Aₙ) and W(Aₙ₊₁), joined where they share an orbit of W(Aₙ): a tree (Prop. 4.4)"
+          title="Orbits of W(A₁ × Aₙ) and W(Aₙ₊₁), joined where they share an orbit of W(Aₙ): a tree"
           onChange={(blocks) => onChange({ blocks })}
         />
       )}

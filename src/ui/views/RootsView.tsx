@@ -108,7 +108,7 @@ export default function RootsView({ spec, info, options, dispatch }: ViewProps<R
               , {data.steps} roots of each
             </span>
           )}
-          {winding && <span>Vermilion: the winding cycle (Prop. 4.3), which no polygons fill</span>}
+          {winding && <span>Vermilion: the winding cycle, which no polygons fill</span>}
         </Status>
       )}
       {blocks.current && blocks.data && spec.ext && (

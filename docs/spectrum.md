@@ -10,7 +10,7 @@ with its eigenvalues.
   The selected member is drawn large and earlier members faintly.
 - **Below:** the spectral radius $\lambda_n$ against $n$, rising to the limit $\lambda_\infty$.
 
-## Salem and Pisot numbers (Sect. 5)
+## Salem and Pisot numbers
 
 Once the algebra is Lorentzian, $w$ has a single eigenvalue $\lambda > 1$, paired with
 $1/\lambda$, and all its other eigenvalues lie on the unit circle. After the cyclotomic factors
@@ -18,7 +18,7 @@ are removed, the minimal polynomial of $\lambda$ shows it is either a Salem numb
 quadratic Pisot number. The panel names known values, for example Lehmer's number
 $1.17628\ldots$ for $E_{10}$ and the smallest Salem numbers of degrees 4 to 10.
 
-## Recursion and limit (Sect. 6)
+## Recursion and limit
 
 Lengthening the tail by one node gives the tail-sweep recursion
 
@@ -36,7 +36,7 @@ $$\varrho = \frac{\chi_1 - t\chi_0}{\chi_1 - \chi_0}$$
 
 have the same $\lambda_n$ for every $n$. The app compares $\varrho$ by cross-multiplication
 against a census of every supported head with at most nine affine nodes, twisted towers
-included, and lists the fused towers (Table 4) and the members with the same $\lambda$.
+included, and lists the fused towers and the members with the same $\lambda$.
 
 ## Classes of Coxeter element
 
@@ -45,7 +45,7 @@ Trees have one conjugacy class of Coxeter elements, taken bipartite. The affine 
 
 - For odd $r$ the cycle has even length, so both the bipartite and the cyclic class exist and
   can be chosen in the panel.
-- For even $r$ only the cyclic class exists.
+- For even $r$ there is no bipartite class, and the app takes the cyclic one.
 
 In the cyclic class the diagonal member satisfies
 $\chi(A_r^{+r}) = (t^2 - 3t + 1)\,\sigma_r \sigma_{r-1}$, so $\lambda = \varphi^2$.

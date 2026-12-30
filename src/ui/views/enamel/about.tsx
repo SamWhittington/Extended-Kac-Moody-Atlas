@@ -6,9 +6,10 @@ export const ABOUT_ENAMEL = (
       gold wires. Where the panels shrink to nothing lies the limit set, in solid gold.
     </p>
     <p>
-      A finite group has no limit points, an affine one has one, and three roots of an extended
-      algebra make a circle. For four roots it is a fractal. The colour of a panel tells how small
-      it looks, so colours flow as you zoom, which you can do for ever.
+      A finite group has no limit points, and an affine one has one. Three roots of an extended
+      algebra make a circle or, more often, a dust on one. Four make a fractal, or the whole sphere
+      if the chamber has finite volume. The colour of a panel tells how small it looks, so colours
+      flow as you zoom. Towards the solid gold you can do so for ever.
     </p>
   </>
 );

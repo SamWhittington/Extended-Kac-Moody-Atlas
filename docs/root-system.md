@@ -9,7 +9,7 @@ $$s_i(\beta) = \beta - \langle \beta, \alpha_i^\vee \rangle\, \alpha_i,$$
 
 and the reflection depth of a root is the number of steps needed to reach it. Finite algebras
 are drawn whole. For infinite ones the depth slider sets the cut-off, and _Prune loose ends_
-removes the roots left dangling at the boundary so that every cell closes. All arithmetic is in
+removes the roots left hanging by a single edge at the boundary. All arithmetic is in
 integers, and coefficient vectors are stored in a hash table.
 
 ## Layouts
@@ -23,13 +23,13 @@ $$z(w\beta) = e^{i\theta} z(\beta).$$
 Every orbit of $\langle w \rangle$ therefore lies on a circle about the origin.
 
 - For finite types $\theta = 2\pi/h$, and the orbits close into regular $h$-gons. $E_8$ shows
-  as 8 rings of 30, and the _Nearest_ edges are the 6720 edges of the Gosset polytope.
-- For infinite types $\theta$ is not a rational multiple of $\pi$, so an orbit never closes.
-  With _Coxeter_ edges the app draws the circles themselves, as in Fig. 7 of the paper, rather
-  than chords that would cross at random. The tests check that $|z(w\beta)| = |z(\beta)|$
+  as 8 rings of 30, and the _Nearest_ edges are the 6720 edges of the Gosset polytope. For $A$, $D$ and $E$ they are the
+  edges of the root polytope, but not where the roots have two lengths.
+- For most infinite types $\theta$ is not a rational multiple of $\pi$, and an orbit never closes in
+  the plane. With _Coxeter_ edges the app draws the circles themselves, rather than chords that would cross at random. The tests check that $|z(w\beta)| = |z(\beta)|$
   holds to float precision.
 
-**3D.** Finite root systems in Euclidean space, through an orthonormal frame of the Gram form.
+**3D.** Finite root systems, from rank 4 on projected to three dimensions, through an orthonormal frame of the Gram form.
 
 **Levels.** Affine roots $\beta = \bar\beta + m\delta$, with the finite part $\bar\beta$ in the
 Coxeter plane of $g$ and the level $m$ as height.
@@ -115,15 +115,14 @@ orbits of deeper roots are added a whole depth at a time, and the depth is held 
 way where they would pass 3,000 roots or 60,000 edges, or where their coefficients would pass
 $10^6$.
 
-## Cells, cycles and blocks (Sect. 4.3)
+## Cells, cycles and blocks
 
-- **Cells (Prop. 4.1).** The orbits of a dihedral group $\langle s_i, s_j \rangle$ are polygons
+- **Cells.** The orbits of a dihedral group $\langle s_i, s_j \rangle$ are polygons
   with $2m_{ij}$ sides: squares, hexagons, octagons and dodecagons. They are filled in the graph
   layouts.
-- **Winding cycle (Prop. 4.3).** In the $A_r$ towers with $r \ge 2$, the cycle
-  $\alpha_1, \alpha_1 + \alpha_2, \dots, \alpha_0 + \alpha_1$ is the one loop that no polygons
-  fill. It is drawn in vermilion.
-- **Tree of blocks (Prop. 4.4).** For the $A_1$ towers, the orbits of $W(A_1 \times A_n)$ and of
+- **Winding cycle.** In the $A_r$ towers with $r \ge 2$, the cycle
+  $\alpha_1, \alpha_1 + \alpha_2, \dots, \alpha_0 + \alpha_1$ is, up to sliding over polygons, the one loop that none fill. It is drawn in vermilion.
+- **Tree of blocks.** For the $A_1$ towers, the orbits of $W(A_1 \times A_n)$ and of
   $W(A_{n+1})$ are joined where they share an orbit of $W(A_n)$. The app builds this graph and
   checks that it is a tree. Switch it on with _Tree of blocks_, and close the card with its ×
   button.
