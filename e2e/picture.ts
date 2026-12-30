@@ -31,13 +31,15 @@ export async function clear(page: Page) {
 /**
  * The picture as it is at this moment, moving or not, as bytes; what fades in CSS has faded. A card
  * laid over it is left out: its text is there to be read, and the rims of its shapes are not
- * always rounded alike. So is the shadow of the panel, which grows when its texts arrive.
+ * always rounded alike. So is the shadow of the panel, which grows when its texts arrive, and the
+ * gradients behind the picture, whose rounding depends on how the browser divides the page.
  */
 export const picture = async (page: Page): Promise<Buffer> =>
   page.screenshot({
     clip: await clear(page),
     animations: 'disabled',
-    style: 'main figure { visibility: hidden } main [data-open] { box-shadow: none !important }',
+    style: `main figure { visibility: hidden } main [data-open] { box-shadow: none !important }
+      main > [class*=stage] { background-image: none !important }`,
   });
 
 /** Let the page draw twice, so that what has just happened to it shows. */
