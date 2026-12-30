@@ -1,0 +1,31 @@
+.filter {
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--panel-solid);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.terms {
+  margin: 8px 0 0;
+}
+
+.terms > div {
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.terms dt {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.terms dd {
+  margin: 2px 0 0;
+  color: #ccd3e0;
+  font-size: 14.5px;
+}

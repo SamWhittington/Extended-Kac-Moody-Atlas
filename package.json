@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:ci": "node scripts/ci.mjs",
+    "posters": "node scripts/guide/posters.mjs",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "tsc -b"
@@ -19,6 +20,8 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "katex": "^0.19.5",
+    "marked": "^18.4.5",
     "ml-matrix": "^6.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

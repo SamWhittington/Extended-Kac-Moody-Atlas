@@ -11,6 +11,8 @@ export default defineConfig({
     // three.js is a single ~550 kB chunk (135 kB compressed), shared by the lazily loaded views.
     chunkSizeWarningLimit: 600,
     rolldownOptions: {
+      // The atlas, and the guide that explains it.
+      input: ['index.html', 'learn/index.html'],
       output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three/ }] } },
     },
   },

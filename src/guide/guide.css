@@ -1,0 +1,40 @@
+/* The atlas fills the window; the guide scrolls. */
+html,
+body,
+#root {
+  height: auto;
+}
+
+html {
+  scroll-padding-top: 76px;
+}
+
+body {
+  overflow: visible;
+}
+
+/* A live picture that fills the window keeps the page still behind it. */
+body:has([data-full='true']) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.katex {
+  font-size: 1.08em;
+}
+
+.katex-display {
+  margin: 1.1em 0;
+  padding: 2px 0;
+  overflow: auto hidden;
+}

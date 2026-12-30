@@ -1,0 +1,123 @@
+.svg,
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.svg text {
+  fill: var(--text);
+  font: 500 calc(13px * var(--zoom, 1)) var(--font);
+}
+
+.handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+/* Chrome would draw its box also after a click with the mouse. */
+.handle:focus,
+.press:focus {
+  outline: none;
+}
+
+.handle:focus-visible circle:first-child {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-opacity: 1;
+}
+
+.press {
+  cursor: pointer;
+}
+
+.press:focus-visible {
+  stroke: #fff;
+}
+
+.press text {
+  stroke: none;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  align-items: end;
+  gap: 14px 20px;
+  margin-top: 14px;
+}
+
+.readout {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.readout b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--muted);
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.goal {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.goal::before {
+  content: '○';
+  color: #f5c04a;
+}
+
+.goal[data-done='true'] {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--text);
+}
+
+.goal[data-done='true']::before {
+  content: '✓';
+  color: #34d399;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  align-items: center;
+  gap: 18px;
+}
