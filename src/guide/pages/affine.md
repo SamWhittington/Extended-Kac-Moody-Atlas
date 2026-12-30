@@ -1,7 +1,7 @@
 Stand between two mirrors that face each other, as in some lifts, and you see a corridor without end. The two mirrors never meet, and the images never come round again. This is the simplest infinite kaleidoscope. In the language of algebras it is called $A_1^{(1)}$, and it is the first **affine** algebra.
 
 :::widget ThreeWorlds
-Two mirrors, and the roots that they generate. Move the slider from 0 to 4: the ellipse that carries the roots grows taller, until at 4 it bursts open into two parallel lines and there are infinitely many roots. Do not stop at 4. What lies beyond it belongs to the next pages.
+Two mirrors, and the roots that they generate. Move the slider from 0 to 4: the ellipse that carries the roots gets longer and longer for its width, until at 4 it bursts open into two parallel lines. At 0, 1, 2 and 3 there are finitely many roots, and from 4 on infinitely many. (Both simple roots are drawn with the same length, although in $B_2$ and $G_2$ one is longer.) Do not stop at 4. What lies beyond it belongs to the next pages.
 :::
 
 ## The null root
@@ -10,15 +10,15 @@ At the value 4 something new appears in the picture. The arrow $\delta = \alpha_
 
 $$\ip{\delta}{\delta} = 0.$$
 
-It is an arrow without length, called the **null root**. If we add $\delta$ to a root we get another root, as nothing that can be measured has changed. So above every root of the finite system stands an endless ladder of copies, one for each whole number $m$, and we call $m$ the **level**.
+It is an arrow without length, called the **null root**. In the algebras that are called untwisted, a root plus $\delta$ is a root again. So above and below every root of the finite system stands an endless ladder of copies, one for each whole number $m$, and we call $m$ the **level**.
 
 :::live #A2+0/roots?layout=affine3d
-The six roots of $A_2$, repeated at every level. The height is the level $m$, and each root is $\beta + m\delta$ with $\beta$ one of the six. A line leads from each root to its image under the [Coxeter element](#coxeter). Try [the same for G₂](atlas:G2+0/roots?layout=affine3d) with its long and short roots, and [the reflection graph of A₂⁽¹⁾](atlas:A2+0/roots?layout=force2d&edges=reflections), which is rolled up like a tube.
+The six roots of $A_2$, repeated at every level. The height is the level $m$, and each root is $\beta + m\delta$ with $\beta$ one of the six. A line leads from each root to its image under the [Coxeter element](#coxeter). At the top and the bottom the picture is cut off. Try [the same for G₂](atlas:G2+0/roots?layout=affine3d) with its long and short roots, and [the reflection graph of A₂⁽¹⁾](atlas:A2+0/roots?layout=force2d&edges=reflections), which is rolled up like a tube.
 :::
 
 ## One more dot
 
-To make a finite algebra affine we add one node to its diagram. Every root system has a **highest root** $\theta$, the one with the largest coefficients. The new simple root is
+To make a finite algebra affine we add one node to its diagram. The root system of every connected finite diagram has a **highest root** $\theta$, the one with the largest coefficients. The new simple root is
 
 $$\alpha_0 = \delta - \theta.$$
 
@@ -27,7 +27,7 @@ Its mirror is parallel to the mirror of $\theta$ and one step away from it. For 
 How do we find $\delta$ from the diagram? It is a sum of the simple roots in which each occurs a certain number of times, and these numbers are the solution of a puzzle. Where all lines are single its rule is simple. Double and triple lines give some neighbours a larger weight.
 
 :::widget MarksPuzzle
-Each number has to be half the sum of its neighbours. The first puzzle is easy. The last one gives the null root of $E_8^{(1)}$.
+Each number has to be half the sum of its neighbours, and the numbers have to be the smallest whole ones that do it. The first puzzle is easy. The last one gives the null root of $E_8^{(1)}$.
 :::
 
 :::key
@@ -67,9 +67,9 @@ $$A_{2\ell}^{(2)}, \quad A_{2\ell - 1}^{(2)}, \quad D_{\ell + 1}^{(2)}, \quad E_
 
 Together with the untwisted ones they exhaust the affine matrices. In the atlas they are under *Twist*, with the index $N$ in place of the rank.
 
-- $A_{2\ell-1}^{(2)}$, $D_{\ell+1}^{(2)}$, $E_6^{(2)}$ and $D_4^{(3)}$ are the Langlands duals of $B_\ell^{(1)}$, $C_\ell^{(1)}$, $F_4^{(1)}$ and $G_2^{(1)}$: their Cartan matrices are the transposes. In place of $\theta$ stands $\delta - \alpha_0$, and in place of the marks the comarks.
+- $A_{2\ell-1}^{(2)}$, $D_{\ell+1}^{(2)}$, $E_6^{(2)}$ and $D_4^{(3)}$ are the Langlands duals of $B_\ell^{(1)}$, $C_\ell^{(1)}$, $F_4^{(1)}$ and $G_2^{(1)}$: their Cartan matrices are the transposes. In place of $\theta$ stands $\delta - \alpha_0$, and in place of the marks the comarks. Their long roots occur only at every $k$-th level.
 - $A_{2\ell}^{(2)}$ is dual to itself and has roots of three lengths for $\ell \ge 2$. There $\delta - \alpha_0 = 2(\alpha_1 + \dots + \alpha_\ell)$ is twice a short root, for the node at which the atlas attaches the tail.
 - The multiplicity of $m\delta$ is the rank $\ell$ if $k$ divides $m$, and $(N - \ell)/(k - 1)$ if not.
 
-Transposing the Cartan matrix conjugates each Coxeter element by a diagonal matrix. So a twisted tower has the same Coxeter polynomials as its partner, while its walls and its lattice are different. Compare [D₄⁽³⁾](atlas:D4(3)+0/roots?layout=affine3d) with [G₂⁽¹⁾](atlas:G2+0/roots?layout=affine3d).
+Transposing the Cartan matrix conjugates each Coxeter element by a diagonal matrix. So a twisted tower has the same Coxeter polynomials and the same mirrors as its partner. What differs is the lengths of the roots, and with them the lattice. $A_{2\ell}^{(2)}$ shares both with $C_\ell^{(1)}$, or with $A_1^{(1)}$ for $\ell = 1$, because on a tree they depend only on the products $a_{ij}a_{ji}$. Compare [D₄⁽³⁾](atlas:D4(3)+0/roots?layout=affine3d) with [G₂⁽¹⁾](atlas:G2+0/roots?layout=affine3d).
 ::::

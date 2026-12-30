@@ -6,7 +6,7 @@ Each circle on the ball is the edge of a mirror. The mirror itself is a dome tha
 
 ## Reading the skin
 
-Drag the ball about. Where many circles seem to run into one point, infinitely many mirrors meet at infinity. Close to such a point the pattern looks like a flat tiling, and that is what it is: an [affine](#affine) algebra lives there, for each point of this kind. In $G_2^{+1}$ it is the algebra $G_2^{(1)}$, and the triangles near the point have the angles 90°, 60° and 30°.
+Drag the ball about. Where many circles seem to run into one point, infinitely many mirrors meet at infinity. The circles through such a point are the lines of a flat tiling turned inside out, so that its far parts are squeezed into the point. An [affine](#affine) algebra lives at each point of this kind. In $G_2^{+1}$ it is the algebra $G_2^{(1)}$, and the tiles are triangles with the angles 90°, 60° and 30°.
 
 Four mirrors have six pairs, so the room is described by six numbers. If each mirror meets the next at an angle and is at right angles to all others, three numbers are enough, and we write $[p, q, r]$. The group in the picture is $[6, 3, 3]$, which is nothing but the diagram of $G_2^{+1}$ read from left to right. The list in the view reads it from the other end.
 
@@ -35,7 +35,7 @@ A set of four real roots with non-positive products and a Gram matrix of signatu
 
 The names in the atlas are $[p, q, r]$ for a path, $[(p, q, r, s)]$ for a cycle, and the six numbers $\{\dots\}$ in all other cases.
 
-The mirror of the unit vector $n = (n_0, \vec n)$ meets the sphere at infinity in the circle with centre $\vec{n}/|\vec{n}|$ and angular radius $\arccos(n_0/|\vec n|)$, up to the sign of $n$. The [Coxeter axis](atlas:G2+1/ball?axis=true) is drawn with the mirrors of a Coxeter orbit $w^k\beta$, which cross it at equal distances $\log \lambda$ while turning by $\theta$.
+The mirror of the unit vector $n = (n_0, \vec n)$ meets the sphere at infinity in the circle with centre $\vec{n}/|\vec{n}|$ and angular radius $\arccos(n_0/|\vec n|)$, up to the sign of $n$. The [Coxeter axis](atlas:G2+1/ball?axis=true) is drawn with the mirrors of a Coxeter orbit $w^k\beta$. If they cross it, they do so at equal distances $\log \lambda$, each turned against the last by the same angle $\theta$.
 
 The Weyl group of $g^{+n}$ itself is such a group when $r + n = 3$: for $A_1^{+2}$, $A_2^{+1}$, $B_2^{+1}$, $C_2^{+1}$, $G_2^{+1}$ and the twisted algebras of the same size.
 ::::

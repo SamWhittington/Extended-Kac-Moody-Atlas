@@ -17,6 +17,7 @@ export default function CantorRuler() {
       ]),
     );
   const dimension = Math.log(2) / Math.log(1 / s);
+  const kept = share === 33 ? '1/3' : s.toFixed(2);
   return (
     <>
       <Svg height={175} label="A Cantor set, step by step">
@@ -47,8 +48,8 @@ export default function CantorRuler() {
         />
       </Controls>
       <Readout>
-        Two copies, each <b>{s.toFixed(2)}</b> as long. The dimension d solves 2 × {s.toFixed(2)}ᵈ =
-        1, so d = log 2 / log {(1 / s).toFixed(2)} = <b>{dimension.toFixed(4)}</b>.
+        Two copies, each <b>{kept}</b> as long. The dimension d solves 2 × ({kept})ᵈ = 1, so d = log
+        2 / log (1 / ({kept})) ≈ <b>{dimension.toFixed(4)}</b>.
         {share === 50 && ' Nothing is taken away, and the segment has dimension 1.'}
       </Readout>
     </>

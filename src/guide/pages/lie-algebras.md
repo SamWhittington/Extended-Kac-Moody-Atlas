@@ -1,4 +1,4 @@
-The symmetries of a triangle are six separate moves. A ball is different: it can be turned by any angle about any axis, and between two turns there are always more. Around 1870 Sophus Lie found out how to study symmetries of this kind. One looks at the turns that are so small that they do next to nothing, and it turns out that they already know nearly everything about the large ones.
+The symmetries of a triangle are six separate moves. A ball is different: it can be turned by any angle about any axis, and between two turns there are always more. In the 1870s Sophus Lie found out how to study symmetries of this kind. One looks at the turns that are so small that they do next to nothing, and it turns out that they already know nearly everything about the large ones.
 
 ## Turns do not commute
 
@@ -6,23 +6,23 @@ The symmetries of a triangle are six separate moves. A ball is different: it can
 The same two turns in either order. At 90° the results are plainly different. Now make the angle small: the difference shrinks much faster than the turns themselves, like the square of the angle.
 :::
 
-Write $X$ for "a small turn about the $x$ axis" and $Y$ for one about the $y$ axis. The figure says that doing $X$ and then $Y$ differs from doing $Y$ and then $X$ by something, and that this something is itself a small turn, about the third axis. We write
+Write $X$ for "a small turn about the $x$ axis" and $Y$ for one about the $y$ axis. The figure says that doing $X$ and then $Y$ differs from doing $Y$ and then $X$ by a much smaller turn. The smaller the angles, the more nearly this goes about the third axis. We write
 
 $$[X, Y] = Z,$$
 
 and call this the **bracket** of $X$ and $Y$. It measures how far two directions are from commuting. The small moves together with their bracket are a **Lie algebra**.
 
 :::note Is there a way to compute it?
-If moves are written as square tables of numbers, called matrices, there is a rule for multiplying them, and the bracket is simply $[X, Y] = XY - YX$. It is zero exactly when the order does not matter.
+Moves can be written as square tables of numbers, called matrices, and there is a rule for multiplying them. The table of a small move differs only a little from that of the move that does nothing. For two such small differences $X$ and $Y$ the bracket is simply $[X, Y] = XY - YX$. It is zero exactly when the order does not matter.
 :::
 
 ## Roots are the frequencies of an algebra
 
-Now the two halves of the story meet. In a Lie algebra choose as many directions $H$ as possible that commute with one another and can all be made diagonal together. For the $3 \times 3$ matrices these are the diagonal ones, and there are two of them that count. All the rest of the algebra splits into single directions $E$, for which the bracket with every $H$ is just a multiple:
+Now the two halves of the story meet. In each of the finite algebras of this guide, if we allow complex numbers, we can choose as many directions $H$ as possible that commute with one another and can all be made diagonal together. For the $3 \times 3$ matrices whose diagonal adds up to 0, which are the algebra $A_2$, these are the diagonal ones, and two of them are independent. All the rest of the algebra splits into single directions $E$, for which the bracket with every $H$ is just a multiple:
 
 $$[H, E_\alpha] = \alpha(H)\, E_\alpha.$$
 
-The list of multiples $\alpha$ behaves like an arrow, and these arrows are a **root system**. So each of the Lie algebras in this guide has a kaleidoscope inside, and the arrows with their lengths determine the algebra.
+The list of multiples $\alpha$ behaves like an arrow, and these arrows are a **root system**. So each of these algebras has a kaleidoscope inside, and the arrows with their lengths determine the algebra.
 
 :::widget RootBrackets
 Click two roots. Their directions in the algebra have a bracket, and it can only point along the sum of the two roots. If the sum is an arrow that is not a root, the two directions commute. If the two roots are opposite, the bracket is one of the commuting directions $H$.
@@ -32,7 +32,7 @@ This turns algebra into geometry. To know which brackets vanish we need only loo
 
 ## How large is the algebra?
 
-There is one direction for each root, and as many commuting directions as the rank. So the **dimension** is the number of roots plus the rank. $A_2$ has $6 + 2 = 8$, and $E_8$ has $240 + 8 = 248$. The sidebar of the atlas shows this number for every finite algebra.
+In a finite algebra there is one direction for each root, and as many commuting directions as the rank. So the **dimension** is the number of roots plus the rank. $A_2$ has $6 + 2 = 8$, and $E_8$ has $240 + 8 = 248$. The sidebar of the atlas shows this number for every finite algebra.
 
 :::quiz $G_2$ has 12 roots and rank 2. What is its dimension?
 - [ ] 12
@@ -43,7 +43,7 @@ Twelve directions for the roots and two that commute.
 :::
 
 ::::deep From sl₂ to Serre's relations and Kac–Moody algebras
-The algebra $\sl_2$ has the basis $e, f, h$ with $[h, e] = 2e$, $[h, f] = -2f$, $[e, f] = h$. For every real root $\alpha$ of a semisimple $\g$ there is a copy of it, spanned by $E_\alpha$, $E_{-\alpha}$ and the coroot $\av \in \h$. The integrality of $\langle \beta, \av \rangle$ is the integrality of the weights of $\sl_2$.
+The algebra $\sl_2$ has the basis $e, f, h$ with $[h, e] = 2e$, $[h, f] = -2f$, $[e, f] = h$. For every root $\alpha$ of a semisimple $\g$ there is a copy of it, spanned by $E_\alpha$, $E_{-\alpha}$ and the coroot $\av \in \h$. The integrality of $\langle \beta, \av \rangle$ is the integrality of the weights of $\sl_2$.
 
 Conversely, let $A = (a_{ij})$ be a **generalised Cartan matrix**: $a_{ii} = 2$, $a_{ij} \in \Z_{\le 0}$ for $i \ne j$, and $a_{ij} = 0$ if and only if $a_{ji} = 0$. We take the convention
 
@@ -56,5 +56,5 @@ $$(\operatorname{ad} e_i)^{1 - a_{ij}} e_j = 0 = (\operatorname{ad} f_i)^{1 - a_
 
 For symmetrisable $A$, that is $A = DB$ with $D$ diagonal and $B$ symmetric, these **Serre relations** are all that is needed (Gabber and Kac). If $\det A = 0$ one adds derivations, so that the simple roots become linearly independent.
 
-If $A$ is positive definite this gives exactly the finite-dimensional semisimple algebras (Serre). Otherwise $\g(A)$ is infinite-dimensional, and its root system splits into the **real roots** $W\{\alpha_1, \dots, \alpha_N\}$, with root spaces of dimension 1, and the **imaginary roots**, with $\ip{\beta}{\beta} \le 0$ and root spaces of any finite dimension. For affine $A$ there is a concrete description by loops, and beyond them, for indefinite $A$, no such realisation is known. Even the dimensions of the root spaces are not understood in general. This is the reason why the geometry of the Weyl group is worth studying for its own sake.
+If $B$ is positive definite, with $D$ positive, this gives exactly the finite-dimensional semisimple algebras (Serre). Otherwise $\g(A)$ is infinite-dimensional, and its root system splits into the **real roots** $W\{\alpha_1, \dots, \alpha_N\}$, with root spaces of dimension 1, and the **imaginary roots**, with $\ip{\beta}{\beta} \le 0$ and root spaces of finite dimension, which can be large. For affine $A$ there is a concrete description by loops, and beyond them, for indefinite $A$, no such realisation is known. Even the dimensions of the root spaces are not understood in general. This is the reason why the geometry of the Weyl group is worth studying for its own sake.
 ::::

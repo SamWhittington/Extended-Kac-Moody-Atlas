@@ -29,7 +29,7 @@ export default function EraBuilder() {
   const length = 2 * Math.log((trace + Math.sqrt(trace * trace + (glide ? 4 : -4))) / 2);
   // The forward end of the trajectory, from far down its continued fraction.
   let u = 1;
-  for (let i = 12 * eras.length - 1; i >= 0; i--) u = eras[i % eras.length] + 1 / u;
+  for (let i = 40 * eras.length - 1; i >= 0; i--) u = eras[i % eras.length] + 1 / u;
   const full = glide ? [...eras, ...eras] : eras;
   const linking = glide ? 0 : eras.reduce((s, a, i) => s + (i % 2 ? -a : a), 0);
   const letters = full.flatMap((a, i) => Array<string>(a).fill(i % 2 ? 'R' : 'L'));

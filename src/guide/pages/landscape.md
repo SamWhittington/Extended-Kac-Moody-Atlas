@@ -12,18 +12,18 @@ Half way between two mirrors the endless sum comes to exactly $\pi^2$. Leonhard 
 
 $$\sum_{n} \frac{1}{(x - n)^2} = \frac{\pi^2}{\sin^2 \pi x}.$$
 
-This row of mirrors is the affine algebra $A_1^{(1)}$. For other algebras we take three of the mirrors, and all the mirrors that they make of one another. For most of the larger algebras the sum over all real roots would be infinite everywhere.
+This row of mirrors belongs to the affine algebra $A_1^{(1)}$. For other algebras we take three of the mirrors, and all the mirrors that they make of one another. For most of the extended algebras the sum over all real roots would be infinite everywhere.
 
 ## The landscape
 
 :::live #A1+1/landscape
-The ground is low where the potential is small. Every mirror of $AE_3$ is a ridge and every triangle a bowl. Let a ball go in the middle bowl: it swings to and fro for ever and never gets over a ridge. The sliders in the panel change how strongly each [Weyl orbit](#root-graph) pushes. With [one of them switched off](atlas:A1+1/landscape?g1=0) the bowls join in pairs. Compare [the flat landscape of A₂⁽¹⁾](atlas:A2+0/landscape) and [the globe of A₃](atlas:A3/landscape).
+The ground is low where the potential is small. Every mirror of $AE_3$ is a ridge and every triangle a bowl. Let a ball go in one of the four bowls round the centre: it swings to and fro for ever and never gets over a ridge. The sliders in the panel change how strongly each [Weyl orbit](#root-graph) pushes. With [the first of them switched off](atlas:A1+1/landscape?g1=0) the bowls join in pairs, and with the second in sixes. Compare [the flat landscape of A₂⁽¹⁾](atlas:A2+0/landscape) and [the globe of A₃](atlas:A3/landscape).
 :::
 
-The ball keeps its energy, as there is no friction. How it moves within its bowl is another matter. On the flat landscape the motion is orderly, and there are hidden quantities that never change. The model has been studied since the 1970s for this reason, under the names of Francesco Calogero and Bill Sutherland. Whether something of this order survives for hyperbolic algebras is a question that Olaf Lechtenfeld and Don Zagier have taken up only recently.
+The ball keeps its energy, as there is no friction. How it moves within its bowl is another matter. On the flat landscape the motion is orderly, and there are hidden quantities that never change. The model has been studied since the 1970s for this reason, under the names of Francesco Calogero and Bill Sutherland. Whether something of this order survives for hyperbolic algebras is not known. Olaf Lechtenfeld and Don Zagier took up the question only recently, and what they found speaks rather against it.
 
 :::key
-The sum over all these mirrors has all their symmetry. A particle in it stays for ever in the chamber where it began.
+The sum over all these mirrors has all their symmetry. As long as every mirror pushes, a particle stays for ever in the chamber where it began.
 :::
 
 :::quiz Why can the ball not cross a ridge, however fast it is?
@@ -42,7 +42,7 @@ $$V(y) = \sum_{\beta} \frac{g_\beta}{\ip{\beta}{y}^2}$$
 over all its real roots. The point $y$ runs over the hyperboloid $\ip{y}{y} = -1$, the plane $\ip{\delta}{y} = 1$ or the unit sphere.
 
 - **Finite slices:** the rational Calogero model on the sphere. With $c_\alpha^2\ip{\alpha}{\alpha} = 2g_\alpha$ the least value is $\big(\sum_{\alpha > 0} c_\alpha\big)^2$. For $A_3$ it is $36$, at the zeros of a Hermite polynomial.
-- **Affine slices:** the sum over $\beta + n\delta$ is $\pi^2/\sin^2\pi\ip{\beta}{y}$, the model of Sutherland, with the least value $\pi^2\big|\sum_{\alpha > 0} c_\alpha\alpha\big|^2$. For $A_2^{(1)}$ it is $8\pi^2$.
+- **Affine slices:** if all $\beta + n\delta$ are roots with the same coupling, their sum is $\pi^2/\sin^2\pi\ip{\beta}{y}$, the model of Sutherland, and the least value is $\pi^2\big|\sum_{\alpha > 0} c_\alpha\alpha\big|^2$. For $A_2^{(1)}$ it is $8\pi^2$. In twisted slices the long roots come only at every second or third $n$, and the least value is another one.
 - **Hyperbolic slices:** for $AE_3$ this is the potential of Lechtenfeld and Zagier (*A hyperbolic Kac–Moody Calogero model*, 2024). In the upper half plane the roots are the integral forms with $b^2 - ac = 1$, and
 
 $$V(z) = \sum_{b^2 - ac = 1} \frac{2g\,(\operatorname{Im} z)^2}{(a|z|^2 - 2b\operatorname{Re} z + c)^2}.$$
@@ -61,11 +61,11 @@ For $AE_3$ the number of roots with $|\ip{\beta}{y}| \le h$ grows like $h\log h$
 - Up to about twenty other mirrors that matter somewhere in the chamber, one by one.
 - All the rest as a polynomial of degree 6 for each orbit, fitted to sums $S(h)$ with a smooth cut-off at $h = 250$, $125$ and $62.5$. The combination $4S(h) - 4S(h/2) + S(h/4)$ is free of the terms $\log h/h$ and $1/h$.
 
-A check with number theory: the mean of $V$ over a horocycle is a Dirichlet series in the numbers $\nu(a)$ of solutions of $b^2 \equiv 1 \pmod a$, with
+A check with number theory: without the mirrors that run up to the cusp, the mean of $V$ over a high horocycle follows from the Dirichlet series of the numbers $\nu(a)$ of solutions of $b^2 \equiv 1 \pmod a$,
 
 $$\sum_a \nu(a)\,a^{-s} = \frac{\zeta(s)^2}{\zeta(2s)}$$
 
 up to the factor at the prime 2.
 
-**The relief** lies at the depth $1/(V + \tfrac12 V_0)$, scaled by $1 - |z|^2$ on the disk, so that all ridges with a coupling reach the height of the rim. **The ball** moves with the Hamiltonian $\tfrac12|v|^2 + V$ on the surface of constant curvature, by a symplectic map: half a push, a piece of a geodesic, half a push. It is the motion of a point in the potential, and not that of a body sliding on the metal.
+**The relief** lies at the depth $1/(V + \tfrac12 V_0)$, where $V_0$ is the least value of $V$, or 90 for every hyperbolic slice. It is scaled by $1 - |z|^2$ on the disk, so that all ridges with a coupling reach the height of the rim. **The ball** moves with the Hamiltonian $\tfrac12|v|^2 + V$ on the surface of constant curvature, by a symplectic map: half a push, a piece of a geodesic, half a push. It is the motion of a point in the potential, and not that of a body sliding on the metal.
 ::::

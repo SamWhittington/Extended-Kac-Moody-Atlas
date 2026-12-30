@@ -11,12 +11,12 @@ Let us use the words of Einstein's theory for the arrows of a Lorentzian algebra
 The roots on the cone and inside it are called **imaginary**. The square of their length is not positive, and this reminds one of the imaginary numbers.
 
 :::live #A1+1/lightcone
-All roots of $AE_3$ up to a certain height, which is the sum of the numbers on the nodes, in their own three-dimensional space with nothing left out. The blue and coral roots are real and stand on a surface outside the cone. The golden ones lie on the cone, and the others within. Set *Drag to* to boost to see the picture as a moving observer would, or [flatten it](atlas:A1+1/lightcone?flat=100) until each inner root becomes a point of a disk and each real root its mirror. For comparison: [the finite A₃](atlas:A3/lightcone) and [the affine A₂⁽¹⁾](atlas:A2+0/lightcone).
+All roots of $AE_3$ up to a certain height, which is the sum of the numbers on the nodes, in their own three-dimensional space with nothing left out. The solid beads, blue and coral, are the real roots, and they stand on a surface outside the cone. The golden lights lie on the cone, and the others, from crimson to cream, within. Set *Drag to* to boost to see the picture as a moving observer would, or [flatten it](atlas:A1+1/lightcone?flat=100) until each inner root becomes a point of a disk and each real root its mirror. For comparison: [the finite A₃](atlas:A3/lightcone) and [the affine A₂⁽¹⁾](atlas:A2+0/lightcone).
 :::
 
 ## How often does a root occur?
 
-A real root stands for one direction of the algebra. An imaginary root can stand for many, and their number is its **multiplicity**. In the picture a root with a larger multiplicity is larger and brighter.
+A real root stands for one direction of the algebra. An imaginary root can stand for many, and their number is its **multiplicity**. In the picture a root inside the cone is the larger and brighter, the larger its multiplicity.
 
 These numbers grow very quickly as one moves up inside the cone. For $AE_3$ they begin quite innocently. On the first layer beyond the affine algebra they are
 
@@ -24,10 +24,10 @@ $$1,\ 1,\ 2,\ 3,\ 5,\ 7,\ 11,\ 15,\ 22, \dots$$
 
 You may know this list. It counts the ways to write a number as a sum of positive whole numbers: 4 can be written as $4$, $3 + 1$, $2 + 2$, $2 + 1 + 1$ and $1 + 1 + 1 + 1$, which makes five. Why should the size of a piece of an infinite algebra count sums? The answer comes from the theory of vibrating strings, and Alex Feingold and Igor Frenkel found it for this algebra in 1983.
 
-On the next layers the numbers are close to such counts at first, and then depart from them. A formula for all of them is not known, for this algebra or for any other of its kind. A computer can work them out one after the other.
+On the next layers the numbers are the same counts at first, and then fall a little below them. A simple formula for all of them is not known, for this algebra or for any other of its kind. A computer can work them out one after the other.
 
 :::key
-Real roots are easy: they are mirrors, and each occurs once. Imaginary roots are where the unknown part of the algebra lives.
+Real roots are easy: each belongs to a mirror and occurs once. Imaginary roots are where the unknown part of the algebra lives.
 :::
 
 :::quiz In how many ways can 5 be written as a sum of positive whole numbers, if the order does not matter?
@@ -45,13 +45,13 @@ $5$, $4 + 1$, $3 + 2$, $3 + 1 + 1$, $2 + 2 + 1$, $2 + 1 + 1 + 1$ and $1 + 1 + 1 
 
 $$\prod_{\beta > 0} \left(1 - e^{-\beta}\right)^{\mult \beta} = \sum_{w \in W} \varepsilon(w)\, e^{w\rho - \rho}$$
 
-determines all multiplicities. **Peterson's recursion** is its practical form. With $c(\beta) = \sum_{k \mid \beta} \tfrac1k \mult(\beta/k)$,
+determines all multiplicities. Here $\rho$ is the Weyl vector, $\langle \rho, \alpha_i^\vee \rangle = 1$ for all $i$. **Peterson's recursion** is its practical form. With $c(\beta) = \sum_{k \mid \beta} \tfrac1k \mult(\beta/k)$,
 
 $$\ip{\beta}{\beta - 2\rho}\, c(\beta) = \sum_{\beta' + \beta'' = \beta} \ip{\beta'}{\beta''}\, c(\beta')\, c(\beta'').$$
 
-The atlas runs it once for each slice, for up to 9,000 positive roots, and its tests compare the result with the identity in exact arithmetic. For $AE_3$ up to height 26 the multiplicities reach 5,593.
+The atlas runs it once for each slice, for up to 9,000 positive roots, and its tests compare the result up to height 13 with the identity, in exact arithmetic. For $AE_3$ up to height 26 the multiplicities reach 5,593.
 
-**By level.** Grade $g^{+1}$ by the coefficient $\ell$ of $\alpha_{-1}$. Level 0 is the affine algebra (up to its centre and derivation), and level 1 its basic representation. For simply laced $g$ of rank $r$ the character of Frenkel and Kac gives
+**By level.** Grade $g^{+1}$ by the coefficient $\ell$ of $\alpha_{-1}$. Level 0 is the affine algebra, centre and derivation included. Level $-1$ is its basic representation, and level 1 the dual of that. For simply laced $g$ of rank $r$ the character of Frenkel and Kac gives
 
 $$\mult \beta = p_r\!\left(1 - \tfrac12 \ip{\beta}{\beta}\right) \quad \text{at level } 1, \qquad \sum_n p_r(n)\, q^n = \prod_{k \ge 1} (1 - q^k)^{-r}.$$
 

@@ -22,27 +22,27 @@ These are books and papers that go further than this guide, sorted by what they 
 ## Infinite-dimensional algebras
 
 - **Victor G. Kac, _Infinite-Dimensional Lie Algebras_** (third edition 1990). The standard work. Chapters 1 to 5 contain the classification, the real and the imaginary roots, and Chapters 6 to 8 the affine and twisted algebras. The atlas follows its notation for the twisted types.
-- **Alex J. Feingold and Igor B. Frenkel, _A hyperbolic Kac–Moody algebra and the theory of Siegel modular forms of genus 2_** (1983). The algebra $AE_3$, the partition numbers on its first level, and the modular group as its Weyl group.
+- **Alex J. Feingold and Igor B. Frenkel, _A hyperbolic Kac–Moody algebra and the theory of Siegel modular forms of genus 2_** (1983). The algebra $AE_3$, the partition numbers on its first level, and the modular group with its reflections as its Weyl group.
 - **Igor B. Frenkel and Victor G. Kac, _Basic representations of affine Lie algebras and dual resonance models_** (1980). Why theta functions divided by $\eta^r$ are [characters](#characters).
 - **Victor G. Kac and Dale H. Peterson, _Infinite-dimensional Lie algebras, theta functions and modular forms_** (1984).
 - **Victor G. Kac, Robert V. Moody and Minoru Wakimoto, _On E₁₀_** (1988). The multiplicities on its second level.
 - **Alex J. Feingold and Hermann Nicolai, _Subalgebras of hyperbolic Kac–Moody algebras_** (2004). When a set of real roots generates a subalgebra with its own Cartan matrix, as for the [slices](#light-cone).
 - **Matthias R. Gaberdiel, David I. Olive and Peter C. West, _A class of Lorentzian Kac–Moody algebras_** (2002). An early general study of Lorentzian algebras beyond the hyperbolic ones.
 - **Andreas Fring and Samuel Whittington, _n-Extended Lorentzian Kac–Moody algebras_**, Letters in Mathematical Physics 110, 1689–1710 (2020). The algebras $g^{+n}$ of this atlas.
-- **Samuel Whittington, _Weyl orbits, Coxeter-Salem spectra and hyperbolic geometry of the n-extended Lorentzian Kac-Moody algebras_** (forthcoming). The paper that the atlas accompanies. Section, proposition and table numbers in the graduate boxes refer to it.
+- **Samuel Whittington, _Weyl orbits, Coxeter-Salem spectra and hyperbolic geometry of the n-extended Lorentzian Kac-Moody algebras_** (forthcoming). The paper that the atlas accompanies.
 
 An earlier project, from which the atlas has grown, is described in [The multiway systems of Dynkin diagrams](https://community.wolfram.com/t/wws21-the-multiway-systems-of-dynkin-diagrams/17412) (Wolfram Winter School, 2021).
 
 ## The geometry of reflection groups
 
 - **Ernest B. Vinberg, _Hyperbolic reflection groups_** (1985). A survey of the theory behind the [disk](#triangle-groups) and the [ball](#ball).
-- **Norman W. Johnson, Ruth Kellerhals, John G. Ratcliffe and Steven T. Tschantz, _The size of a hyperbolic Coxeter simplex_** (1999). All their volumes, which the tests of the atlas reproduce.
+- **Norman W. Johnson, Ruth Kellerhals, John G. Ratcliffe and Steven T. Tschantz, _The size of a hyperbolic Coxeter simplex_** (1999). All their volumes. The tests of the atlas reproduce fifteen of those in three dimensions.
 - **Brigitte Brink and Robert B. Howlett, _A finiteness property and an automatic structure for Coxeter groups_** (1993). Small roots are finite in number.
 - **George Maxwell, _Sphere packings and hyperbolic reflection groups_** (1982), and **Hao Chen and Jean-Philippe Labbé, _Lorentzian Coxeter systems and Boyd–Maxwell ball packings_** (2015). When the weights of a group give a [packing](#marbles).
 - **Lester R. Ford, _Fractions_** (1938). The [circles](#pearls) in a few delightful pages.
 - **Maryna Viazovska, _The sphere packing problem in dimension 8_** (2017). The proof for $E_8$.
 - **Curtis T. McMullen, _Hausdorff dimension and conformal dynamics III: Computation of dimension_** (1998). The method by which the atlas computes the dimension of a [limit set](#limit-sets).
-- **Ralph S. Phillips and Peter Sarnak, _The Laplacian for domains in hyperbolic space and limit sets of Kleinian groups_** (1985).
+- **Ralph S. Phillips and Peter Sarnak, _On the spectrum of the Hecke groups_** (1985). An early value for the dimension of a limit set, with which the atlas agrees.
 - **Jean E. Taylor, _The structure of singularities in soap-bubble-like and soap-film-like minimal surfaces_** (1976). Plateau's laws as a theorem.
 - **Michael Hutchings, Frank Morgan, Manuel Ritoré and Antonio Ros, _Proof of the double bubble conjecture_** (2002).
 
@@ -73,5 +73,6 @@ An earlier project, from which the atlas has grown, is described in [The multiwa
 - **Harry W. Braden, Edward Corrigan, Patrick E. Dorey and Ryu Sasaki, _Affine Toda field theory and exact S-matrices_** (1990). The masses of all affine [Toda theories](#toda).
 - **Andreas Fring and Samuel Whittington, _Lorentzian Toda field theories_** (2020), [arXiv:2005.13582](https://arxiv.org/abs/2005.13582).
 - **Olaf Lechtenfeld and Don Zagier, _A hyperbolic Kac–Moody Calogero model_** (2024), [JHEP 06 (2024) 093](<https://doi.org/10.1007/jhep06(2024)093>). The potential of the [landscape](#landscape).
+- **Francisco Correa, Andreas Fring and Octavio Quintana, _Infinite affine, hyperbolic and Lorentzian Weyl groups with their associated Calogero models_** (2024), [arXiv:2307.02613](https://arxiv.org/abs/2307.02613).
 
 Tables of Maass forms and of much else in number theory are in the [LMFDB](https://www.lmfdb.org/ModularForm/GL2/Q/Maass/).

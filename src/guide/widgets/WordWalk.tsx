@@ -153,7 +153,7 @@ export default function WordWalk() {
         />
       </Controls>
       <Readout>
-        Your word: <b>{spell(word)}</b>, {word.length} letters.{' '}
+        Your word: <b>{spell(word)}</b>, {word.length} {word.length === 1 ? 'letter' : 'letters'}.{' '}
         {word.length === shortest.length ? (
           'It is reduced: no shorter one leads here.'
         ) : (

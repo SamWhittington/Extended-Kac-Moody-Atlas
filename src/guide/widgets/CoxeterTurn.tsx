@@ -74,7 +74,7 @@ export default function CoxeterTurn() {
       g.fill();
     }
     // One root of each orbit is carried round, that which stands highest at first.
-    g.rotate((-2 * Math.PI * m * shown) / h);
+    g.rotate((2 * Math.PI * m * shown) / h);
     for (let r = 0; r < rings; r++) {
       const [x, y] = Array.from({ length: count }, (_, i) => i)
         .filter((i) => ring[i] === r)
@@ -146,7 +146,10 @@ export default function CoxeterTurn() {
         {current && data && <b>{data.count} roots</b>} · w turns this plane by{' '}
         {m === 1 ? '' : `${m} × `}360° / {h} = <b>{+((360 * m) / h).toFixed(1)}°</b> · steps so far:{' '}
         <b>{steps}</b>
-        {steps > 0 && steps % h === 0 && '. Every root is back where it started.'}
+        {steps > 0 &&
+          shown === steps &&
+          steps % h === 0 &&
+          '. Every root is back where it started.'}
       </Readout>
     </>
   );

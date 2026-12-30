@@ -15,11 +15,11 @@ export const Key = ({ tokens }: BoxProps) => (
 /** A refresher for those who are new to something that the text uses. */
 export const Note = (props: BoxProps) => <Fold {...props} kind="note" tag="New to this?" />;
 
-/** Mathematics for graduates, folded away unless the reader asks for all of it. */
+/** Definitions, theorems and open questions, folded away unless the reader asks for all of them. */
 export function Deep(props: BoxProps) {
   const { deep } = useGuide();
   // The switch at the top of the page opens and folds them all.
-  return <Fold key={String(deep)} {...props} kind="deep" tag="Graduate" open={deep} />;
+  return <Fold key={String(deep)} {...props} kind="deep" tag="More detail" open={deep} />;
 }
 
 function Fold({

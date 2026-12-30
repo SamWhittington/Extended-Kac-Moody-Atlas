@@ -6,10 +6,10 @@ Take the reflections in all the simple roots, each once, and multiply them:
 
 $$w = s_1 s_2 \cdots s_r.$$
 
-This is the **Coxeter element**. We know from the [kaleidoscope](#mirrors) that two reflections make a turn. All $r$ of them together also make a kind of turn, but one that moves several planes at once, each by an angle of its own. In one of these planes it turns by the smallest possible angle, $360°/h$, where $h$ is called the **Coxeter number**. This is the **Coxeter plane**. Seen in it, the roots stand in perfect rings.
+This is the **Coxeter element**. We know from the [kaleidoscope](#mirrors) that two reflections make a turn. All $r$ of them together also make a kind of turn, but one that moves several planes at once, each by an angle of its own. (If $r$ is odd, one direction is left over, and $w$ reverses it.) In one of these planes it turns by the smallest possible angle, $360°/h$, where $h$ is called the **Coxeter number**. This is the **Coxeter plane**. Seen in it, the roots stand in perfect rings. (The atlas uses the word for the other planes that a Coxeter element turns as well.)
 
 :::widget CoxeterTurn
-The white dots are carried along by $w$, one on each ring. Press the button and watch every root move to the next one. After $h$ steps all are home. The slider changes to the other planes that $w$ turns.
+The white dots are carried along by $w$, one for each orbit. Press the button and watch them move to the next root. After $h$ steps all are home. The slider changes to the other planes that $w$ turns. Some orbits share a ring or fall on the centre.
 :::
 
 For $E_8$ the number $h$ is 30, and there are 8 rings of 30 roots, which makes the 240. It is always so: the number of roots is the rank times the Coxeter number.
@@ -45,9 +45,9 @@ For a finite irreducible $W$ the eigenvalues of $w$ are $e^{2\pi i m_j/h}$ with 
 
 For $E_8$ they are $1, 7, 11, 13, 17, 19, 23, 29$, the numbers below 30 that have no factor in common with it.
 
-**Kostant's theorem.** The cyclic group $\langle w \rangle$ has exactly $r$ orbits on $\Phi$, each with $h$ elements. The tests of the atlas check this for every finite type.
+**Kostant's theorem.** The cyclic group $\langle w \rangle$ has exactly $r$ orbits on $\Phi$, each with $h$ elements. The tests of the atlas check this for examples of every family.
 
-**The plane.** If $u$ is a left eigenvector of $w$ for $e^{i\theta}$, then $z(\beta) = u \cdot \beta$ satisfies $z(w\beta) = e^{i\theta} z(\beta)$. For $\theta = 2\pi/h$ the vector $\operatorname{Re} u$ can be taken from the Perron–Frobenius eigenvector of the Cartan matrix, and the radii of the rings of a simply laced algebra are the entries of that vector. They return as the masses of particles on the page about [Toda waves](#toda).
+**The plane.** If $u$ is a left eigenvector of $w$ for $e^{i\theta}$, then $z(\beta) = u \cdot \beta$ satisfies $z(w\beta) = e^{i\theta} z(\beta)$. For $\theta = 2\pi/h$ the vector $\operatorname{Re} u$ can be taken from the left Perron–Frobenius eigenvector of the Cartan matrix, and the radii of the rings of a simply laced algebra are in proportion to the entries of that vector. They return as the masses of particles on the page about [Toda waves](#toda).
 
 **Nearest pairs.** In the simply laced case $|\beta - \gamma|^2 = 4 - 2\ip{\beta}{\gamma}$, so nearest neighbours have the product 1 and differ by a root. Each root of $E_8$ has 56 of them, and $240 \cdot 56/2 = 6720$.
 

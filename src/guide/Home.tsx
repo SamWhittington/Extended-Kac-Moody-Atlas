@@ -6,8 +6,9 @@ import { Rosette } from './Rosette';
 
 export function Home() {
   const { done } = useGuide();
-  const next = LESSONS.find((l) => !done.includes(l.id)) ?? LESSONS[0];
-  const share = done.length / LESSONS.length;
+  const asking = LESSONS.filter((l) => !l.silent);
+  const next = asking.find((l) => !done.includes(l.id)) ?? asking[0];
+  const share = done.length / asking.length;
   return (
     <div className={styles.home}>
       <header className={styles.hero}>
@@ -17,11 +18,11 @@ export function Home() {
             This guide begins with the symmetries of a triangle and ends at current research on
             Kac–Moody algebras: hyperbolic reflection groups, Salem numbers, modular forms and the
             billiards of cosmology. The main text needs no mathematics beyond school. The boxes
-            marked <em>Graduate</em> hold the definitions, the theorems and the open questions.
+            marked <em>More detail</em> hold the definitions, the theorems and the open questions.
           </p>
           <p>
-            Every page has figures to play with and pictures that run live from the atlas. Answer
-            the questions of a page and more of the 240 roots of E₈ light up.
+            Almost every page has a figure to play with, and most have pictures that run live from
+            the atlas. Answer the questions of a page and more of the 240 roots of E₈ light up.
           </p>
           <a className={styles.start} href={`#${next.id}`}>
             {done.length ? `Continue with ${next.title}` : 'Start from nothing'}

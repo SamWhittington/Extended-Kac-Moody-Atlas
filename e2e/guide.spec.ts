@@ -71,11 +71,11 @@ test('answers are remembered, and light roots on the first page', async ({ page 
   await expect(page.getByText(/^[1-9]\d* of 240 roots lit/)).toBeVisible(PATIENT);
 });
 
-test('the boxes for graduates open together', async ({ page }) => {
+test('the boxes with more detail open together', async ({ page }) => {
   await page.goto('/learn/#affine');
   const boxes = page.locator('details[data-kind=deep]');
   await expect(boxes.first()).not.toHaveAttribute('open');
-  await page.getByRole('button', { name: /Graduate boxes/ }).click();
+  await page.getByRole('button', { name: /More detail/ }).click();
   for (const box of await boxes.all()) await expect(box).toHaveAttribute('open', '');
 });
 

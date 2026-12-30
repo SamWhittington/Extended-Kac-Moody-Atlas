@@ -77,7 +77,7 @@ export default function TimePlane() {
           label="Speed far from the wall"
           shown={c.toFixed(2)}
           value={speed}
-          min={50}
+          min={65}
           max={150}
           title="The faster the ball, the nearer the poles stand to real time"
           onChange={setSpeed}

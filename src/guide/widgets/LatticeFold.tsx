@@ -23,16 +23,20 @@ const inside = ([x, y]: Point) => Math.abs(x) <= 0.5 + 1e-9 && x * x + y * y >= 
 /** The shape τ of a lattice, and the two moves that change its basis only. */
 export default function LatticeFold() {
   const [tau, setTau] = useState<Point>([0.92, 0.4]);
-  const [word, setWord] = useState('');
+  const [word, setWord] = useState<string[]>([]);
   const [x, y] = tau;
   const size = x * x + y * y;
   const go = (to: Point, letter: string) => {
     setTau(to);
-    setWord((letter + word).slice(0, 24));
+    setWord([letter, ...word].slice(0, 12));
   };
   // Drawn with the area of its cell fixed.
   const scale = 46 / Math.sqrt(y);
   const cells = Array.from({ length: 41 }, (_, i) => i - 20);
+  // Where τ stands, or the nearest place in the picture if it has left it.
+  const [px, py] = at(tau);
+  const spot: Point = [Math.max(12, Math.min(328, px)), Math.max(12, py)];
+  const gone = spot[0] !== px || spot[1] !== py;
   return (
     <>
       <Split>
@@ -61,7 +65,7 @@ export default function LatticeFold() {
             </text>
           ))}
           <Handle
-            at={at(tau)}
+            at={spot}
             label="The point τ"
             colour={inside(tau) ? GOLD : BLUE}
             onMove={([a, b]) => {
@@ -69,11 +73,15 @@ export default function LatticeFold() {
                 Math.max(-1.55, Math.min(1.55, (a - X0) / UNIT)),
                 Math.max(0.06, (Y0 - b) / UNIT),
               ]);
-              setWord('');
+              setWord([]);
             }}
           />
-          <text x={at(tau)[0] + 16} y={at(tau)[1] - 10}>
-            τ
+          <text
+            x={spot[0] + (spot[0] > 200 ? -16 : 16)}
+            y={spot[1] + (spot[1] < 30 ? 22 : -10)}
+            textAnchor={spot[0] > 200 ? 'end' : 'start'}
+          >
+            {gone ? 'τ is further out' : 'τ'}
           </text>
         </Svg>
         <Svg width={340} height={330} label="The lattice of τ">
@@ -87,7 +95,8 @@ export default function LatticeFold() {
               cells.map((n) => (
                 <circle
                   key={`${m},${n}`}
-                  cx={170 + scale * (m + n * x)}
+                  // Each row begins near the middle, however far τ has gone.
+                  cx={170 + scale * (m + n * x - Math.round(n * x))}
                   cy={165 - scale * n * y}
                   r={3.5}
                   fill={GREY}
@@ -115,17 +124,17 @@ export default function LatticeFold() {
             {
               label: 'τ − 1',
               title: 'Another second arrow for the same lattice',
-              onClick: () => go([x - 1, y], 'T⁻¹ '),
+              onClick: () => go([x - 1, y], 'T⁻¹'),
             },
             {
               label: 'τ + 1',
               title: 'Another second arrow for the same lattice',
-              onClick: () => go([x + 1, y], 'T '),
+              onClick: () => go([x + 1, y], 'T'),
             },
             {
               label: '−1/τ',
               title: 'Exchange the two arrows, and turn the lattice so that the new first one is 1',
-              onClick: () => go([-x / size, y / size], 'S '),
+              onClick: () => go([-x / size, y / size], 'S'),
             },
           ]}
         />
@@ -135,9 +144,9 @@ export default function LatticeFold() {
         <b>
           {fixed(x, 3)} + {fixed(y, 3)}i
         </b>
-        {word && <> · moves, the latest on the left: {word}</>}
+        {word.length > 0 && <> · moves, the latest on the left: {word.join(' ')}</>}
       </Readout>
-      <Goal done={inside(tau) && word !== ''}>
+      <Goal done={inside(tau) && word.length > 0}>
         Drag τ low down, and then bring it into the golden region with the three buttons alone.
         Every lattice has a place there.
       </Goal>

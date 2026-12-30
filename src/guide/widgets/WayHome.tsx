@@ -159,7 +159,7 @@ export default function WayHome() {
         />
       </Controls>
       <Readout>
-        Reflections made: <b>{path.length}</b> · the depth of this root is <b>{best}</b>
+        Reflections made: <b>{path.length}</b> · the root you were given has the depth <b>{best}</b>
       </Readout>
       <Goal done={home}>
         {home ? (

@@ -89,7 +89,7 @@ describe.each([...PAGES])('%s', (id, tokens) => {
 
   it('asks questions with one right answer, and explains it', () => {
     const questions = boxes(tokens, 'quiz');
-    expect(questions.length > 0 || REFERENCE.includes(id)).toBe(true);
+    expect(questions.length === 0).toBe(!!LESSONS.find((l) => l.id === id)!.silent);
     for (const { argument, tokens: inside } of questions) {
       const list = inside.find((t) => t.type === 'list') as Tokens.List;
       expect(list.items.length, argument).toBeGreaterThan(2);

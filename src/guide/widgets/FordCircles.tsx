@@ -124,8 +124,8 @@ export default function FordCircles() {
         <Buttons
           actions={[
             {
-              label: 'Go to the golden ratio',
-              title: 'The number that keeps farthest from all fractions',
+              label: 'Go to the golden ratio less 1',
+              title: '0.618…, which keeps as far from all fractions as a number can',
               onClick: () => {
                 setCentre((Math.sqrt(5) - 1) / 2);
                 setZoom(Math.max(zoom, 5));

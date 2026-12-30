@@ -43,14 +43,18 @@ export default function LimitDust() {
   const [count, setCount] = useState(3);
   const [size, setSize] = useState(97);
   const [centre, setCentre] = useState(false);
-  const [moved, setMoved] = useState<{ i: number; x: number; y: number } | null>(null);
-  const mirrors = useMemo(() => {
-    const out = ring(count, size, centre);
-    if (moved && out[moved.i]) out[moved.i] = { ...out[moved.i], x: moved.x, y: moved.y };
-    return out;
-  }, [count, size, centre, moved]);
+  // The circles that have been dragged, and where to.
+  const [moved, setMoved] = useState<Record<number, { x: number; y: number }>>({});
+  const placed = !Object.keys(moved).length;
+  const mirrors = useMemo(
+    () => ring(count, size, centre).map((m, i) => ({ ...m, ...moved[i] })),
+    [count, size, centre, moved],
+  );
   const apart = mirrors.every((a, i) =>
     mirrors.every((b, j) => i >= j || Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r - 0.01),
+  );
+  const touching = mirrors.some((a, i) =>
+    mirrors.some((b, j) => i < j && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + 0.01),
   );
   const paint = (g: CanvasRenderingContext2D) => {
     g.fillStyle = 'rgba(90, 162, 255, 0.12)';
@@ -97,11 +101,11 @@ export default function LimitDust() {
   const drag = ([x, y]: Point, down: boolean) => {
     const i = down ? mirrors.findIndex((m) => Math.hypot(x - m.x, y - m.y) < m.r) : held;
     if (down) setHeld(i);
-    if (i >= 0) setMoved({ i, x, y });
+    if (i >= 0) setMoved({ ...moved, [i]: { x, y } });
   };
   const change = (act: () => void) => {
     act();
-    setMoved(null);
+    setMoved({});
   };
   return (
     <>
@@ -149,13 +153,15 @@ export default function LimitDust() {
       <Readout>
         {!apart
           ? 'Two circles overlap. Their images overlap too, and this way of following them no longer works.'
-          : size === 100 && !moved
+          : size === 100 && placed
             ? centre
               ? 'The gold draws circles that touch one another, with smaller ones in every gap: a gasket.'
               : 'The circles touch in a ring, and the gold closes up to a circle through the points of contact.'
-            : 'The gold dust is what stays inside for ever. It is a Cantor set: no two of its points are joined.'}
+            : touching
+              ? 'Some circles still touch. Where they close a ring the gold contains whole circles, and elsewhere it is dust.'
+              : 'The gold dust is what stays inside for ever. It is a Cantor set: no two of its points are joined.'}
       </Readout>
-      <Goal done={apart && size === 100 && centre && count === 3 && !moved}>
+      <Goal done={apart && size === 100 && centre && count === 3 && placed}>
         Make Apollonius’ gasket: three circles that touch, and one more between them.
       </Goal>
     </>

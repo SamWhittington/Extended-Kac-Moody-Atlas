@@ -4,7 +4,7 @@ import { createContext, use, useCallback, useMemo, useState } from 'react';
 interface Memory {
   /** The pages whose questions are all answered. */
   done: string[];
-  /** Whether the boxes for graduates are open from the start. */
+  /** Whether the boxes with more detail are open from the start. */
   deep: boolean;
 }
 

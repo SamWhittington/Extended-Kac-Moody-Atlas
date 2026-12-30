@@ -111,8 +111,8 @@ export default function TorusKnot() {
         ) : knotted ? (
           <>
             One curve, <b>truly knotted</b>
-            {known && `: ${known}`}. The simplest surface with this edge has the genus (p − 1)(q −
-            1)/2 = {((p - 1) * (q - 1)) / 2}, the number of its handles.
+            {known && `: ${known}`}. The simplest two-sided surface with this edge has the genus (p
+            − 1)(q − 1)/2 = {((p - 1) * (q - 1)) / 2}, the number of its handles.
           </>
         ) : (
           <>

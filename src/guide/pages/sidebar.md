@@ -4,7 +4,7 @@ On the left of the atlas you choose an algebra, and below the picker stand the f
 
 **Type.** The letters $A$ to $G$ are the seven families of the [finite algebras](#dynkin). Everything in the atlas is built on one of them, which we call the head.
 
-**Twist.** This line appears for the types $A$, $D$ and $E$ only. *Untwisted* is the usual case. The other choices are the [twisted affine algebras](#affine), written with the order of the twist in brackets, such as $D_4^{(3)}$. A twisted algebra is affine or extended, and never finite, so the button *Finite* cannot be chosen then.
+**Twist.** This line appears for the types $A$, $D$ and $E$ only. *Untwisted* is the usual case. The other choices are the [twisted affine algebras](#affine), written with the order of the twist in brackets, such as $D_4^{(3)}$. The head of a twisted algebra is what is left of its diagram without $\alpha_0$ and the tail, such as $G_2$ for $D_4^{(3)}$. A twisted algebra is affine or extended, and never finite, so the button *Finite* cannot be chosen then.
 
 **Finite, Affine, Extended.** The three kinds of algebra, with no node added to the head, with one, and with a tail as well. They are explained on the pages about [affine](#affine) and [extended](#extended) algebras.
 
@@ -12,13 +12,13 @@ On the left of the atlas you choose an algebra, and below the picker stand the f
 
 **Extension n.** The number of nodes in the tail, from 1 to 10. With $E_8$ and $n = 1$ we have $E_{10}$, and with $n = 2$ we have $E_{11}$.
 
-**The six buttons** below lead to algebras that are worth a visit: $E_8$ with its famous picture, $E_{10}$, the small $AE_3$ whose slice is the modular triangle, $G_2^{+1}$ with triangles that have no corner at infinity, $A_1^{+2}$ with its tree of blocks, and the affine $G_2^{(1)}$.
+**The six buttons** below lead to algebras that are worth a visit: $E_8$ with its famous picture, $E_{10}$, the small $AE_3$ whose chamber is the modular triangle, $G_2^{+1}$ with triangles that have no corner at infinity, $A_1^{+2}$ with its tree of blocks, and the affine $G_2^{(1)}$.
 
 ## The Dynkin diagram
 
-A dot stands for each simple root. The colours are the [Weyl orbits](#root-graph), and all pictures of the atlas use the same ones. Several lines between two dots mean that their mirrors meet at a smaller angle, or not at all, and the arrow points to the shorter root. The dot with a ring around it is the affine node $\alpha_0$, where the tail begins. Rest the pointer on a dot to read its norm.
+A dot stands for each simple root. The colours are the [Weyl orbits](#root-graph), and in most pictures of roots and mirrors they mean the same. Several lines between two dots mean that their mirrors meet at a smaller angle, or not at all, and the arrow points to the shorter root. In the tower of $A_1$ it points both ways, as the two roots have the same length. The dot with a ring around it is the affine node $\alpha_0$, where the tail begins. Rest the pointer on a dot to read its norm.
 
-The numbers are those of the simple roots. The head has $1, \dots, r$ in the order of Bourbaki, the affine node has 0, and the tail goes on with $-1, -2, \dots$
+The numbers are those of the simple roots. The head has $1, \dots, r$ in the order of Bourbaki (only $E_6^{(2)}$ and $D_4^{(3)}$ have it backwards), the affine node has 0, and the tail goes on with $-1, -2, \dots$
 
 ## The invariants of an example
 
@@ -34,21 +34,21 @@ We take $G_2^{+1}$, which has four nodes. The sidebar says:
 | Root lattice | $Q(G_2) \oplus \Pi^{1,1}$ | the [grid](#extended) of the roots is made of two independent parts |
 | det A | $-1 = -1 \cdot \det A(G_2)$ | the determinant of the Cartan matrix, which is $-n$ times that of the head |
 | Spectral radius ρ(w) | 1.722083806 | the number by which the [Coxeter element](#spectrum) stretches |
-| Coxeter polynomial | $t^4 - t^3 - t^2 - t + 1$ | the equation that this number solves |
+| Coxeter polynomial | $t^4 - t^3 - t^2 - t + 1$ | a polynomial with this number as a root |
 
-Two of these lines are easily confused. The matrix $B$ holds the inner products of the simple roots, and $A$ is the Cartan matrix, whose entries are whole numbers. If all roots have the same length, the two are equal, because they have norm 2. In $G_2^{+1}$ one simple root is shorter, and so they differ.
+Two of these lines are easily confused. The matrix $B$ holds the inner products of the simple roots, and $A$ is the Cartan matrix, whose entries are whole numbers. If all simple roots have the same length, the two are equal, because the norm is then 2. In $G_2^{+1}$ one simple root is shorter, and so they differ.
 
 For some algebras there are further lines.
 
 - **L\*/L** appears if all inner products are whole and the determinant is not zero. It names the [discriminant group](#extended) of the grid. For $E_{10}$ it says *trivial (unimodular)*.
-- **Long orbits** appears for the affine and extended algebras of $A_1$, $B_2$ and $C_r$. There the long roots fall into two families, and the line names the coefficient whose [parity](#root-graph) tells them apart.
+- **Long orbits** appears for the untwisted affine and extended algebras of $A_1$, $B_2$ and $C_r$. There the long roots fall into two families, and the line names the coefficient whose [parity](#root-graph) tells them apart.
 - **Positive roots**, **Dimension** and **Coxeter number** appear for finite algebras only. The first is half the number of [roots](#roots), the second the size of the [algebra](#lie-algebras), and the third is the number of steps after which the [Coxeter element](#coxeter) has brought every root home. They take the place of the spectral radius, which is 1 for all of them.
 
 :::live #G2+1/roots?layout=force2d&edges=reflections
-Here is the algebra of the example. Open it in the atlas and compare the sidebar with the table above. The two colours of the graph are the two orbits of the line *Weyl orbits*.
+Here is the algebra of the example. Open it in the atlas and compare the sidebar with the table above. The two colours of the dots are the two orbits of the line *Weyl orbits*.
 :::
 
-At the very bottom stands the **Cartan matrix**, a row and a column for each simple root. The entries that belong to lines of the diagram are blue.
+Below these lines stands the **Cartan matrix**, a row and a column for each simple root. The entries that belong to lines of the diagram are blue. At the very bottom a line names the conventions.
 
 :::quiz For an algebra the sidebar shows the signature (8, 0, 1). What kind of algebra is it?
 - [ ] Finite
@@ -69,11 +69,11 @@ For $G_2^{+1}$ the product is 3, and $-\tfrac13 \cdot 3 = -1$. The rows of the m
 
 **The root lattice** is $Q(g)$ for a finite algebra and $Q(g) \oplus \Z\delta$ for an affine one. For $n \ge 1$ the splitting $Q(g) \oplus \Pi^{1,1} \oplus A_{n-1}$ is shown only after it has been checked in the basis of the page on [extended algebras](#extended). The group $L^*/L$ is given by its invariant factors, from the Smith normal form of $B$.
 
-**The spectral radius** is computed from the characteristic polynomial, whose coefficients are exact. If all factors are cyclotomic, it is exactly 1.
+**The spectral radius** is the largest size of an eigenvalue of $w$, found numerically. The characteristic polynomial is exact, and if all its factors are cyclotomic, the radius is exactly 1.
 ::::
 
 ::::deep Which Coxeter element is meant
-The line above the polynomial says *bipartite w* if the diagram has no cycle of odd length. The simple reflections of one colour come first and those of the other follow. For $G_2^{+1}$ this is $w = s_1 s_0 s_2 s_{-1}$. Rest the pointer on the words to see the order for any algebra.
+The line above the polynomial says *bipartite w* if the diagram has no cycle of odd length. The simple reflections of one colour stand on the left of the product and those of the other on the right. For $G_2^{+1}$ this is $w = s_1 s_0 s_2 s_{-1}$. Rest the pointer on the words to see the order for any algebra.
 
 The affine diagram of $A_r$ with $r \ge 2$ is a cycle of $r + 1$ nodes. For even $r$ no bipartite order exists, and the line says *w in basis order*. This is the product $s_1 \cdots s_r s_0 s_{-1} \cdots s_{-n}$. For odd $r$ there are both, and they are not conjugate and have different polynomials: the [Spectrum view](#spectrum) lets you choose.
 

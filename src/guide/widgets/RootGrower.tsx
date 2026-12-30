@@ -21,28 +21,28 @@ const A: Point = [1, 0];
 
 /** The closed patterns of two arrows, by the product of their two whole numbers. */
 const PATTERNS = ['A₁ × A₁', 'A₂', 'B₂', 'G₂'];
-/** Places above the line of the first arrow, of length 1, where the second one makes them. */
+/** Places of the second arrow that make them with the first, up to the two signs. */
 const PLACES: Point[] = [
-  [-1, 1],
-  [-0.5, 0.5],
+  [1, 1],
+  [0.5, 0.5],
   ...[Math.sqrt(3) / 2].flatMap((h): Point[] => [
-    [-0.5, h],
-    [-1.5, h],
-    [-0.5, h / 3],
+    [0.5, h],
+    [1.5, h],
+    [0.5, h / 3],
   ]),
 ];
 
 /** An arrow, moved to one of the good places if it is close to it. */
 function settle([x, y]: Point): Point {
-  const near = PLACES.find((q) => Math.hypot(x - q[0], Math.abs(y) - q[1]) < 0.1);
-  if (near) return [near[0], Math.sign(y) * near[1]];
+  const near = PLACES.find((q) => Math.hypot(Math.abs(x) - q[0], Math.abs(y) - q[1]) < 0.1);
+  if (near) return [Math.sign(x) * near[0], Math.sign(y) * near[1]];
   return Math.abs(x) < 0.07 ? [0, y] : [x, y];
 }
 
 /** The two whole numbers of a pair, 2(a, b)/(a, a) and 2(a, b)/(b, b), and the pattern they make. */
 function numbers(b: Point) {
   const pair = [A, b].map((n) => (2 * inner(A, b)) / inner(n, n));
-  const whole = pair.every((x) => x <= 0 && Math.abs(x - Math.round(x)) < 1e-6);
+  const whole = pair.every((x) => Math.abs(x - Math.round(x)) < 1e-6);
   const pattern = whole ? PATTERNS[Math.round(pair[0] * pair[1])] : undefined;
   return { pair, pattern };
 }

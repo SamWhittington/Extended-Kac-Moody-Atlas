@@ -100,8 +100,8 @@ export default function Gasket() {
         />
       </Controls>
       <Readout>
-        <b>{circles.length}</b> circles. The number in a circle is its curvature, one over the
-        radius.{' '}
+        <b>{circles.length}</b> circles, without those too small to see. The number in a circle is
+        its curvature, one over the radius.{' '}
         {picked ? (
           <>
             This one has curvature <b>{Math.round(picked.c[0])}</b>, a whole number like all the

@@ -8,6 +8,8 @@ export interface Lesson {
   about: string;
   /** Its picture: a view of the atlas by its hash, or a figure of the page by its name. */
   picture?: string;
+  /** For a page without a question to answer. */
+  silent?: true;
   /** The views of the atlas that it explains. */
   views?: View[];
 }
@@ -21,13 +23,14 @@ export interface Chapter {
 export const CHAPTERS: Chapter[] = [
   {
     title: 'Symmetry from nothing',
-    about: 'No mathematics needed. We start with a triangle, two arrows and a pair of mirrors.',
+    about:
+      'Nothing beyond school is needed. We start with a triangle, two arrows and a pair of mirrors.',
     lessons: [
       {
         id: 'symmetry',
         picture: 'TriangleMoves',
         title: 'What is a symmetry?',
-        about: 'Moves that change nothing, and how they combine',
+        about: 'Moves that leave a shape as it was, and how they combine',
       },
       {
         id: 'vectors',
@@ -77,7 +80,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: 'Beyond the finite',
-    about: 'One more dot makes the algebra infinite. Two more make spacetime.',
+    about: 'One more dot in the right place makes the algebra infinite. Another makes spacetime.',
     lessons: [
       {
         id: 'affine',
@@ -103,7 +106,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'light-cone',
         picture: '#A1+1/lightcone',
         title: 'Imaginary roots and the light cone',
-        about: 'Roots of no length, and how often each occurs',
+        about: 'Roots without a mirror, and how often each occurs',
         views: ['lightcone'],
       },
     ],
@@ -129,7 +132,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'ball',
         picture: '#G2+1/ball',
         title: 'The Poincaré ball',
-        about: 'Four mirrors in space, seen from infinity',
+        about: 'Four mirrors in space, and the circles in which they reach infinity',
         views: ['ball'],
       },
       {
@@ -191,7 +194,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'spectrum',
         picture: '#E8+1/spectrum',
         title: 'Salem numbers and Lehmer’s number',
-        about: 'The eigenvalues of a tower, and the smallest one known',
+        about: 'The eigenvalues of a tower, and the smallest Salem number known',
         views: ['spectrum'],
       },
       {
@@ -212,7 +215,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'lehmer',
         picture: '#E8+1/lehmer',
         title: 'Lehmer’s map',
-        about: 'A two-line formula with the entropy of E₁₀',
+        about: 'A short formula whose entropy is the logarithm of Lehmer’s number',
         views: ['lehmer'],
       },
     ],
@@ -239,7 +242,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'clusters',
         picture: '#A1+1/cluster',
         title: 'Cluster algebras',
-        about: 'A rule that ought to make fractions, and does not',
+        about: 'A rule that divides in every step, and from ones makes only whole numbers',
         views: ['cluster'],
       },
       {
@@ -287,7 +290,7 @@ export const CHAPTERS: Chapter[] = [
         id: 'landscape',
         picture: '#A1+1/landscape',
         title: 'The potential landscape',
-        about: 'Every root repels, and the forces add up',
+        about: 'Every mirror repels, and the forces add up',
         views: ['landscape'],
       },
       {
@@ -310,12 +313,19 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         id: 'views',
+        silent: true,
         title: 'Every view of the atlas',
         about: 'All twenty-five, and the page that explains each',
       },
-      { id: 'glossary', title: 'Glossary', about: 'Every term in a sentence or two' },
+      {
+        id: 'glossary',
+        silent: true,
+        title: 'Glossary',
+        about: 'The main terms, each in a few words',
+      },
       {
         id: 'reading',
+        silent: true,
         title: 'Further reading',
         about: 'Books and papers, from first steps to research',
       },

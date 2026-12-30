@@ -26,10 +26,10 @@ export function Header({ menu, onMenu }: { menu: boolean; onMenu: () => void }) 
         type="button"
         className={styles.deep}
         aria-pressed={deep}
-        title="Open the boxes for graduates on every page, or fold them away"
+        title="Open the boxes with more detail on every page, or fold them away"
         onClick={() => setDeep(!deep)}
       >
-        Graduate boxes {deep ? 'open' : 'folded'}
+        More detail: {deep ? 'open' : 'folded'}
       </button>
       <a className={styles.atlas} href="../" title="The interactive atlas that this guide explains">
         Open the atlas

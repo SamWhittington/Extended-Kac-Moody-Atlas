@@ -47,7 +47,9 @@ export default function HyperbolicTriangle() {
   const move = (k: number) => (p: Point) => {
     let z: Point = [(p[0] - O[0]) / R, (O[1] - p[1]) / R];
     const r = Math.hypot(...z);
-    if (r > 0.96) z = [(0.96 * z[0]) / r, (0.96 * z[1]) / r];
+    // The same distance from the centre in both disks.
+    const most = model === 'klein' ? 1.92 / (1 + 0.96 ** 2) : 0.96;
+    if (r > most) z = [(most * z[0]) / r, (most * z[1]) / r];
     // A point of Klein's disk stands at half the distance in Poincaré's.
     const inner = 1 / (1 + Math.sqrt(1 - z[0] ** 2 - z[1] ** 2));
     const q: Point = model === 'klein' ? [inner * z[0], inner * z[1]] : z;

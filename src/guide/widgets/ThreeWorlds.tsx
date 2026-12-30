@@ -10,12 +10,12 @@ const NAMES: Record<number, string> = {
   1: 'A₂: mirrors at 60°',
   2: 'B₂: mirrors at 45°',
   3: 'G₂: mirrors at 30°',
-  4: 'the affine A₁⁽¹⁾: parallel mirrors',
+  4: 'the affine A₁⁽¹⁾ or A₂⁽²⁾: parallel mirrors',
   5: 'hyperbolic: the mirrors no longer meet',
   6: 'hyperbolic: the mirrors no longer meet',
   7: 'hyperbolic: the mirrors no longer meet',
   8: 'hyperbolic: the mirrors no longer meet',
-  9: 'hyperbolic, with Fibonacci numbers for coefficients',
+  9: 'hyperbolic; for the Cartan numbers 3 and 3 the coefficients are Fibonacci numbers',
 };
 
 /**

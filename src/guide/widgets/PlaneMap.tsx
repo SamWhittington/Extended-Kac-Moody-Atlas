@@ -118,8 +118,8 @@ export default function PlaneMap() {
         {member === 'E4'
           ? 'After five steps every point is back.'
           : member === 'E9'
-            ? 'Every point runs along a curve of its own, and never leaves it.'
-            : 'No curve holds a point. It leaps about for ever, along a web of threads.'}
+            ? 'Every point runs along a curve and never leaves it.'
+            : 'Hardly any point stays on a curve. The others leap about for ever, along a web of threads.'}
       </Readout>
     </>
   );

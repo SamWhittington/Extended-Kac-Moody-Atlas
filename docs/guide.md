@@ -1,7 +1,7 @@
 # The guide
 
 The guide at `/learn/` teaches everything that the atlas shows, from the symmetries of a triangle to
-the graduate mathematics of the paper. It is a part of the site by itself, with an entry of its own
+the mathematics of the paper. It is a part of the site by itself, with an entry of its own
 (`learn/index.html`), and is reached by the link _Learn_ of the atlas.
 
 ## Layout
@@ -30,7 +30,7 @@ A page is ordinary Markdown with TeX between dollar signs, and boxes between col
 | `:::quiz What is …?`                    | a list of tasks as answers, the right one ticked, and the reason |
 | `:::key`                                | the idea to take away                                            |
 | `:::note What do the numbers mean?`     | a refresher, folded away                                         |
-| `::::deep Bilinear forms and signature` | mathematics for graduates, folded away                           |
+| `::::deep Bilinear forms and signature` | more detail: definitions, theorems, open questions, folded away  |
 
 A link to `#affine` leads to another page, `#affine/the-null-root` to a section of it, and
 `atlas:E8/roots?plane=2` to a picture of the atlas. In the caption of a live picture such a link

@@ -40,7 +40,7 @@ export default function TriangleMoves() {
   const [moves, setMoves] = useState('');
   const go = (to: Position, letter: string) => {
     setAt(to);
-    setMoves((letter + moves).slice(0, 14));
+    setMoves(letter + moves);
     setSeen([...new Set([...seen, nameOf(to)])]);
   };
   const path = (p: Position, q: Position) => `M${placeOf(p)}L${placeOf(q)}`;
@@ -76,7 +76,7 @@ export default function TriangleMoves() {
             </text>
           </g>
         </Svg>
-        <Svg width={300} height={225} label="The map of the six positions">
+        <Svg width={300} height={230} label="The map of the six positions">
           {ALL.map((p) => (
             <g key={nameOf(p)} fill="none" strokeWidth={2} opacity={0.75}>
               <path d={path(p, turn(p))} stroke={BLUE} />

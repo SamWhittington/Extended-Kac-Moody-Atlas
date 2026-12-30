@@ -20,14 +20,14 @@ export default function SalemHunt() {
       <Split>
         <Svg width={320} height={320} label="The roots of a polynomial about the unit circle">
           <path d="M0 160H320M160 0V320" stroke={LINE} />
-          <circle cx={160} cy={160} r={108} fill="none" stroke={GREY} />
+          <circle cx={160} cy={160} r={72} fill="none" stroke={GREY} />
           {roots.map((z, i) => {
             const off = Math.abs(Math.hypot(...z) - 1) > 0.01;
             return (
               <circle
                 key={i}
-                cx={160 + 108 * z[0]}
-                cy={160 - 108 * z[1]}
+                cx={160 + 72 * z[0]}
+                cy={160 - 72 * z[1]}
                 r={off ? 7.5 : 5.5}
                 fill={off ? CORAL : BLUE}
               />

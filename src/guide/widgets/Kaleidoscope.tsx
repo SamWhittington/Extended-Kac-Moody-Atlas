@@ -85,6 +85,11 @@ export default function Kaleidoscope() {
         g.save();
         g.rotate(-2 * k * t);
         g.scale(1, side);
+        // Only what stands between the mirrors is seen in them.
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.arc(0, 0, SIZE / 2 - 6, -t, 0);
+        g.clip();
         g.globalAlpha = k === 0 && side === 1 ? 1 : clean ? 0.8 : 0.4;
         strokes.forEach((s, i) => {
           g.strokeStyle = COLOURS[i % COLOURS.length];

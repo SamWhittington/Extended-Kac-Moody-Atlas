@@ -109,7 +109,7 @@ export default function MarksPuzzle() {
       <Goal done={done}>
         {done
           ? `Solved. These are the marks of ${PUZZLES[which].name}: δ is the sum of the simple roots, each taken so many times.`
-          : 'Make every number half the sum of its neighbours: green nodes are balanced. A click adds one, and after 9 comes 1 again.'}
+          : 'Make every number half the sum of its neighbours, with the smallest numbers that do it: green nodes are balanced. A click adds one, and after 9 comes 1 again.'}
       </Goal>
     </>
   );

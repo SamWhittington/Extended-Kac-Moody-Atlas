@@ -43,8 +43,7 @@ export default function InnerProduct() {
   const [la, lb] = [Math.hypot(...a), Math.hypot(...b)];
   const share = la ? product / (la * la) : 0;
   const shadow: Point = [share * a[0], share * a[1]];
-  const angle =
-    la && lb ? (Math.acos(Math.max(-1, Math.min(1, product / (la * lb)))) * 180) / Math.PI : 0;
+  const angle = (Math.acos(Math.max(-1, Math.min(1, product / (la * lb)))) * 180) / Math.PI;
   return (
     <>
       <Svg height={392} core={440} label="Two arrows a and b from one point">
@@ -92,8 +91,8 @@ export default function InnerProduct() {
       </Svg>
       <Readout>
         (a, b) = {factor(a[0])} × {factor(b[0])} + {factor(a[1])} × {factor(b[1])} ={' '}
-        <b>{fixed(product, 2)}</b> · angle <b>{angle.toFixed(0)}°</b> · lengths{' '}
-        <b>{la.toFixed(2)}</b> and <b>{lb.toFixed(2)}</b>
+        <b>{fixed(product, 2)}</b> · angle <b>{la * lb ? `${+angle.toFixed(1)}°` : '–'}</b> ·
+        lengths <b>{la.toFixed(2)}</b> and <b>{lb.toFixed(2)}</b>
       </Readout>
       <Goal done={product === 0 && la * lb > 0}>
         Make the product zero without making either arrow zero, and look at the angle.

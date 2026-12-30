@@ -30,7 +30,8 @@ export default function TriangleWaves() {
   const [whole, setWhole] = useState(false);
   const [time, setTime] = useState(0);
   useFrames((dt) => setTime(time + dt), !calm());
-  const swing = Math.cos(1.6 * time);
+  // The frequency goes as the root of the energy, 3 for the lowest wave.
+  const swing = Math.cos(1.6 * Math.sqrt((m * m + m * n + n * n) / 3) * time);
   const paint = (g: CanvasRenderingContext2D) => {
     const k = 3;
     const [w, h] = [Math.round(W / k), Math.round(H / k)];

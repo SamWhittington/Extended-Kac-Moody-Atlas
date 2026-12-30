@@ -18,8 +18,8 @@ This work grows out of the earlier project,
 **Live version:** https://samwhittington.github.io/Extended-Kac-Moody-Atlas/
 
 **Learn:** https://samwhittington.github.io/Extended-Kac-Moody-Atlas/learn/ is an interactive guide to all the
-mathematics that the atlas shows. It starts without any prerequisites, and has the graduate mathematics in
-boxes that fold out.
+mathematics that the atlas shows. It starts without any prerequisites, and has more detail in boxes that
+fold out.
 
 ## What it shows
 
