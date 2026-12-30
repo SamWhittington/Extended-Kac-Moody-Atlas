@@ -223,6 +223,16 @@ group('real time', () => {
     });
   });
 
+  it.each([
+    ['A3', 0, -5.5, 'after the last bounce'],
+    ['A9(2)+3', 1, -3.64, 'for a moment only'],
+    ['B8', 2, -6.74, 'for a moment only'],
+  ])('%s, seed %i: knows the strongest wall at t = %d, %s', (name, seed, t) => {
+    const { changes, walls } = plane(name, { least: 1 / 30 }, { seed });
+    const u = integrate(name, [t, 0], seed).map(([x]) => x);
+    expect(walls[changes.filter((c) => c < t).length]).toBe(u.indexOf(Math.max(...u)));
+  });
+
   it('let go from rest, past and future are alike, and end for every extended algebra', () => {
     for (const family of FAMILIES)
       for (const twist of [undefined, ...twists(family)])
