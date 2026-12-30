@@ -1,7 +1,7 @@
 import { describe as group, expect, it } from 'vitest';
 import type { SpectrumQuery, TowerSpectrum } from '../src/engine/api';
 import { createEngine } from '../src/engine';
-import { parseSpec } from '../src/spec';
+import { FAMILIES, parseSpec, rankRange } from '../src/spec';
 
 const engine = createEngine();
 const tower = (name: string, order: SpectrumQuery['order'] = 'default', upTo = 9): TowerSpectrum =>
@@ -162,65 +162,31 @@ group('the spectra of the Coxeter elements (Sects. 5 and 6)', () => {
     expect(tower('A3', 'default', 3).diagonal).toBe(false);
   });
 
-  it('Table 4: the fused families of the census are those of foldings', () => {
+  it('the fused families of the census are those of foldings', () => {
     const families = new Set<string>();
-    const heads = [
-      'A1',
-      'A2',
-      'A3',
-      'A4',
-      'A5',
-      'A6',
-      'A7',
-      'A8',
-      'B2',
-      'B3',
-      'B4',
-      'B5',
-      'B6',
-      'B7',
-      'B8',
-      'C2',
-      'C3',
-      'C4',
-      'C5',
-      'C6',
-      'C7',
-      'C8',
-      'D4',
-      'D5',
-      'D6',
-      'D7',
-      'D8',
-      'E6',
-      'E7',
-      'E8',
-      'F4',
-      'G2',
-    ];
-    for (const head of heads) {
-      for (const order of ['default', 'standard'] as const) {
-        const s = tower(head, order, 1);
-        const self = /^A[2-8]$/.test(head)
-          ? `${head} (${order === 'standard' ? 'cyclic' : 'bipartite'})`
-          : head;
-        if (/^A[2468]$/.test(head) && order === 'default') continue; // no bipartite class
-        // The paper's table is untwisted; the twisted partners are checked in twisted.test.ts.
-        const fused = s.fused.filter((name) => !/\(\d\)/.test(name));
-        if (fused.length) families.add([self, ...fused].sort().join(' = '));
+    for (const family of FAMILIES) {
+      const [low, high] = rankRange(family);
+      for (let rank = low; rank <= high; rank++) {
+        const cycle = family === 'A' && rank > 1;
+        for (const order of ['default', 'standard'] as const) {
+          if (cycle && rank % 2 === 0 && order === 'default') continue; // no bipartite class
+          const head = `${family}${rank}`;
+          const self = cycle ? `${head} (${order === 'standard' ? 'cyclic' : 'bipartite'})` : head;
+          // The twisted partners are checked in twisted.test.ts.
+          const fused = tower(head, order, 1).fused.filter((name) => !/\(\d\)/.test(name));
+          if (fused.length) families.add([self, ...fused].sort().join(' = '));
+        }
       }
     }
-    expect([...families].sort()).toEqual([
-      'A3 (bipartite) = B2 = C2',
-      'A5 (bipartite) = C3',
-      'A7 (bipartite) = C4',
-      'B3 = D4 = G2',
-      'B4 = D5',
-      'B5 = D6',
-      'B6 = D7',
-      'B7 = D8',
-      'E6 = F4',
-    ]);
+    expect([...families].sort()).toEqual(
+      [
+        'A3 (bipartite) = B2 = C2',
+        ...[3, 4, 5, 6].map((r) => `A${2 * r - 1} (bipartite) = C${r}`),
+        'B3 = D4 = G2',
+        ...[4, 5, 6, 7, 8, 9, 10, 11].map((r) => `B${r} = D${r + 1}`),
+        'E6 = F4',
+      ].sort(),
+    );
   });
 
   it('coincidences of single members (Sect. 5.4): C5+1, B8+1, E7+3, and C_{n+4}^{+n} with G2^{+n}', () => {

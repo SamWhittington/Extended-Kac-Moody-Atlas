@@ -35,8 +35,7 @@ Towers with the same rational function
 $$\varrho = \frac{\chi_1 - t\chi_0}{\chi_1 - \chi_0}$$
 
 have the same $\lambda_n$ for every $n$. The app compares $\varrho$ by cross-multiplication
-against a census of every supported head with at most nine affine nodes, twisted towers
-included, and lists the fused towers and the members with the same $\lambda$.
+against a census of all its heads, twisted towers included, and lists the fused towers and the members with the same $\lambda$.
 
 ## Classes of Coxeter element
 

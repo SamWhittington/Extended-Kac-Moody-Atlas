@@ -72,7 +72,7 @@ For $t > 1$ the first term wins, and $\lambda_n$ increases to $\lambda_\infty$, 
 
 $$\varrho = \frac{\chi_1 - t\chi_0}{\chi_1 - \chi_0}$$
 
-only. Towers with equal $\varrho$ have the same $\lambda_n$ for all $n$, although their algebras differ: $G_2$, $B_3$, $D_4$ with the twisted $A_5^{(2)}$ and $D_4^{(3)}$. The atlas compares $\varrho$ with a census of all heads up to nine affine nodes.
+only. Towers with equal $\varrho$ have the same $\lambda_n$ for all $n$, although their algebras differ: $G_2$, $B_3$, $D_4$ with the twisted $A_5^{(2)}$ and $D_4^{(3)}$. The atlas compares $\varrho$ with a census of all its heads.
 
 **Classes of Coxeter elements.** On a tree all orders of the product are conjugate. The affine diagram of $A_r$, $r \ge 2$, is a cycle, on which the classes correspond to the number of edges oriented clockwise. For odd $r$ the panel offers the bipartite and the *cyclic* class, and for even $r$ there is no bipartite one. In the cyclic class the member with $n = r$ has the factor $t^2 - 3t + 1$, so that $\lambda(A_r^{+r}) = \varphi^2$ for every $r$.
 ::::

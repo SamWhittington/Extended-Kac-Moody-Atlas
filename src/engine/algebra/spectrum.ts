@@ -1,5 +1,5 @@
 import type { AlgebraSpec, SpectrumMember, SpectrumQuery, TowerSpectrum } from '../api';
-import { parseSpec, specName } from '../../spec';
+import { FAMILIES, rankRange, specName, twists } from '../../spec';
 import { complexEigen } from '../linalg/eigen';
 import { charpoly } from '../linalg/exact';
 import { factorCyclotomic, formatPoly } from '../linalg/polynomial';
@@ -8,17 +8,18 @@ import { coxeterMatrix, coxeterOrder } from './coxeter';
 
 type Poly = bigint[];
 
-/**
- * The census of towers for coincidences: every supported head with at most nine affine nodes,
- * untwisted and twisted (whose spectra are those of untwisted towers, Sect. 9).
- */
-const HEADS: AlgebraSpec[] = [
-  ...['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'],
-  ...['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'],
-  ...['D4', 'D5', 'D6', 'D7', 'D8', 'E6', 'E7', 'E8', 'F4', 'G2'],
-  ...Array.from({ length: 15 }, (_, k) => `A${k + 2}(2)`),
-  ...['D3(2)', 'D4(2)', 'D5(2)', 'D6(2)', 'D7(2)', 'D8(2)', 'D9(2)', 'E6(2)', 'D4(3)'],
-].map((name) => parseSpec(`${name}+0`)!);
+/** The census of towers for coincidences: every head of the atlas, untwisted and twisted. */
+const HEADS = FAMILIES.flatMap((family) =>
+  [undefined, ...twists(family)].flatMap((twist) => {
+    const [low, high] = rankRange(family, twist);
+    return Array.from({ length: high - low + 1 }, (_, k): AlgebraSpec => ({
+      family,
+      rank: low + k,
+      ext: 0,
+      twist,
+    }));
+  }),
+);
 /** Members compared for equal spectral radii. */
 const CENSUS_LEVELS = 6;
 
@@ -130,7 +131,7 @@ function notesOn(minimal: string, radius: number, kind: string): string[] {
   if (kind === 'salem' && radius < 1.3)
     notes.push('below 1.3: one of the five Salem numbers of Coxeter elements under 1.3 (McMullen)');
   if (kind === 'pisot')
-    notes.push('a quadratic Pisot number, the second case of the dichotomy (5.1)');
+    notes.push('of degree 2, and so no Salem number: the only other case for an extended algebra');
   return notes;
 }
 
