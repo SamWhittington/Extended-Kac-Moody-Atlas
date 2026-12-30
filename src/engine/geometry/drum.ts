@@ -18,7 +18,7 @@ import { geodesicDistance, lift, refine, type Curvature, type Mesh, type Point }
 
 const CURVATURE: Record<Geometry, Curvature> = { spherical: 1, euclidean: 0, hyperbolic: -1 };
 /** Side of the triangles of the mesh, in units of 1/√E of the highest level sought. */
-const RESOLUTION = 5;
+const RESOLUTION = 6.25;
 /**
  * A wave of energy E lives in a cusp where the walls are more than π/√E apart, and dies off
  * beyond. The table is cut where they are this many times closer.
@@ -28,7 +28,7 @@ const CUSP_DECAY = 1.7;
 const SIZE: [number, number] = [128, 256];
 export const MARGIN = 2;
 /** Points per side of the rule that samples the waves on each triangle. */
-const SAMPLING = 3;
+const SAMPLING = 4;
 
 /** A vertex of the triangle as the drum sees it. */
 interface Corner {
@@ -41,8 +41,8 @@ interface Corner {
 }
 
 /**
- * The lowest standing waves of the chamber of a rank-3 reflection group, by finite elements of
- * degree 4 on triangles with geodesic sides.
+ * The lowest standing waves of the chamber of a rank-3 reflection group, by finite elements on
+ * triangles with geodesic sides.
  */
 export function drum(g: RootGram, q: DrumQuery): Drum {
   const t = realiseTriangle(g);
@@ -210,23 +210,19 @@ function describe(
 ): Drum {
   const k = CURVATURE[t.geometry];
   const levels = waves.length;
-  // The waves at a point of triangle e, from their values at its nodes.
-  const evaluate = (
-    e: number,
-    value: number[],
-    scale: number,
-    put: (n: number, x: number) => void,
-  ) => {
-    const own: [number, number][] = [];
+  // The waves at a point of triangle e, from their values at its nodes, all waves at a node together.
+  const byNode = new Float64Array(levels * waves[0].length);
+  waves.forEach((wave, n) => wave.forEach((y, node) => (byNode[levels * node + n] = y)));
+  const there = new Float64Array(levels);
+  const evaluate = (e: number, value: number[]): Float64Array => {
+    there.fill(0);
     for (let l = 0; l < LOCAL; l++) {
       const node = nodes[e * LOCAL + l];
-      if (node >= 0) own.push([node, value[l] * scale]);
+      if (node < 0) continue;
+      const [x, from] = [value[l], levels * node];
+      for (let n = 0; n < levels; n++) there[n] += x * byNode[from + n];
     }
-    for (let n = 0; n < levels; n++) {
-      let s = 0;
-      for (const [node, x] of own) s += x * waves[n][node];
-      put(n, s);
-    }
+    return there;
   };
 
   // Samples: a Gauss rule on every triangle.
@@ -243,7 +239,7 @@ function describe(
       const x = pointIn(mesh, e, r.b);
       points.set(lift(x, k), 3 * at);
       weights[at] = r.weight * flat * density(x, k);
-      evaluate(e, r.value, 1, (n, y) => (values[n * M + at] = y));
+      evaluate(e, r.value).forEach((y, n) => (values[n * M + at] = y));
     });
   });
   // The sign of a wave is a convention: positive on balance, or where it is largest.
@@ -283,8 +279,8 @@ function describe(
         // Beyond the waist or the end of another vertex, where the picture takes its own patch.
         if (Math.min(...b) < -1e-9) continue;
         const at = 4 * ((n * H + row) * W + col);
-        evaluate(triangle, shapes(b).value, su * sv, (l, y) => {
-          data[4 * texels * (l >> 2) + at + (l & 3)] = toHalf(y * signs[l]);
+        evaluate(triangle, shapes(b).value).forEach((y, l) => {
+          data[4 * texels * (l >> 2) + at + (l & 3)] = toHalf(y * su * sv * signs[l]);
         });
       }
     }

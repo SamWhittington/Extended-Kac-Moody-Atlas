@@ -32,15 +32,15 @@ The table is then a chamber of the convex core of the group.
   beat is left. One beat takes seven seconds at speed 1.
 - **Packet.** A Gaussian packet written as a sum of the standing waves, each turning at its own
   frequency $\omega_n$, with $\omega^2 = E - 1/4$, $E$ or $E + 1/4$ on the hyperbolic plane, the
-  Euclidean plane or the sphere. These are the frequencies in the radial time of the billiard
-  ($\log\rho$, where $\rho$ is proportional to minus the logarithm of the volume), and with them a packet moves at unit speed along the path of the
-  ball. The tests follow both through several bounces. On the sphere all $\omega_n$ are halves of
+  Euclidean plane or the sphere. With them a packet moves at unit speed along the path of the
+  ball, and on the hyperbolic plane they are the frequencies in the radial time of the billiard
+  ($\log\rho$, where $\rho$ is proportional to minus the logarithm of the volume). The tests follow both through several bounces. On the sphere all $\omega_n$ are halves of
   odd numbers and the packet comes back after one turn, with its sign turned round. Its images in the three walls are
   subtracted at the start so that it vanishes there.
 
 ## Computation
 
-The waves are found by finite elements of degree 4 on triangles with geodesic sides, which are
+The waves are found by finite elements of degree 5 on triangles with geodesic sides, which are
 straight in the projective model, so that the table is covered exactly. A cusp is cut where the
 walls are $\pi / (1.7\sqrt E)$ apart. A wave of energy $E$ has died off there. The energies follow from
 a banded Cholesky factorisation and a block Lanczos iteration, which finds repeated eigenvalues
@@ -48,8 +48,10 @@ together. For most triangles the lowest 64 levels take
 about half a second.
 
 The tests compare them with values from elsewhere: the first six odd Maass forms, as listed in the
-[LMFDB](https://www.lmfdb.org/ModularForm/GL2/Q/Maass/) (to five significant digits), and the first 64 levels of the three Euclidean and two spherical triangles,
-with every multiplicity (to 1 part in 2,000).
+[LMFDB](https://www.lmfdb.org/ModularForm/GL2/Q/Maass/), and the first 64 levels of the three Euclidean and two spherical triangles,
+with every multiplicity. An energy found in this way is never too low. Among all 169 triangles of the catalogue it is too high by
+at most $4 \cdot 10^{-4}\,(E/E_{64})^4$ of itself, as elements of degree 9 and a second program show. The view gives the digits that
+this leaves, and the exact energy on the plane and the sphere.
 
 ## Drawing
 

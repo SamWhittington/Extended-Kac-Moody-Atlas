@@ -2,56 +2,59 @@ import type { Drum, Subgroup } from '../../../engine/api';
 import { coxeterSymbol } from '../coxeterSymbol';
 import type { QuantumOptions } from '../../options/quantum';
 
-/** The label of the frequency: E is its square, up to a shift by the curvature. */
-const ENERGY = {
-  hyperbolic: (w: string) => `E = ¼ + R², R = ${w}`,
-  spherical: (w: string) => `E = l(l + 1), l = ${w}`,
-};
-
-/** The modular triangle (2, 3, ∞), whose waves odd in its mirrors are Maass forms. */
-const isModular = (g: Subgroup) =>
+/** 4 cos² of the angles of the table, ascending; more where two walls do not meet. */
+const angles = ({ cartan }: Subgroup) =>
   [
     [1, 2],
     [0, 2],
     [0, 1],
   ]
-    .map(([i, j]) => g.cartan[i][j] * g.cartan[j][i])
+    .map(([i, j]) => cartan[i][j] * cartan[j][i])
     .sort((a, b) => a - b)
-    .join() === '0,1,4';
+    .join();
 
-/** What is shown: the level and its energy. */
+/** The triangle (2, 3, ∞), whose waves odd in its mirrors are Maass forms. */
+const MODULAR = '0,1,4';
+
+/** The lowest energy of each Euclidean triangle, in the unit in which all are whole numbers (Lamé). */
+const LOWEST: Record<string, number> = { '1,1,1': 3, '0,2,2': 5, '0,1,3': 7 };
+
+/** What is shown: the level and its energy, exact on the sphere and the plane. */
 export function waveText(
-  drum: Drum,
+  { energies, frequencies }: Drum,
   group: Subgroup,
   mode: QuantumOptions['mode'],
   level: number,
   other: number,
 ): string {
+  const { geometry } = group;
+  // On the sphere the frequency is l + ½ for a whole number l.
+  const degree = (n: number) => Math.round(frequencies[n - 1] - 0.5);
+  // The Euclidean plane has no unit of length: energies are told by their ratios.
+  const lowest = LOWEST[angles(group)];
+  const whole = (n: number) => Math.round((lowest * energies[n - 1]) / energies[0]);
+  // How much too high the energies may be (see docs/quantum.md).
+  const error = (n: number) => 4e-4 * energies[n - 1] * (energies[n - 1] / energies.at(-1)!) ** 4;
+  const sure = (x: number, by: number, most: number) =>
+    x.toFixed(Math.max(0, Math.min(most, Math.floor(-Math.log10(by)))));
   const frequency = (n: number) => {
-    const w = drum.frequencies[n - 1];
-    if (group.geometry === 'euclidean') return `${(w / drum.frequencies[0]).toFixed(4)} ω₁`;
-    // On the sphere the frequency is l + ½ for a whole number l.
-    return group.geometry === 'spherical' ? String(Math.round(w - 0.5)) : w.toFixed(4);
+    if (geometry === 'spherical') return String(degree(n) + 0.5);
+    if (geometry === 'euclidean') return `${Math.sqrt(whole(n) / lowest).toFixed(4)} ω₁`;
+    return sure(frequencies[n - 1], error(n) / (2 * frequencies[n - 1]), 4);
   };
-  if (mode === 'packet') return `A packet of ${drum.energies.length} standing waves`;
+  if (mode === 'packet') return `A packet of ${energies.length} standing waves`;
   if (mode === 'mix' && other !== level)
     return `Levels ${level} and ${other}: frequencies ${frequency(level)} and ${frequency(other)}`;
-  const e = drum.energies[level - 1];
-  // The Euclidean plane has no unit of length: energies are told by their ratios.
-  if (group.geometry === 'euclidean')
-    return `Level ${level}: E = ${ratio(e / drum.energies[0])} E₁, E₁ being the lowest`;
-  const name = isModular(group) ? ' · an odd Maass cusp form' : '';
-  return `Level ${level}: E = ${e.toFixed(e < 1000 ? 3 : 1)} · ${ENERGY[group.geometry](frequency(level))}${name}`;
-}
-
-/** A ratio of energies of a Euclidean triangle, a fraction with the denominator 3, 5 or 7. */
-function ratio(x: number): string {
-  const d = [1, 3, 5, 7].find((n) => Math.abs(n * x - Math.round(n * x)) < 2e-3 * n * x ** 0.5);
-  return d === undefined
-    ? x.toFixed(3)
-    : d === 1
-      ? String(Math.round(x))
-      : `${Math.round(d * x)}/${d}`;
+  if (geometry === 'spherical') {
+    const l = degree(level);
+    return `Level ${level}: E = ${l * (l + 1)} · E = l(l + 1), l = ${l}`;
+  }
+  if (geometry === 'euclidean') {
+    const e = whole(level);
+    return `Level ${level}: E = ${e % lowest ? `${e}/${lowest}` : e / lowest} E₁, E₁ being the lowest`;
+  }
+  const name = angles(group) === MODULAR ? ' · an odd Maass cusp form' : '';
+  return `Level ${level}: E ≈ ${sure(energies[level - 1], error(level), 3)} · E = ¼ + R², R ≈ ${frequency(level)}${name}`;
 }
 
 /** The table. */

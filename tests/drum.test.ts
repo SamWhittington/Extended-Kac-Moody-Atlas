@@ -4,6 +4,7 @@ import type { AlgebraSpec, Drum, Subgroup } from '../src/engine/api';
 import { FAMILIES, MAX_EXT, parseSpec, rankRange, specName, twists } from '../src/spec';
 import { addTo, bandMatrix, bandTimes, type Band } from '../src/engine/linalg/band';
 import { lowestEigenpairs } from '../src/engine/linalg/lanczos';
+import { waveText } from '../src/ui/views/quantum/text';
 
 const engine = createEngine();
 const spec = (name: string) => parseSpec(name)!;
@@ -26,10 +27,13 @@ const lowest = (values: number[], count: number) => values.sort((a, b) => a - b)
 const pairs = (n: number) =>
   Array.from({ length: n * n }, (_, k) => [1 + Math.floor(k / n), 1 + (k % n)]);
 
-function expectClose(found: Float64Array, known: number[], relative: number) {
-  known.forEach((e, n) =>
-    expect(Math.abs(found[n] / e - 1), `level ${n + 1}`).toBeLessThan(relative),
-  );
+/** None is too low, and none too high by more than the view allows for when it gives digits. */
+function expectClose(found: Float64Array, known: number[]) {
+  known.forEach((e, n) => {
+    const off = found[n] / e - 1;
+    expect(off, `level ${n + 1}`).toBeGreaterThan(-1e-10);
+    expect(off, `level ${n + 1}`).toBeLessThan(1e-8 + 4e-4 * (e / known.at(-1)!) ** 4);
+  });
 }
 
 group('standing waves with known energies', () => {
@@ -47,7 +51,7 @@ group('standing waves with known energies', () => {
     const known = pairs(24).map(
       ([m, n]) => ((16 * Math.PI ** 2) / (9 * a2)) * (m * m + m * n + n * n),
     );
-    expectClose(d.energies, lowest(known, 64), 5e-4);
+    expectClose(d.energies, lowest(known, 64));
     expect(d.frequencies[0]).toBeCloseTo(Math.sqrt(d.energies[0]), 9);
   });
 
@@ -56,7 +60,7 @@ group('standing waves with known energies', () => {
     const known = pairs(24)
       .filter(([m, n]) => m > n)
       .map(([m, n]) => (Math.PI ** 2 / (2 * d.area)) * (m * m + n * n));
-    expectClose(d.energies, lowest(known, 64), 5e-4);
+    expectClose(d.energies, lowest(known, 64));
   });
 
   it('half the equilateral triangle: its waves odd in the line of symmetry', () => {
@@ -65,7 +69,7 @@ group('standing waves with known energies', () => {
     const known = pairs(30)
       .filter(([m, n]) => m > n)
       .map(([m, n]) => ((16 * Math.PI ** 2) / (9 * a2)) * (m * m + m * n + n * n));
-    expectClose(d.energies, lowest(known, 64), 5e-4);
+    expectClose(d.energies, lowest(known, 64));
   });
 
   it('the spherical triangles: l(l + 1) with l from the degrees of the invariants', () => {
@@ -81,11 +85,26 @@ group('standing waves with known energies', () => {
       expectClose(
         found.energies,
         known.map((l) => l * (l + 1)),
-        5e-4,
       );
       found.frequencies.forEach((w, n) => expect(w).toBeCloseTo(known[n] + 0.5, 1));
     }
   });
+});
+
+it('gives energies exactly, or with the digits that are sure', () => {
+  const text = (name: string, products: string, level: number, other = 0) => {
+    const g = engine.subgroups(spec(name), 3).find((s) => type(s.cartan) === products)!;
+    return waveText(drumOf(name, products), g, other ? 'mix' : 'wave', level, other);
+  };
+  expect(text('A1+1', '0,1,4', 1)).toBe(
+    'Level 1: E ≈ 91.141 · E = ¼ + R², R ≈ 9.5337 · an odd Maass cusp form',
+  );
+  // 2226.05 by a second program, with other elements.
+  expect(text('A1+1', '0,1,4', 64)).toMatch(/E ≈ 222[56] · .* R ≈ 47\.1[78] /);
+  expect(text('A3', '0,1,1', 64)).toBe(`Level 64: E = ${42 * 43} · E = l(l + 1), l = 42`);
+  expect(text('A3', '0,1,1', 1, 2)).toBe('Levels 1 and 2: frequencies 6.5 and 9.5');
+  expect(text('A2+0', '1,1,1', 4)).toBe('Level 4: E = 4 E₁, E₁ being the lowest');
+  expect(text('C2+0', '0,2,2', 1, 2)).toBe('Levels 1 and 2: frequencies 1.0000 ω₁ and 1.4142 ω₁');
 });
 
 /** 0 where u(1 − u)v is 0 or beyond the patch; else the half float of the wave nearest (u, v). */

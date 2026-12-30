@@ -2,7 +2,7 @@ import { addTo, bandMatrix, type Band } from '../linalg/band';
 import type { Curvature, Mesh, Point } from './mesh';
 
 /** Degree of the polynomials on each triangle, and the number of them. */
-export const DEGREE = 4;
+export const DEGREE = 5;
 export const LOCAL = ((DEGREE + 1) * (DEGREE + 2)) / 2;
 
 /** The Lagrange nodes of a triangle, as multiples of 1/DEGREE of its corners. */

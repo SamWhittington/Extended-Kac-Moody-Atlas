@@ -441,8 +441,8 @@ export interface Drum {
   /** The energies E_n, ascending. */
   energies: Float64Array;
   /**
-   * The frequencies ω_n of the wave equation in the radial time of the billiard:
-   * E − 1/4, E and E + 1/4 are their squares on the hyperbolic plane, the plane and the sphere.
+   * The frequencies ω_n, with which a packet moves at unit speed: E − 1/4, E and E + 1/4 are their
+   * squares on the hyperbolic plane, the plane and the sphere.
    */
   frequencies: Float64Array;
   /** Area of the table. */

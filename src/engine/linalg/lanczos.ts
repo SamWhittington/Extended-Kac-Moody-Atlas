@@ -30,10 +30,10 @@ export function lowestEigenpairs(K: Band, M: Band, count: number): LowestEigenpa
   /** Make w orthogonal to the basis, adding what is taken off to `parts`, and append it. */
   const append = (w: Float64Array, parts: number[] | null) => {
     for (let pass = 0; pass < 2; pass++) {
-      for (let j = 0; j < basis.length; j++) {
-        const c = dot(w, images[j]);
-        if (parts) parts[j] += c;
-        axpy(-c, basis[j], w);
+      for (let j = 0; j < basis.length; j += BLOCK) {
+        const c = images.slice(j, j + BLOCK).map((image) => dot(w, image));
+        if (parts) c.forEach((x, i) => (parts[j + i] += x));
+        take(c, basis.slice(j, j + BLOCK), w);
       }
     }
     const image = new Float64Array(n);
@@ -72,7 +72,8 @@ export function lowestEigenpairs(K: Band, M: Band, count: number): LowestEigenpa
   for (let k = 0; k < count; k++) {
     values[k] = 1 / ritz.values[m - 1 - k];
     const u = new Float64Array(n);
-    ritz.vectors[m - 1 - k].forEach((c, j) => axpy(c, basis[j], u));
+    const c = Array.from(ritz.vectors[m - 1 - k], (x) => -x);
+    for (let j = 0; j < m; j += BLOCK) take(c.slice(j, j + BLOCK), basis.slice(j, j + BLOCK), u);
     vectors.push(u);
   }
   return { values, vectors };
@@ -93,6 +94,14 @@ function dot(a: Float64Array, b: Float64Array): number {
   return s0 + s1 + s2 + s3;
 }
 
-function axpy(c: number, x: Float64Array, y: Float64Array): void {
-  for (let i = 0; i < x.length; i++) y[i] += c * x[i];
+/** Take c times the vectors x, six at once, off y. */
+function take(c: number[], x: Float64Array[], y: Float64Array): void {
+  while (x.length < BLOCK) {
+    x.push(y);
+    c.push(0);
+  }
+  const [a0, a1, a2, a3, a4, a5] = x;
+  const [c0, c1, c2, c3, c4, c5] = c;
+  for (let i = 0; i < y.length; i++)
+    y[i] -= c0 * a0[i] + c1 * a1[i] + c2 * a2[i] + c3 * a3[i] + c4 * a4[i] + c5 * a5[i];
 }

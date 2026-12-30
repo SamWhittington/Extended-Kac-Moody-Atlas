@@ -73,5 +73,5 @@ The flat plane and the sphere have no such time, and there the view takes $\omeg
 - **Packet:** a Gaussian packet, with its images in the walls subtracted, is written as a sum of the $\varphi_n$, each turning at its $\omega_n$. It moves with unit speed along the path of the ball. On the sphere all $\omega_n$ are halves of odd numbers, and after the time $2\pi$ the packet is back, with its sign turned round.
 - **Density:** $|\psi|^2$ in place of $\psi$.
 
-The waves are found with finite elements of degree 4 on geodesic triangles, and the lowest 64 levels with a block Lanczos iteration. The tests compare them with the first six odd Maass forms of the [LMFDB](https://www.lmfdb.org/ModularForm/GL2/Q/Maass/) and with the exact levels of the flat and spherical triangles.
+The waves are found with finite elements of degree 5 on geodesic triangles, and the lowest 64 levels with a block Lanczos iteration. The tests compare them with the first six odd Maass forms of the [LMFDB](https://www.lmfdb.org/ModularForm/GL2/Q/Maass/) and with the exact levels of the flat and spherical triangles.
 ::::
