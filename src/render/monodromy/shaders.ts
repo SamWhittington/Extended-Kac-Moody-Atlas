@@ -112,6 +112,7 @@ export const shadowFragment = /* glsl */ `
   void main() {
     float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     if (length(vPlace) > mix(1.0, SPAN - 0.02, grain)) discard;
+    gl_FragColor = vec4(1.0);
   }
 `;
 

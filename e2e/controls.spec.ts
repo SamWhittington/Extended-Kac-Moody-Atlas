@@ -3,16 +3,7 @@
  * checked where it can be: counts, exponents and invariants against their known values.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { atRest, tooltip } from './picture';
-
-function watchErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  return errors;
-}
+import { atRest, tooltip, watchErrors } from './picture';
 
 const sidebar = (page: Page) => page.locator('aside');
 const panel = (page: Page) => page.locator('main [data-open]');
