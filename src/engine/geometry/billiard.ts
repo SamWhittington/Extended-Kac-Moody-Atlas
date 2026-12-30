@@ -84,9 +84,10 @@ export function billiard(alg: Algebra, roots: number[][], g: RootGram, q: Billia
     });
     const s = Math.min(...ahead);
     if (s > FAR) {
-      // No wall ahead: out through the chamber's arc at infinity. A wall only very far ahead:
-      // straight into a cusp.
-      end = s === Infinity ? 'infinity' : 'cusp';
+      // No wall ahead: straight into a cusp, which lies on two walls, or out through the chamber's
+      // arc at infinity, which lies within all three.
+      const far = x.map((c, k) => c + v[k]);
+      end = t.covectors.every((c) => dot(c, far) > 1e-6 * far[0]) ? 'infinity' : 'cusp';
       break;
     }
     const hit = x.map((xi, k) => Math.cosh(s) * xi + Math.sinh(s) * v[k]);

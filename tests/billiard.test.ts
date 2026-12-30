@@ -297,6 +297,14 @@ group('billiards on other tables', () => {
       vec(into.folded, 3).forEach((c, k) => expect(c).toBeCloseTo(vec(b.folded, 3)[k], 4));
   });
 
+  it('aimed at the cusp the ball runs into it, and not out through an arc', () => {
+    const run = (angle: number) =>
+      engine.billiard(spec('A1+1'), AE3, { start: 'centre', angle, bounces: 60, base: 0 });
+    const { m } = realiseTriangle(rootGram(buildAlgebra(spec('A1+1')), AE3));
+    const [, x, y] = vec(run(0).chamber, m.indexOf(0));
+    expect(run(Math.atan2(y, x)).end).toBe('cusp');
+  });
+
   it('the eras in the word of the walls are as long as the terms of the continued fraction say', () => {
     for (let a = 1; a < 360; a += 7) {
       const angle = (a * Math.PI) / 180;
