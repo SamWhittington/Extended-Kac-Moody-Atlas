@@ -55,7 +55,8 @@ export function geode(g: RootGram): Geode {
     ),
   );
   const bounded = size === 4 && vertices.every((v) => v.place !== 'beyond');
-  const volume = bounded ? chamberVolume(chamber) : null;
+  const parts = bounded ? tetrahedron(chamber) : rays(chamber);
+  const volume = bounded ? parts.reduce((s, { size }) => s + size, 0) : null;
   return {
     geometry: chamber.geometry,
     covectors: Float64Array.from(chamber.covectors.flat()),
@@ -64,7 +65,7 @@ export function geode(g: RootGram): Geode {
     along: chamber.along,
     cells: Float64Array.from(chamber.towards.flat()),
     vertices,
-    ...shares(chamber),
+    ...shares(chamber, parts),
     volume,
     extent: extentOf(chamber, volume),
     home: homeOf(chamber, vertices),
@@ -196,12 +197,17 @@ function radial(kappa: number, T: number): number {
   return (T / ((1 - T) * (1 + T)) - Math.atanh(T)) / 2;
 }
 
+/** A thin cone of the chamber with its tip at P = e_0: a point at the other end, and its volume. */
+interface Part {
+  end: Vec;
+  size: number;
+}
+
 /**
- * The volume of a tetrahedron around e_0, as the integral over its faces of the volumes of thin
- * cones. Towards a vertex at infinity the cones grow without bound, but no faster than the squares
- * collapsed to a corner there shrink.
+ * A tetrahedron around e_0 in thin cones over its faces. Towards a vertex at infinity they grow
+ * without bound, but no faster than the squares collapsed to a corner there shrink.
  */
-function chamberVolume({ geometry, covectors }: Chamber): number {
+function tetrahedron({ geometry, covectors }: Chamber): Part[] {
   const kappa = CURVATURE[geometry];
   const corners = inverse(covectors);
   // Column k of the inverse is on every wall but the k-th.
@@ -209,7 +215,7 @@ function chamberVolume({ geometry, covectors }: Chamber): number {
   const mix = (points: Vec[], b: number[]) =>
     [0, 1, 2].map((a) => points.reduce((s, p, i) => s + b[i] * p[a], 0));
   const rule = quadrature(DEGREE);
-  let volume = 0;
+  const parts: Part[] = [];
   for (let k = 0; k < 4; k++) {
     const face = [0, 1, 2, 3].filter((i) => i !== k).map((i) => vertex[i]);
     const middle = mix(face, [1 / 3, 1 / 3, 1 / 3]);
@@ -221,12 +227,14 @@ function chamberVolume({ geometry, covectors }: Chamber): number {
       for (const { b, weight } of rule) {
         // Squared distances from the corner smooth out what is left of the logarithm there.
         const s = 1 - b[0];
-        const T = Math.hypot(...mix([at, side, middle], [1 - s * s, s * b[1], s * b[2]]));
-        volume += (2 * s * s * weight * cone * radial(kappa, T)) / (2 * T ** 3);
+        const x = mix([at, side, middle], [1 - s * s, s * b[1], s * b[2]]);
+        const T = Math.hypot(...x);
+        const size = (2 * s * s * weight * cone * radial(kappa, T)) / (2 * T ** 3);
+        parts.push({ end: [1, ...x], size });
       }
     }
   }
-  return volume;
+  return parts;
 }
 
 const determinant = ([a, b, c]: Vec[]) =>
@@ -237,16 +245,12 @@ const determinant = ([a, b, c]: Vec[]) =>
 /** As far as this in a chamber without end (T = S/C), its parts are weighed. */
 const HORIZON = { hyperbolic: 0.995, euclidean: 30, spherical: Infinity };
 
-/**
- * The shares of the cells, and of what is nearest to each wall. Both kinds of part are cones with
- * their tip at P, as the planes between them pass through it: a ray from there keeps to one.
- */
-function shares(chamber: Chamber): Pick<Geode, 'cellShares' | 'wallShares'> {
-  const { geometry, covectors, towards } = chamber;
+/** The same of a chamber without end, or of three walls, by rays in all directions. */
+function rays(chamber: Chamber): Part[] {
+  const { geometry, covectors } = chamber;
   const cone = chamber.along?.[0] === 1;
   const start = cone ? [1, 0, 0, 1] : [1, 0, 0, 0];
-  const cellShares = covectors.map(() => 0);
-  const wallShares = covectors.map(() => 0);
+  const parts: Part[] = [];
   for (let i = 0; i < DIRECTIONS; i++) {
     const z = 1 - (2 * i + 1) / DIRECTIONS;
     const angle = i * Math.PI * (3 - Math.sqrt(5));
@@ -260,9 +264,24 @@ function shares(chamber: Chamber): Pick<Geode, 'cellShares' | 'wallShares'> {
     });
     const T = cone ? 1 : Math.min(...reach, HORIZON[geometry]);
     const end = cone ? way : start.map((x, a) => x + T * way[a]);
-    const part = radial(cone ? 0 : CURVATURE[geometry], T);
-    cellShares[greatest(towards.map((c) => dot(c, end)))] += part;
-    wallShares[greatest(covectors.map((c) => -dot(c, end)))] += part;
+    parts.push({ end, size: radial(cone ? 0 : CURVATURE[geometry], T) });
+  }
+  return parts;
+}
+
+/**
+ * The shares of the cells, and of what is nearest to each wall. Both are cones with their tip at P
+ * too, as the planes between them pass through it: a thin one keeps to one of them.
+ */
+function shares(
+  { covectors, towards }: Chamber,
+  parts: Part[],
+): Pick<Geode, 'cellShares' | 'wallShares'> {
+  const cellShares = covectors.map(() => 0);
+  const wallShares = covectors.map(() => 0);
+  for (const { end, size } of parts) {
+    cellShares[greatest(towards.map((c) => dot(c, end)))] += size;
+    wallShares[greatest(covectors.map((c) => -dot(c, end)))] += size;
   }
   const normalised = (x: number[]) => {
     const sum = x.reduce((s, y) => s + y, 0);

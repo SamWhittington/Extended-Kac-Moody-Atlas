@@ -27,7 +27,12 @@ export function coxeterSymbol(cartan: number[][]): string {
   if (edges === n && nbrs.every((l) => l.length === 2)) {
     const cycle = [0];
     while (cycle.length < n) cycle.push(nbrs[cycle.at(-1)!].find((j) => !cycle.includes(j))!);
-    return `[(${cycle.map((v, k) => bondLabel(p(v, cycle[(k + 1) % n]))).join(', ')})]`;
+    // The same name wherever one begins and whichever way one goes round.
+    const labels = cycle.map((v, k) => bondLabel(p(v, cycle[(k + 1) % n])));
+    const names = [labels, [...labels].reverse()].flatMap((l) =>
+      l.map((_, k) => [...l.slice(k), ...l.slice(0, k)].join(', ')),
+    );
+    return `[(${names.sort()[0]})]`;
   }
   const all = cartan.flatMap((_, i) => cartan.flatMap((_, j) => (i < j ? [p(i, j)] : [])));
   return `{${all

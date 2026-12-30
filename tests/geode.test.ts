@@ -33,6 +33,33 @@ function lobachevsky(theta: number): number {
   return sum / 2;
 }
 
+it('gives cells that a symmetry of the diagram exchanges the same share of the volume', () => {
+  for (const x of find('C2+1', '[(4, 4, 4, 4)]').d.cellShares) expect(x).toBeCloseTo(1 / 4, 6);
+  const shares = [...find('G2+1', '[3, 6, 3]').d.cellShares].sort();
+  expect(shares[0]).toBeCloseTo(shares[1], 6);
+  expect(shares[2]).toBeCloseTo(shares[3], 6);
+});
+
+it('a ring of mirrors has one name, wherever one begins', () => {
+  const ring = (bonds: number[]) =>
+    bonds.map((_, i) =>
+      bonds.map((_, j) =>
+        i === j ? 2 : (j + 4 - i) % 4 === 1 ? -bonds[i] : (i + 4 - j) % 4 === 1 ? -1 : 0,
+      ),
+    );
+  for (const bonds of [
+    [1, 2, 1, 2],
+    [2, 1, 2, 1],
+  ])
+    expect(coxeterSymbol(ring(bonds))).toBe('[(3, 4, 3, 4)]');
+  for (const bonds of [
+    [1, 1, 2, 2],
+    [2, 1, 1, 2],
+    [2, 2, 1, 1],
+  ])
+    expect(coxeterSymbol(ring(bonds))).toBe('[(3, 3, 4, 4)]');
+});
+
 group('volumes of the chambers', () => {
   // Johnson, Kellerhals, Ratcliffe and Tschantz, The size of a hyperbolic Coxeter simplex (1999).
   const [third, quarter] = [lobachevsky(Math.PI / 3), lobachevsky(Math.PI / 4)];
