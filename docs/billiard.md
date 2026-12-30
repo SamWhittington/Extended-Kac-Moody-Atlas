@@ -23,6 +23,10 @@ At the wall the velocity is reflected. In a corner of angle $\pi/m$ the ball mak
 at once, by the longest element of the dihedral group, as it would close by on either side. For $m$ even it
 runs back the way it came, and for $m$ odd it leaves along the mirror image of its path in the bisector.
 
+The motion is chaotic: two balls that start at a distance $\epsilon$ from each other are $\epsilon\,e^{t}$ apart after the time $t$. After
+about 36 units of time the run is therefore that of a ball whose start agrees with the one given only in the 16 digits of the computer. The
+periodic trajectory on the axis of the Coxeter element is kept on its round, which takes three bounces and the time $\log\lambda$.
+
 **Unfolding.** Instead of reflecting the ball, one can reflect the table. The trajectory then
 becomes one straight geodesic crossing the chambers $w_k C$, with $w_{k+1} = w_k s_{i_k}$. The
 view draws both, and in the root graph it traces the walk of the roots $w_k^{-1}\beta$.
