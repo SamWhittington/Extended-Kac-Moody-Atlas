@@ -24,6 +24,7 @@ export interface Budget {
   maxRoots: number;
 }
 
+/** The largest coefficient. A layer with a larger one is left out, as one with too many roots is. */
 const LIMIT = 2 ** 30;
 
 export function positiveRoots(cartan: number[][], orbits: number[], budget: Budget): RootSet {
@@ -41,16 +42,22 @@ export function positiveRoots(cartan: number[][], orbits: number[], budget: Budg
   }
   let [start, end, d, truncated] = [0, N, 0, false];
   while (end > start && d < budget.depth) {
-    for (let k = start; k < end; k++) {
+    let fits = true;
+    for (let k = start; k < end && fits; k++) {
       for (let i = 0; i < N; i++) {
-        if (!reflect(cartan, table, k, i, buf)) continue;
+        const c = reflect(cartan, table, k, i, buf);
+        if (c === null) continue;
+        if (Math.abs(c) > LIMIT) {
+          fits = false;
+          break;
+        }
         if (table.insert(buf).added) {
           depth.push(d + 1);
           orbit.push(orbit[k]);
         }
       }
     }
-    if (table.count > budget.maxRoots) {
+    if (!fits || table.count > budget.maxRoots) {
       table.truncate(end);
       truncated = true;
       break;
@@ -74,25 +81,26 @@ export function positiveRoots(cartan: number[][], orbits: number[], budget: Budg
   };
 }
 
-/** s_i of root k into `out`; false if s_i fixes it or takes it to a negative root (k = α_i). */
+/**
+ * s_i of root k into `out`, and its new coefficient, which `out` may be too small to hold; null if s_i
+ * fixes the root or takes it to a negative one (k = α_i).
+ */
 function reflect(
   cartan: number[][],
   table: VectorTable,
   k: number,
   i: number,
   out: Int32Array,
-): boolean {
+): number | null {
   const N = table.dim;
   const data = table.data;
   const base = k * N;
-  if (k === i) return false;
+  if (k === i) return null;
   let c = 0;
   for (let j = 0; j < N; j++) c += cartan[i][j] * data[base + j];
-  if (c === 0) return false;
+  if (c === 0) return null;
   for (let j = 0; j < N; j++) out[j] = data[base + j];
-  out[i] -= c;
-  if (Math.abs(out[i]) > LIMIT) throw new RangeError('root coefficients exceed the integer range');
-  return true;
+  return (out[i] = data[base + i] - c);
 }
 
 function reflectionEdges(cartan: number[][], table: VectorTable) {
@@ -103,8 +111,10 @@ function reflectionEdges(cartan: number[][], table: VectorTable) {
   const gens: number[] = [];
   for (let k = 0; k < table.count; k++) {
     for (let i = 0; i < N; i++) {
-      if (!reflect(cartan, table, k, i, buf)) continue;
+      const c = reflect(cartan, table, k, i, buf);
+      if (c === null) continue;
       full[k]++;
+      if (Math.abs(c) > LIMIT) continue;
       const j = table.find(buf);
       if (j > k) {
         pairs.push(k, j);

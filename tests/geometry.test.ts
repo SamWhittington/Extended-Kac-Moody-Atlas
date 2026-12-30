@@ -142,6 +142,14 @@ group('subgroups', () => {
 });
 
 group('ball scenes', () => {
+  it('stops at the last depth whose roots have coefficients that fit', () => {
+    const { roots: four } = engine.subgroups(spec('A1+2'), 4)[16];
+    const at = (depth: number) => engine.ballScene(spec('A1+2'), four, { depth, minAngle: 0.012 });
+    const { depthReached, circles } = at(14);
+    expect(depthReached).toBe(13);
+    expect(circles).toEqual(at(13).circles);
+  });
+
   it('G2+1: mirrors are circles on the unit sphere, generators included', () => {
     const roots = [0, 1, 2, 3].map((i) => unit(4, i));
     const s = engine.ballScene(spec('G2+1'), roots, { depth: 12, minAngle: 0 });
