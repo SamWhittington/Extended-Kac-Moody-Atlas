@@ -39,10 +39,11 @@ export const knotText = (knot: ModularKnot) =>
 /** The billiard of the algebra, or what is shown in its place. */
 export function placeText(data: Cosmologies, spec: AlgebraSpec, info: AlgebraInfo): string {
   const [own, shown] = [spec, data.algebra].map(algebraName);
+  const part = data.whole ? 'that' : 'a slice of that';
   if (info.kind === 'finite')
-    return `${own} is finite and has no such billiard: this is a slice of its over-extension ${shown}`;
+    return `${own} is finite and has no such billiard: this is ${part} of its over-extension ${shown}`;
   if (info.kind === 'affine')
-    return `${own} is affine, its billiard flat and without eras: this is a slice of ${shown}`;
+    return `${own} is affine, its billiard flat and without eras: this is ${part} of ${shown}`;
   if (data.whole) return `The whole billiard of ${shown}, the triangle (2, 3, ∞) of PGL₂(ℤ)`;
   return `The slice (2, 3, ∞) of ${shown}, whose whole billiard has ${info.cartan.length - 1} dimensions`;
 }
