@@ -38,7 +38,7 @@ export default function MassChord() {
     <>
       <Svg height={290} label="The masses">
         {masses.map((m, k) => (
-          <g key={k} {...press(`Particle ${k + 1}, mass ${m.toFixed(3)}`, () => play([k]))}>
+          <g key={k} {...press(`Particle ${k + 1}, mass ${m.toFixed(4)}`, () => play([k]))}>
             <circle
               cx={160}
               cy={145}

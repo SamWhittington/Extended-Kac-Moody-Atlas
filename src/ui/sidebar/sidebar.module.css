@@ -96,6 +96,10 @@
   background: var(--accent-weak);
 }
 
+.preset[aria-pressed='true'] span {
+  color: var(--muted);
+}
+
 .dynkin {
   overflow-x: auto;
   margin: 0 -6px;
@@ -199,8 +203,9 @@
   text-align: right;
 }
 
-.cartan thead th:first-child {
-  border-right: 1px solid var(--line-strong);
+.cartan thead td {
+  border: solid var(--line-strong);
+  border-width: 0 1px 1px 0;
 }
 
 .cartan td {

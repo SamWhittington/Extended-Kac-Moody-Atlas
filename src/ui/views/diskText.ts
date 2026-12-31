@@ -1,5 +1,5 @@
 import type { Billiard, CoxeterAxis } from '../../engine/api';
-import { int } from '../format';
+import { int, plural } from '../format';
 
 /** The vertex configuration of the omnitruncated tiling: 2m for each pair, e.g. 4.6.12. */
 export function tiling(coxeter: number[][]): string {
@@ -47,7 +47,7 @@ export function billiardText(b: Billiard, names: string[], walked: number): stri
     .slice(0, shown)
     .map((w, i) => (eras.has(i) ? ` · ${names[w]}` : names[w]))
     .join('');
-  const count = `${walls.length} bounce${walls.length === 1 ? '' : 's'}`;
+  const count = plural(walls.length, 'bounce');
   const lines = [`${count}: ${word}${walls.length > shown ? '…' : ''}`];
   if (b.end) lines.push(STOPS[b.end]);
   if (epochs.length) {

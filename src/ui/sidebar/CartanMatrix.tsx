@@ -9,7 +9,7 @@ export function CartanMatrix({ info }: { info: AlgebraInfo }) {
       <table className={styles.cartan} style={{ fontSize: n > 12 ? 10 : 11 }}>
         <thead>
           <tr>
-            <th />
+            <td />
             {info.labels.map((l) => (
               <th key={l}>{alpha(l)}</th>
             ))}

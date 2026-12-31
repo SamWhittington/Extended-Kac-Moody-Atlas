@@ -10,7 +10,7 @@ const SUBJECTS = [{ subject: 'The five tabs', views: TABS }, ...GALLERY];
 export default function ViewTour() {
   return SUBJECTS.map(({ subject, views }) => (
     <section key={subject} className={styles.subject}>
-      <h3>{subject}</h3>
+      <h2>{subject}</h2>
       {views.map(({ view, label, title }) => {
         const lesson = lessonOf(view)!;
         return (

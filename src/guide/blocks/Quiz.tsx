@@ -23,14 +23,16 @@ export function Quiz({ argument, tokens }: BoxProps) {
   };
   return (
     <section className={styles.quiz} aria-label="Question">
-      <h4>
+      <h3>
         <Markdown tokens={question(argument)} />
-      </h4>
+      </h3>
       <div className={styles.answers}>
         {list.items.map((item, i) => (
           <button
             key={plain(item.tokens)}
             type="button"
+            // A formula alone gives a button no name.
+            aria-label={plain(item.tokens)}
             disabled={solved || chosen.includes(i)}
             data-verdict={
               chosen.includes(i) ? (item.checked ? 'right' : 'wrong') : solved ? 'left' : undefined

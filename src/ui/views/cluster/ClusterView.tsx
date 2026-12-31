@@ -8,7 +8,7 @@ import { Segmented } from '../../controls/Segmented';
 import { Slider } from '../../controls/Slider';
 import { Toggle } from '../../controls/Toggle';
 import { useEngine } from '../../engine';
-import { count } from '../../format';
+import { count, plural } from '../../format';
 import { MAX_STEPS, type ClusterOptions } from '../../options/cluster';
 import { Hints, Notice, Panel, Progress, Status, TooFewRoots } from '../Chrome';
 import { coxeterSymbol } from '../coxeterSymbol';
@@ -215,7 +215,7 @@ export default function ClusterView({
           <span>
             {fan.steps[hover.cone] === 0
               ? 'the first cluster'
-              : `${count(fan.steps[hover.cone])} mutation${fan.steps[hover.cone] === 1 ? '' : 's'} from the first`}
+              : `${plural(fan.steps[hover.cone], 'mutation')} from the first`}
           </span>
         </Tooltip>
       )}

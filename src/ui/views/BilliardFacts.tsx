@@ -1,5 +1,5 @@
 import type { AlgebraInfo, AlgebraSpec, TowerSpectrum } from '../../engine/api';
-import { algebraName, alpha, subscript } from '../format';
+import { algebraName, alpha, plural, subscript } from '../format';
 import { FactList, type Fact } from './Chrome';
 
 /**
@@ -24,7 +24,7 @@ export function BilliardFacts({
 
   const classes = new Set(info.orbits).size;
   items.push({
-    title: `${classes} class${classes === 1 ? '' : 'es'} of walls`,
+    title: `${plural(classes, 'class', 'classes')} of walls`,
     body:
       `the Weyl orbits of real roots, the same at every length of the tail` +
       (info.parity !== null

@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import type { AlgebraInfo, ClusterFan, Subgroup } from '../../../engine/api';
+import { plural } from '../../format';
 import shared from '../views.module.css';
 import styles from './cluster.module.css';
 import { variableName } from './variables';
@@ -40,7 +41,7 @@ export function SeedCard({
       aria-label="The seed picked out"
       title="The exchange matrix of the seed as a quiver, and its cluster variables"
     >
-      <h3>{steps === 0 ? 'The first seed' : `${steps} mutation${steps === 1 ? '' : 's'} away`}</h3>
+      <h2>{steps === 0 ? 'The first seed' : `${plural(steps, 'mutation')} away`}</h2>
       <p>Click a node to mutate there</p>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
         <defs>

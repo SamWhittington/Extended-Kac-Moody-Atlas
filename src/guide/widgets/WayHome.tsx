@@ -101,7 +101,10 @@ export default function WayHome() {
           return (
             <g
               key={i}
-              {...press(`Reflect in ${alpha(labels[i])}`, () => !home && setPath([...path, i]))}
+              {...press(
+                `${alpha(labels[i])} occurs ${beta[i]} times: reflect in it`,
+                () => !home && setPath([...path, i]),
+              )}
             >
               <circle
                 cx={x}

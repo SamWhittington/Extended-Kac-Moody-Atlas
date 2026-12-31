@@ -4,8 +4,11 @@
   gap: 14px 22px;
 }
 
-.subject h3 {
+.subject h2 {
   grid-column: 1 / -1;
+  margin: 26px 0 8px;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .view {
