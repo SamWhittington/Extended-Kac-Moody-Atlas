@@ -17,5 +17,5 @@ export default defineConfig({
     },
   },
   // Shared CI runners are several times slower than a laptop, and run the files side by side.
-  test: { include: ['tests/**/*.test.ts'], environment: 'node', testTimeout: 60_000 },
+  test: { include: ['tests/**/*.test.ts'], environment: 'node', testTimeout: 180_000 },
 });
