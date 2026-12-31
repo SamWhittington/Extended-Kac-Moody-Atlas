@@ -99,3 +99,12 @@ export function polar({ phase, log }: Value): string {
       : `${Math.exp(log - e * Math.LN10).toFixed(3)} × 10${superscript(e)}`;
   return `${modulus} ∠ ${fixed(360 * phase, 1)}°`;
 }
+
+/** Part of an address as text; one that was cut off within a character stays as it is. */
+export function decoded(part: string): string {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+}

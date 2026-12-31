@@ -104,6 +104,11 @@ group('the views of the gallery', () => {
     expect(toHash(fromHash('#A1+1/quantum?group=2'))).toBe('#A1+1/quantum?group=2');
   });
 
+  it('give way to the first view where the address was cut off within a character', () => {
+    for (const hash of ['#%', '#E8%2', '#%E0%A4%A/disk'])
+      expect(fromHash(hash)).toEqual(fromHash(''));
+  });
+
   it('ignore options they do not have and values out of range', () => {
     expect(toHash(fromHash('#A1+1/quantum?layout=force&group=-4&nonsense=1'))).toBe(
       '#A1+1/quantum',

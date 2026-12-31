@@ -6,7 +6,7 @@ import { createEngine } from '../src/engine';
 import { symmetricEigen } from '../src/engine/linalg/eigen';
 import { posterName } from '../src/guide/blocks/posters';
 import { GLOSSARY } from '../src/guide/glossary';
-import { CHAPTERS, LESSONS, lessonOf } from '../src/guide/lessons';
+import { CHAPTERS, LESSONS, lessonOf, parsePlace } from '../src/guide/lessons';
 import { MACROS } from '../src/guide/macros';
 import { headings, parse, plain, walk, type Box, type Formula } from '../src/guide/markup';
 import { classify } from '../src/guide/maths/diagrams';
@@ -45,6 +45,11 @@ const links = (tokens: Token[]) =>
 
 it('has a page for every lesson, and a lesson for every page', () => {
   expect([...PAGES.keys()].sort()).toEqual(LESSONS.map((l) => l.id).sort());
+});
+
+it('opens at an address that was cut off within a character', () => {
+  expect(parsePlace('#%')).toEqual({ page: '', section: '' });
+  expect(parsePlace('#roots/%E0%A4%A')).toEqual({ page: 'roots', section: '%E0%A4%A' });
 });
 
 describe.each([...PAGES])('%s', (id, tokens) => {

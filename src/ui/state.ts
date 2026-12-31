@@ -1,5 +1,6 @@
 import type { AlgebraInfo, AlgebraSpec, EdgeMode, RootLayout } from '../engine/api';
 import { parseSpec, specName } from '../spec';
+import { decoded } from './format';
 import { MORE, MORE_VIEWS, type MoreOptions, type MoreView } from './options';
 
 export type View = 'roots' | 'disk' | 'billiard' | 'ball' | 'spectrum' | MoreView;
@@ -254,7 +255,7 @@ export function toHash(s: AppState): string {
 
 export function fromHash(hash: string): AppState {
   const m = /^#([^/?]+)(?:\/(\w+))?(?:\?(.*))?$/.exec(hash);
-  const spec = m && parseSpec(decodeURIComponent(m[1]));
+  const spec = m && parseSpec(decoded(m[1]));
   if (!m || !spec) return DEFAULT_STATE;
   const view = VIEWS.includes(m[2] as View) ? (m[2] as View) : 'roots';
   const state: AppState = { ...DEFAULT_STATE, spec, view, roots: rootDefaults(spec) };

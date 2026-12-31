@@ -1,3 +1,4 @@
+import { decoded } from '../ui/format';
 import type { View } from '../ui/state';
 
 /** A page of the guide: its text is pages/<id>.md. */
@@ -341,6 +342,6 @@ export const lessonOf = (view: View): Lesson | undefined =>
 
 /** The part of a hash #page/section. */
 export function parsePlace(hash: string): { page: string; section: string } {
-  const [page = '', section = ''] = hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  const [page = '', section = ''] = hash.replace(/^#/, '').split('/').map(decoded);
   return { page: LESSONS.some((l) => l.id === page) ? page : '', section };
 }
