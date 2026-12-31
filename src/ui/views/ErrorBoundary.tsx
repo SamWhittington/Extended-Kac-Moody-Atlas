@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<
       <Notice tone="error">
         This view could not be drawn: {this.state.error.message}
         <br />
-        Try another algebra or view.
+        Load the page again, or try another algebra or view.
       </Notice>
     );
   }
