@@ -3,7 +3,7 @@
  * checked where it can be: counts, exponents and invariants against their known values.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { atRest, restsAs, tooltip, watchErrors } from './picture';
+import { atRest, frames, restsAs, tooltip, watchErrors } from './picture';
 
 const sidebar = (page: Page) => page.locator('aside');
 const panel = (page: Page) => page.locator('main [data-open]');
@@ -308,10 +308,20 @@ test('slices with mirrors that never meet: listed after the others, drawn in eve
   expect(errors, errors.slice(0, 5).join('\n')).toHaveLength(0);
 });
 
-test('with reduced motion the ball does not turn by itself', async ({ page }) => {
+test('spatial pictures turn by themselves, but not with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  const views = ['/#G2+1/ball?depth=2', '/#A3/roots?layout=coxeter3d'];
+  for (const view of views) {
+    await page.goto(view);
+    await expect(status(page)).toBeVisible();
+    for (let k = 0; k < 3; k++) await frames(page);
+    await expect(page.locator('main canvas')).not.toHaveAttribute('data-still');
+  }
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#A2+1/ball');
-  await restsAs(page, await atRest(page));
+  for (const view of views) {
+    await page.goto(view);
+    await restsAs(page, await atRest(page));
+  }
 });
 
 test('the Coxeter axis in the disk and the ball (Sect. 6.5)', async ({ page }) => {

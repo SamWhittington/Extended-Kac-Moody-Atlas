@@ -20,6 +20,7 @@ import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import type { RootScene } from '../../engine/api';
 import { BACKGROUND } from '../../theme';
+import { lessMotion } from '../clock';
 import { Stage } from '../stage';
 import { cellGeometry } from './cells';
 import { rootColours, rootSizes, type Colouring } from './colours';
@@ -192,8 +193,8 @@ export class RootsRenderer {
   }
 
   setSpin(on: boolean): void {
-    this.spin = on;
-    if (this.controls) this.controls.autoRotate = on && this.data?.dims === 3;
+    this.spin = on && !lessMotion();
+    if (this.controls) this.controls.autoRotate = this.spin && this.data?.dims === 3;
     this.stage.invalidate();
   }
 
@@ -317,7 +318,8 @@ export class RootsRenderer {
     const growing = this.grow();
     this.stage.renderer.render(this.scene, this.camera);
     if (this.pointer && moving) this.pick();
-    return moving || growing;
+    // The first step of a turn is too small for the controls to report.
+    return moving || growing || !!this.controls?.autoRotate;
   }
 
   /** Bring a growing picture to the present; true while it has further to grow. */
